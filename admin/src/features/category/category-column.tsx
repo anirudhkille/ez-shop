@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import { ColumnDef } from "@tanstack/react-table";
+import { AdminColumnDef } from "@/components/shared/table-features";
 
 import { toast } from "sonner";
 
@@ -12,7 +12,7 @@ import { selectColumn } from "@/components/shared/table-columns";
 
 import { ICategory } from "@/types";
 
-export const columns: ColumnDef<ICategory>[] = [
+export const columns: AdminColumnDef<ICategory>[] = [
   selectColumn<ICategory>(),
   {
     accessorKey: "image",

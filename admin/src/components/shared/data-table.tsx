@@ -5,13 +5,11 @@ import * as React from "react";
 import {
   ColumnDef,
   ColumnFiltersState,
+  ColumnVisibilityState,
   flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
+  RowData,
   SortingState,
-  useReactTable,
-  VisibilityState,
+  useTable,
 } from "@tanstack/react-table";
 
 import {
@@ -24,18 +22,19 @@ import {
 } from "@/components/ui/table";
 
 import { Pagination } from "@/components/shared/pagination";
+import { adminTableFeatures } from "@/components/shared/table-features";
 
 import { IPagination } from "@/types";
 
-interface DataTableProps<TData> {
-  columns: ColumnDef<TData>[];
+interface DataTableProps<TData extends RowData> {
+  columns: ColumnDef<typeof adminTableFeatures, TData>[];
   data: TData[];
   pagination?: IPagination;
   emptyMessage?: string;
   toolbar?: React.ReactNode;
 }
 
-export function DataTable<TData>({
+export function DataTable<TData extends RowData>({
   columns,
   data,
   pagination,
@@ -47,17 +46,15 @@ export function DataTable<TData>({
     []
   );
   const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({});
+    React.useState<ColumnVisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
 
-  const table = useReactTable({
+  const table = useTable({
+    features: adminTableFeatures,
     data,
     columns,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
     state: {

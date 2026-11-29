@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { ColumnDef } from "@tanstack/react-table";
+import { AdminColumnDef } from "@/components/shared/table-features";
 
 import { toast } from "sonner";
 
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 
 import { IOrder } from "@/types";
 
-export const columns: ColumnDef<IOrder>[] = [
+export const columns: AdminColumnDef<IOrder>[] = [
   selectColumn<IOrder>(),
   {
     accessorKey: "name",
