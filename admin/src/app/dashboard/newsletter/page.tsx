@@ -8,7 +8,7 @@ import { PageHeading } from "@/components/shared/page-heading";
 
 import SubscriberTable from "@/features/newsletter/subscriber-table";
 
-import { INewsletterSubscriber, IPaginatedResponse } from "@/types";
+import type { INewsletterSubscriber, IPaginatedResponse } from "@/types";
 
 export const metadata = {
   title: "Newsletter | Dashboard - EZ Shop Admin",

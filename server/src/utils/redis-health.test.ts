@@ -18,7 +18,7 @@ describe("createRedisHealthCheck", () => {
   });
 
   it("pings Redis and reports latency", async () => {
-    let now = 1_000;
+    const now = 1_000;
     let pings = 0;
     const check = createRedisHealthCheck({
       client: {

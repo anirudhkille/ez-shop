@@ -1,4 +1,5 @@
-import Product, { IProduct } from "@/modules/product/product.model";
+import type { IProduct } from "@/modules/product/product.model";
+import Product from "@/modules/product/product.model";
 import {
   atlasSearchEnabled,
   buildAtlasSearchStage,
@@ -7,7 +8,8 @@ import {
   buildTextSearchSort,
   isAtlasSearchUnavailable,
 } from "@/modules/product/product.search";
-import { QueryFilter, PipelineStage, Types, UpdateQuery } from "mongoose";
+import type { QueryFilter, PipelineStage, UpdateQuery } from "mongoose";
+import { Types } from "mongoose";
 import { logger } from "@/config/logger";
 
 const FILTERED_SELECT =

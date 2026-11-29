@@ -4,7 +4,7 @@ import { asyncHandler } from "@/utils/async-handler";
 import { param } from "@/utils/params";
 import { buildInvoicePdf } from "@/modules/invoice/invoice.pdf";
 import * as invoiceService from "@/modules/invoice/invoice.service";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 
 export const downloadInvoice = asyncHandler(
   async (req: Request, res: Response) => {

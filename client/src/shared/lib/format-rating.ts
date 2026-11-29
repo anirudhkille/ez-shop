@@ -1,5 +1,6 @@
 export const formatRating = (rating: number | null | undefined): string => {
-  if (rating == null || Number.isNaN(rating)) return "—";
+  if (rating === null || rating === undefined || Number.isNaN(rating))
+    return "—";
 
   const rounded = Math.round(rating * 10) / 10;
 

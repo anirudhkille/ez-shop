@@ -138,10 +138,9 @@ export function OrderList({
   return (
     <div className="space-y-4">
       {!compact && (
-        <div
-          role="group"
+        <fieldset
           aria-label="Filter orders by status"
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-2 border-0 p-0"
         >
           {ORDER_STATUS_FILTERS.map((status) => (
             <button
@@ -158,7 +157,7 @@ export function OrderList({
               {status}
             </button>
           ))}
-        </div>
+        </fieldset>
       )}
 
       {visibleOrders.length === 0 ? (

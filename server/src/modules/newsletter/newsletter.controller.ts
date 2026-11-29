@@ -1,6 +1,6 @@
 import { asyncHandler } from "@/utils/async-handler";
 import { sendResponse } from "@/utils/response";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import * as newsletterService from "@/modules/newsletter/newsletter.service";
 
 export const subscribeNewsletter = asyncHandler(

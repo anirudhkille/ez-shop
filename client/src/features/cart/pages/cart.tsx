@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 
-import { useCouponStore } from "@/features/coupon";
-import { CouponField } from "@/features/coupon";
+import { CouponField, useCouponStore } from "@/features/coupon";
 import { formatPrice } from "@/shared/lib/format-price";
 
 import {

@@ -8,7 +8,7 @@ import { PageHeading } from "@/components/shared/page-heading";
 
 import { ProductTable } from "@/features/products/product-table";
 
-import { IPaginatedResponse, IProduct } from "@/types";
+import type { IPaginatedResponse, IProduct } from "@/types";
 
 export const metadata = {
   title: "Products | Dashboard - EZ Shop Admin",

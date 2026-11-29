@@ -2,7 +2,7 @@ import { uploadToR2 } from "@/utils/upload-to-r2";
 import { AppError } from "@/utils/app-error";
 import slugify from "slugify";
 import mongoose from "mongoose";
-import { IProduct, IVariant } from "@/modules/product/product.model";
+import type { IProduct, IVariant } from "@/modules/product/product.model";
 import * as productRepository from "@/modules/product/product.repository";
 import type { QueryFilter } from "mongoose";
 

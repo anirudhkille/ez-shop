@@ -1,5 +1,6 @@
-import jwt, { JwtPayload } from "jsonwebtoken";
-import { Request, Response, NextFunction } from "express";
+import type { JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
+import type { Request, Response, NextFunction } from "express";
 import * as userRepository from "@/modules/user/user.repository";
 import * as adminRepository from "@/modules/admin/admin.repository";
 import { env } from "@/config/env.config";

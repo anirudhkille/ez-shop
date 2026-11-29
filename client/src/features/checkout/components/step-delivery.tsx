@@ -97,6 +97,7 @@ export function StepDelivery({
                   : "border-brand-border hover:border-brand-orange/35 hover:bg-brand-surface-raised/40"
               }`}
             >
+              <span className="sr-only">{option.title}</span>
               <div className="flex items-start gap-4">
                 <input
                   type="radio"

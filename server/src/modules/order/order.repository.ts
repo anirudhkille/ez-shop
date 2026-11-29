@@ -1,5 +1,7 @@
-import Order, { IOrder } from "@/modules/order/order.model";
-import { QueryFilter, Types } from "mongoose";
+import type { IOrder } from "@/modules/order/order.model";
+import Order from "@/modules/order/order.model";
+import type { QueryFilter } from "mongoose";
+import { Types } from "mongoose";
 
 export const create = async (data: Partial<IOrder>) => {
   return await Order.create(data);

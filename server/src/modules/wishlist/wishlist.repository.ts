@@ -1,5 +1,6 @@
-import { QueryFilter } from "mongoose";
-import Wishlist, { IWishlist } from "@/modules/wishlist/wishlist.model";
+import type { QueryFilter } from "mongoose";
+import type { IWishlist } from "@/modules/wishlist/wishlist.model";
+import Wishlist from "@/modules/wishlist/wishlist.model";
 
 export const findOne = async (filter: QueryFilter<IWishlist>) => {
   return await Wishlist.findOne(filter);

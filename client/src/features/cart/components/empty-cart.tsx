@@ -14,8 +14,7 @@ export function EmptyCart() {
   const { token } = useUserStore();
 
   return (
-    <section
-      role="status"
+    <output
       aria-live="polite"
       className="border-brand-border bg-card flex flex-col items-center rounded-3xl border px-6 py-16 text-center sm:py-20"
     >
@@ -63,6 +62,6 @@ export function EmptyCart() {
           </li>
         ))}
       </ul>
-    </section>
+    </output>
   );
 }

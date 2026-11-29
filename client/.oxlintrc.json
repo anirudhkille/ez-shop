@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript"],
+  "plugins": ["react", "typescript", "jsx-a11y", "import"],
   "categories": {
     "correctness": "error"
   },
@@ -8,7 +8,7 @@
     "browser": true,
     "es2020": true
   },
-  "ignorePatterns": ["dist/**"],
+  "ignorePatterns": ["dist/**", "node_modules/**", "coverage/**"],
   "rules": {
     "no-restricted-imports": [
       "error",
@@ -25,6 +25,7 @@
         ]
       }
     ],
+
     "react/exhaustive-deps": "warn",
     "react/incompatible-library": "off",
     "react/only-export-components": [
@@ -34,13 +35,57 @@
       }
     ],
     "react/rules-of-hooks": "error",
-    "react/set-state-in-effect": "off"
+    "react/set-state-in-effect": "off",
+
+    "max-lines": [
+      "warn",
+      { "max": 300, "skipBlankLines": true, "skipComments": true }
+    ],
+    "max-lines-per-function": [
+      "warn",
+      { "max": 120, "skipBlankLines": true, "skipComments": true }
+    ],
+    "max-params": ["warn", { "max": 4 }],
+    "max-depth": ["warn", { "max": 4 }],
+    "max-nested-callbacks": ["warn", { "max": 3 }],
+    "max-classes-per-file": ["warn", 1],
+    "complexity": ["warn", { "max": 12 }],
+
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "no-debugger": "error",
+    "no-alert": "warn",
+    "no-var": "error",
+    "prefer-const": "error",
+    "eqeqeq": ["error", "always"],
+    "no-eval": "error",
+
+    "typescript/no-explicit-any": "warn",
+    "typescript/consistent-type-imports": "warn",
+
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error"
   },
   "overrides": [
     {
       "files": ["src/app/routes.tsx"],
       "rules": {
         "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/__tests__/**"
+      ],
+      "rules": {
+        "max-lines": "off",
+        "max-lines-per-function": "off",
+        "max-nested-callbacks": "off",
+        "typescript/no-explicit-any": "off",
+        "no-console": "off"
       }
     }
   ]

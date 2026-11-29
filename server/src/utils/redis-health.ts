@@ -35,7 +35,7 @@ const withTimeout = async <T>(promise: Promise<T>, timeoutMs: number) => {
   try {
     return await Promise.race([
       promise,
-      new Promise<T>((_, reject) => {
+      new Promise<T>((_resolve, reject) => {
         timer = setTimeout(
           () => reject(new Error("Redis ping timed out")),
           timeoutMs,

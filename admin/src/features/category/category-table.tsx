@@ -2,7 +2,7 @@
 
 import { DataTable } from "@/components/shared/data-table";
 
-import { ICategory, IPagination } from "@/types";
+import type { ICategory, IPagination } from "@/types";
 
 import { columns } from "./category-column";
 

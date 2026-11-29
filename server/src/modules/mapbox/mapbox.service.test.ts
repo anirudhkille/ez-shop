@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
+import type * as mapboxService from "./mapbox.service.js";
 
 const originalFetch = globalThis.fetch;
 let requestedUrl = "";
 
-let suggestAddresses!: typeof import("./mapbox.service.js").suggestAddresses;
-let retrieveAddress!: typeof import("./mapbox.service.js").retrieveAddress;
+let suggestAddresses!: typeof mapboxService.suggestAddresses;
+let retrieveAddress!: typeof mapboxService.retrieveAddress;
 
 const mockFetch = (body: unknown, status = 200) => {
   globalThis.fetch = (async (input: unknown) => {

@@ -2,15 +2,14 @@
 
 import * as React from "react";
 
-import {
+import type {
   ColumnDef,
   ColumnFiltersState,
   ColumnVisibilityState,
-  flexRender,
   RowData,
   SortingState,
-  useTable,
 } from "@tanstack/react-table";
+import { flexRender, useTable } from "@tanstack/react-table";
 
 import {
   Table,
@@ -24,7 +23,7 @@ import {
 import { Pagination } from "@/components/shared/pagination";
 import { adminTableFeatures } from "@/components/shared/table-features";
 
-import { IPagination } from "@/types";
+import type { IPagination } from "@/types";
 
 interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<typeof adminTableFeatures, TData>[];

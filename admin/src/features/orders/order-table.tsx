@@ -3,7 +3,7 @@
 import { DataTable } from "@/components/shared/data-table";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 
-import { IOrder, IPagination } from "@/types";
+import type { IOrder, IPagination } from "@/types";
 
 import { columns } from "./order-column";
 

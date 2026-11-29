@@ -46,7 +46,12 @@ export function ProfileMenu({
 
       {isOpen && (
         <>
-          <div className="fixed inset-0 z-40" onClick={onClose} />
+          <button
+            type="button"
+            aria-label="Close account menu"
+            className="fixed inset-0 z-40 cursor-default"
+            onClick={onClose}
+          />
           <div className="bg-card border-brand-border absolute top-12 right-0 z-50 w-52 overflow-hidden rounded-2xl border shadow-[0_20px_60px_-10px_hsl(0_0%_0%/0.8)]">
             <div className="border-brand-border border-b px-4 py-3">
               <p className="font-body text-foreground truncate text-sm font-semibold">

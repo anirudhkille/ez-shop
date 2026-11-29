@@ -76,9 +76,7 @@ export const issueInvoiceForOrder = async (order: OrderLike) => {
     typeof order.coupon === "string" ? order.coupon : order.coupon?.code;
 
   const snapshotAddress = order.address as
-    | { name?: string; phone?: string }
-    | null
-    | undefined;
+    { name?: string; phone?: string } | null | undefined;
 
   try {
     return await invoiceRepository.create({

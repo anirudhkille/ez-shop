@@ -1,8 +1,7 @@
-import Review, {
-  IReview,
-  ReviewWithAuthor,
-} from "@/modules/review/review.model";
-import { Types, UpdateQuery } from "mongoose";
+import type { IReview, ReviewWithAuthor } from "@/modules/review/review.model";
+import Review from "@/modules/review/review.model";
+import type { UpdateQuery } from "mongoose";
+import { Types } from "mongoose";
 
 /**
  * An absent comment is unset rather than skipped. Mongoose strips undefined

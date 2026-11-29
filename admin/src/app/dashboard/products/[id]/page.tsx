@@ -10,7 +10,7 @@ import { PageHeading } from "@/components/shared/page-heading";
 
 import ProductForm from "@/features/products/product-form";
 
-import { ApiResponse, IProduct } from "@/types";
+import type { ApiResponse, IProduct } from "@/types";
 
 export const metadata = {
   title: "Product | Dashboard - EZ Shop Admin",

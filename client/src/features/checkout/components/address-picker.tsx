@@ -51,10 +51,13 @@ export function AddressPicker({
         return (
           <label
             key={address._id}
+            htmlFor={`address-${address._id}`}
             className={`block cursor-pointer rounded-3xl border p-5 transition-colors duration-150 ${cardClass(isSelected)}`}
           >
+            <span className="sr-only">Deliver to {address.label}</span>
             <div className="flex items-start gap-4">
               <input
+                id={`address-${address._id}`}
                 type="radio"
                 name="address"
                 checked={isSelected}

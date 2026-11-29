@@ -62,6 +62,156 @@ const tones = [
   { value: "premium", label: "Premium" },
 ];
 
+interface StudioControlsProps {
+  brief: string;
+  tone: string;
+  loading: boolean;
+  onBriefChange: (value: string) => void;
+  onToneChange: (value: string) => void;
+  onGenerate: () => void;
+}
+
+function StudioControls({
+  brief,
+  tone,
+  loading,
+  onBriefChange,
+  onToneChange,
+  onGenerate,
+}: StudioControlsProps) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
+      <div className="space-y-2">
+        <label className="text-sm font-medium" htmlFor="ai-brief">
+          Brief
+        </label>
+        <Textarea
+          id="ai-brief"
+          value={brief}
+          onChange={(event) => onBriefChange(event.target.value)}
+          placeholder="Optional brief: occasion, audience, materials, or the selling point to emphasise."
+          maxLength={600}
+          rows={3}
+        />
+      </div>
+      <div className="space-y-2">
+        <label className="text-sm font-medium" htmlFor="ai-tone">
+          Tone
+        </label>
+        <Select value={tone} onValueChange={onToneChange}>
+          <SelectTrigger id="ai-tone">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {tones.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button
+          type="button"
+          className="w-full"
+          onClick={onGenerate}
+          disabled={loading}
+        >
+          {loading ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Sparkles className="size-4" aria-hidden="true" />
+          )}
+          {loading ? "Generating..." : "Generate"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function StudioResult({
+  result,
+  onClear,
+  onApply,
+}: {
+  result: ProductStudioResult;
+  onClear: () => void;
+  onApply: (result: ProductStudioResult) => void;
+}) {
+  return (
+    <div
+      className="space-y-4 rounded-xl border border-brand-border bg-background p-4"
+      aria-live="polite"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Badge>{result.tag}</Badge>
+          <Badge variant="outline">{result.gender}</Badge>
+        </div>
+        <div className="flex gap-2">
+          <Button type="button" size="sm" variant="outline" onClick={onClear}>
+            Clear
+          </Button>
+          <Button type="button" size="sm" onClick={() => onApply(result)}>
+            Apply all
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-1">
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          Name
+        </p>
+        <p className="font-medium">{result.name}</p>
+      </div>
+
+      <div className="space-y-1">
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          Description
+        </p>
+        <p className="text-sm">{result.description}</p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {result.imageAlt && (
+          <div className="space-y-1">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Image alt text
+            </p>
+            <p className="text-sm">{result.imageAlt}</p>
+          </div>
+        )}
+        <div className="space-y-1">
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Keywords
+          </p>
+          <div className="flex flex-wrap gap-1">
+            {result.keywords.map((keyword) => (
+              <Badge key={keyword} variant="secondary">
+                {keyword}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            SEO title
+          </p>
+          <p className="text-sm">{result.seoTitle}</p>
+        </div>
+        <div className="space-y-1">
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            SEO description
+          </p>
+          <p className="text-sm">{result.seoDescription}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function AIProductStudio({
   getProductInput,
   onApply,
@@ -77,6 +227,16 @@ export default function AIProductStudio({
   }, []);
 
   const clearResult = () => setResult(null);
+
+  const handleBriefChange = (value: string) => {
+    setBrief(value);
+    clearResult();
+  };
+
+  const handleToneChange = (value: string) => {
+    setTone(value);
+    clearResult();
+  };
 
   const generate = async () => {
     requestRef.current?.abort();
@@ -141,138 +301,21 @@ export default function AIProductStudio({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="ai-brief">
-              Brief
-            </label>
-            <Textarea
-              id="ai-brief"
-              value={brief}
-              onChange={(event) => {
-                setBrief(event.target.value);
-                clearResult();
-              }}
-              placeholder="Optional brief: occasion, audience, materials, or the selling point to emphasise."
-              maxLength={600}
-              rows={3}
-            />
-          </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="ai-tone">
-              Tone
-            </label>
-            <Select
-              value={tone}
-              onValueChange={(value) => {
-                setTone(value);
-                clearResult();
-              }}
-            >
-              <SelectTrigger id="ai-tone">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {tones.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              type="button"
-              className="w-full"
-              onClick={generate}
-              disabled={loading}
-            >
-              {loading ? (
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Sparkles className="size-4" aria-hidden="true" />
-              )}
-              {loading ? "Generating..." : "Generate"}
-            </Button>
-          </div>
-        </div>
+        <StudioControls
+          brief={brief}
+          tone={tone}
+          loading={loading}
+          onBriefChange={handleBriefChange}
+          onToneChange={handleToneChange}
+          onGenerate={generate}
+        />
 
         {result && (
-          <div
-            className="space-y-4 rounded-xl border border-brand-border bg-background p-4"
-            aria-live="polite"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-2">
-                <Badge>{result.tag}</Badge>
-                <Badge variant="outline">{result.gender}</Badge>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={clearResult}
-                >
-                  Clear
-                </Button>
-                <Button type="button" size="sm" onClick={() => onApply(result)}>
-                  Apply all
-                </Button>
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Name
-              </p>
-              <p className="font-medium">{result.name}</p>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Description
-              </p>
-              <p className="text-sm">{result.description}</p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {result.imageAlt && (
-                <div className="space-y-1">
-                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Image alt text
-                  </p>
-                  <p className="text-sm">{result.imageAlt}</p>
-                </div>
-              )}
-              <div className="space-y-1">
-                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  Keywords
-                </p>
-                <div className="flex flex-wrap gap-1">
-                  {result.keywords.map((keyword) => (
-                    <Badge key={keyword} variant="secondary">
-                      {keyword}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  SEO title
-                </p>
-                <p className="text-sm">{result.seoTitle}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  SEO description
-                </p>
-                <p className="text-sm">{result.seoDescription}</p>
-              </div>
-            </div>
-          </div>
+          <StudioResult
+            result={result}
+            onClear={clearResult}
+            onApply={onApply}
+          />
         )}
       </CardContent>
     </Card>

@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 import promoBanner from "@/assets/promo-banner.webp";
 
 import { Fade } from "@/shared/components/fade";
@@ -40,12 +42,12 @@ export function PromoBanner() {
                 available worldwide.
               </p>
 
-              <a
-                href="#"
+              <Link
+                to="/products"
                 className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow inline-flex items-center justify-center rounded-full px-8 py-3.5 text-sm font-semibold tracking-wider uppercase transition-[transform,background-color] duration-150 ease-out active:scale-[0.98]"
               >
                 Shop the Drop
-              </a>
+              </Link>
             </div>
           </div>
         </div>

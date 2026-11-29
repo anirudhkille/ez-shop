@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import type mongoose from "mongoose";
 import * as wishlistRepository from "@/modules/wishlist/wishlist.repository";
 
 export const toggleWishlist = async (userId: string, productId: string) => {

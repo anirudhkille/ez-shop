@@ -1,19 +1,19 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import { AdminColumnDef } from "@/components/shared/table-features";
-
 import { toast } from "sonner";
 
 import { ArrowUpDown } from "lucide-react";
 
 import { clientFetch } from "@/lib/client-api";
 
-import { RowActions } from "@/components/shared/row-actions";
-import { selectColumn } from "@/components/shared/table-columns";
 import { Button } from "@/components/ui/button";
 
-import { IProduct } from "@/types";
+import { RowActions } from "@/components/shared/row-actions";
+import { selectColumn } from "@/components/shared/table-columns";
+import type { AdminColumnDef } from "@/components/shared/table-features";
+
+import type { IProduct } from "@/types";
 
 export const columns: AdminColumnDef<IProduct>[] = [
   selectColumn<IProduct>(),

@@ -73,7 +73,7 @@ const assertUsable = (coupon: ICoupon, subtotal: number): void => {
     throw new AppError("This coupon has expired", 400);
   }
 
-  if (coupon.maxUses != null && coupon.usedCount >= coupon.maxUses) {
+  if (coupon.maxUses !== undefined && coupon.usedCount >= coupon.maxUses) {
     throw new AppError("This coupon has reached its usage limit", 400);
   }
 
@@ -101,7 +101,7 @@ export const computeDiscount = (
       : coupon.value;
 
   const capped =
-    coupon.maxDiscountAmount != null
+    coupon.maxDiscountAmount !== undefined
       ? Math.min(raw, coupon.maxDiscountAmount)
       : raw;
 
@@ -126,7 +126,7 @@ export const evaluateCoupon = async (
 
   assertUsable(coupon, subtotal);
 
-  if (coupon.maxUsesPerUser != null && userId) {
+  if (coupon.maxUsesPerUser !== undefined && userId) {
     const used = await orderRepository.countByUserAndCoupon(
       userId,
       coupon.code,

@@ -2,7 +2,7 @@
 
 import { DataTable } from "@/components/shared/data-table";
 
-import { ICoupon, IPagination } from "@/types";
+import type { ICoupon, IPagination } from "@/types";
 
 import { columns } from "./coupon-column";
 

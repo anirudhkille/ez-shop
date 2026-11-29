@@ -28,7 +28,7 @@ import { Input } from "@/components/ui/input";
 
 import { ImageUpload } from "@/components/shared/image-upload";
 
-import { ICategory } from "@/types";
+import type { ICategory } from "@/types";
 
 interface CategoryFormProps {
   data?: ICategory | null;

@@ -64,10 +64,7 @@ export const sendOrderConfirmation = async (
     }
 
     const coupon = order.coupon as
-      | string
-      | { code?: string | null }
-      | null
-      | undefined;
+      string | { code?: string | null } | null | undefined;
     const address = order.address as Record<string, unknown> | undefined;
     const str = (value: unknown) =>
       typeof value === "string" && value ? value : undefined;

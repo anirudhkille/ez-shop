@@ -1,5 +1,6 @@
-import Cart, { ICart, ICartProduct } from "@/modules/cart/cart.model";
-import { Types, UpdateQuery } from "mongoose";
+import type { ICart, ICartProduct } from "@/modules/cart/cart.model";
+import Cart from "@/modules/cart/cart.model";
+import type { Types, UpdateQuery } from "mongoose";
 
 export const findOne = async (filter: { user?: string }) => {
   return await Cart.findOne(filter);

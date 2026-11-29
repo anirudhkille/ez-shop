@@ -1,4 +1,4 @@
-import { CorsOptions } from "cors";
+import type { CorsOptions } from "cors";
 import { env } from "@/config/env.config";
 
 const allowedOrigins = [

@@ -10,8 +10,7 @@ import {
 } from "lucide-react";
 
 import type { TAddress } from "@/features/account";
-import { useProfile } from "@/features/auth";
-import { useUserStore } from "@/features/auth";
+import { useProfile, useUserStore } from "@/features/auth";
 import { useMyOrders } from "@/features/order";
 import { useWishlistDetails } from "@/features/wishlist";
 

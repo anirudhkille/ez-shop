@@ -140,6 +140,7 @@ export function AddressAutocompleteCombobox({
           placeholder={placeholder}
           autoComplete="off"
           spellCheck={false}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="combobox"
           aria-expanded={showSuggestions}
           aria-controls={listboxId}
@@ -161,21 +162,30 @@ export function AddressAutocompleteCombobox({
         )}
 
         {showSuggestions && (
-          <ul
+          <div
             id={listboxId}
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
             role="listbox"
             aria-label="Address suggestions"
             className="border-brand-border bg-card text-foreground absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border shadow-lg"
           >
             {suggestions.map((suggestion, index) => (
-              <li
+              <div
                 key={suggestion.mapboxId}
                 id={`${listboxId}-option-${index}`}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
                 role="option"
                 aria-selected={index === activeIndex}
+                tabIndex={-1}
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => void handleSelect(index)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    void handleSelect(index);
+                  }
+                }}
                 className={cn(
                   "flex cursor-pointer items-start gap-2.5 px-3 py-2.5 text-sm",
                   index === activeIndex && "bg-brand-orange/10"
@@ -200,9 +210,9 @@ export function AddressAutocompleteCombobox({
                     </span>
                   )}
                 </span>
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </div>
 

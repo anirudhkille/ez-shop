@@ -8,7 +8,7 @@ import { PageHeading } from "@/components/shared/page-heading";
 
 import { UserTable } from "@/features/users/user-table";
 
-import { IPaginatedResponse, IUser } from "@/types";
+import type { IPaginatedResponse, IUser } from "@/types";
 
 export const metadata = {
   title: "Users | Dashboard - EZ Shop Admin",
