@@ -1,10 +1,12 @@
 import * as React from "react";
 
-import { ColumnDef } from "@tanstack/react-table";
+import { RowData } from "@tanstack/react-table";
 
 import { Checkbox } from "@/components/ui/checkbox";
 
-export function selectColumn<TData>(): ColumnDef<TData> {
+import { AdminColumnDef } from "@/components/shared/table-features";
+
+export function selectColumn<TData extends RowData>(): AdminColumnDef<TData> {
   return {
     id: "select",
     header: ({ table }) => (

@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
 
-import { ColumnDef } from "@tanstack/react-table";
+import { AdminColumnDef } from "@/components/shared/table-features";
 
 import { toast } from "sonner";
 
@@ -25,7 +25,7 @@ const couponStatus = (coupon: ICoupon) => {
   return "Active";
 };
 
-export const columns: ColumnDef<ICoupon>[] = [
+export const columns: AdminColumnDef<ICoupon>[] = [
   selectColumn<ICoupon>(),
   {
     accessorKey: "code",
