@@ -11,7 +11,7 @@ import {
   type ShippingAddress,
 } from "@/modules/order/order.intent";
 import { env } from "@/config/env.config";
-import { DeliveryMethod } from "@/modules/order/order.model";
+import type { DeliveryMethod } from "@/modules/order/order.model";
 import { AppError } from "@/utils/app-error";
 
 const stripe = new Stripe(env.STRIPE_SECRET_KEY);
@@ -253,6 +253,12 @@ export const createPaymentIntent = async (
   };
 };
 
+const isCancellableIntent = (status: string) =>
+  status === "canceled" ||
+  status === "requires_payment_method" ||
+  status === "requires_confirmation" ||
+  status === "requires_action";
+
 /** Called when the sheet is dismissed, so the order does not stay pending. */
 export const abandonPaymentIntent = async (userId: string, orderId: string) => {
   const order = await orderRepository.findById(orderId);
@@ -267,13 +273,8 @@ export const abandonPaymentIntent = async (userId: string, orderId: string) => {
 
   try {
     const intent = await stripe.paymentIntents.retrieve(order.paymentIntentId);
-    const cancellable =
-      intent.status === "canceled" ||
-      intent.status === "requires_payment_method" ||
-      intent.status === "requires_confirmation" ||
-      intent.status === "requires_action";
 
-    if (!cancellable) return { abandoned: false };
+    if (!isCancellableIntent(intent.status)) return { abandoned: false };
 
     if (intent.status !== "canceled") {
       await stripe.paymentIntents.cancel(order.paymentIntentId);

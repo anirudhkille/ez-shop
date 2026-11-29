@@ -1,16 +1,15 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import { AdminColumnDef } from "@/components/shared/table-features";
-
 import { toast } from "sonner";
 
 import { clientFetch } from "@/lib/client-api";
 
 import { RowActions } from "@/components/shared/row-actions";
 import { selectColumn } from "@/components/shared/table-columns";
+import type { AdminColumnDef } from "@/components/shared/table-features";
 
-import { ICategory } from "@/types";
+import type { ICategory } from "@/types";
 
 export const columns: AdminColumnDef<ICategory>[] = [
   selectColumn<ICategory>(),

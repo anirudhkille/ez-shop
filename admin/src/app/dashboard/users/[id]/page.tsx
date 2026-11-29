@@ -8,7 +8,7 @@ import { PageHeading } from "@/components/shared/page-heading";
 
 import UserDetail from "@/features/users/user-detail";
 
-import { IUserAdminDetail } from "@/types";
+import type { IUserAdminDetail } from "@/types";
 
 export const metadata = {
   title: "User Details | Dashboard - EZ Shop Admin",

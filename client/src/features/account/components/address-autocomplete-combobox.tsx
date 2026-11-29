@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from "react";
+import type { KeyboardEvent } from "react";
 
 import { Loader2, MapPin } from "lucide-react";
 
@@ -25,6 +26,132 @@ type AddressAutocompleteComboboxProps = {
   invalid?: boolean;
   onBlur?: () => void;
 };
+
+function SuggestionList({
+  listboxId,
+  suggestions,
+  activeIndex,
+  setActiveIndex,
+  onSelect,
+}: {
+  listboxId: string;
+  suggestions: ReturnType<typeof useAddressAutocomplete>["suggestions"];
+  activeIndex: number;
+  setActiveIndex: (index: number) => void;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <div
+      id={listboxId}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role="listbox"
+      aria-label="Address suggestions"
+      className="border-brand-border bg-card text-foreground absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border shadow-lg"
+    >
+      {suggestions.map((suggestion, index) => (
+        <div
+          key={suggestion.mapboxId}
+          id={`${listboxId}-option-${index}`}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+          role="option"
+          aria-selected={index === activeIndex}
+          tabIndex={-1}
+          onMouseDown={(event) => event.preventDefault()}
+          onMouseEnter={() => setActiveIndex(index)}
+          onClick={() => onSelect(index)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              onSelect(index);
+            }
+          }}
+          className={cn(
+            "flex cursor-pointer items-start gap-2.5 px-3 py-2.5 text-sm",
+            index === activeIndex && "bg-brand-orange/10"
+          )}
+        >
+          <MapPin
+            aria-hidden
+            className={cn(
+              "mt-0.5 size-4 shrink-0",
+              index === activeIndex
+                ? "text-brand-orange"
+                : "text-muted-foreground"
+            )}
+          />
+          <span className="min-w-0">
+            <span className="block truncate font-medium">
+              {suggestion.primaryText}
+            </span>
+            {suggestion.secondaryText && (
+              <span className="text-muted-foreground block truncate text-xs">
+                {suggestion.secondaryText}
+              </span>
+            )}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function handleComboboxKeyDown(
+  event: KeyboardEvent<HTMLInputElement>,
+  {
+    showSuggestions,
+    suggestions,
+    activeIndex,
+    setActiveIndex,
+    setIsOpen,
+    onSelect,
+  }: {
+    showSuggestions: boolean;
+    suggestions: ReturnType<typeof useAddressAutocomplete>["suggestions"];
+    activeIndex: number;
+    setActiveIndex: (index: number) => void;
+    setIsOpen: (open: boolean) => void;
+    onSelect: (index: number) => void;
+  }
+) {
+  if (event.key === "Escape") {
+    setIsOpen(false);
+    return;
+  }
+
+  if (!showSuggestions) return;
+
+  switch (event.key) {
+    case "ArrowDown":
+      event.preventDefault();
+      setActiveIndex((activeIndex + 1) % suggestions.length);
+      break;
+    case "ArrowUp":
+      event.preventDefault();
+      setActiveIndex(
+        activeIndex <= 0 ? suggestions.length - 1 : activeIndex - 1
+      );
+      break;
+    case "Home":
+      event.preventDefault();
+      setActiveIndex(0);
+      break;
+    case "End":
+      event.preventDefault();
+      setActiveIndex(suggestions.length - 1);
+      break;
+    case "Enter":
+      if (activeIndex >= 0) {
+        event.preventDefault();
+        onSelect(activeIndex);
+      }
+      break;
+    case "Tab":
+      setIsOpen(false);
+      break;
+    default:
+      break;
+  }
+}
 
 export function AddressAutocompleteCombobox({
   id,
@@ -83,46 +210,15 @@ export function AddressAutocompleteCombobox({
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, [isOpen, setIsOpen]);
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Escape") {
-      setIsOpen(false);
-      return;
-    }
-
-    if (!showSuggestions) return;
-
-    switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        setActiveIndex((activeIndex + 1) % suggestions.length);
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        setActiveIndex(
-          activeIndex <= 0 ? suggestions.length - 1 : activeIndex - 1
-        );
-        break;
-      case "Home":
-        event.preventDefault();
-        setActiveIndex(0);
-        break;
-      case "End":
-        event.preventDefault();
-        setActiveIndex(suggestions.length - 1);
-        break;
-      case "Enter":
-        if (activeIndex >= 0) {
-          event.preventDefault();
-          void handleSelect(activeIndex);
-        }
-        break;
-      case "Tab":
-        setIsOpen(false);
-        break;
-      default:
-        break;
-    }
-  };
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) =>
+    handleComboboxKeyDown(event, {
+      showSuggestions,
+      suggestions,
+      activeIndex,
+      setActiveIndex,
+      setIsOpen,
+      onSelect: (index) => void handleSelect(index),
+    });
 
   return (
     <>
@@ -140,6 +236,7 @@ export function AddressAutocompleteCombobox({
           placeholder={placeholder}
           autoComplete="off"
           spellCheck={false}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="combobox"
           aria-expanded={showSuggestions}
           aria-controls={listboxId}
@@ -161,48 +258,13 @@ export function AddressAutocompleteCombobox({
         )}
 
         {showSuggestions && (
-          <ul
-            id={listboxId}
-            role="listbox"
-            aria-label="Address suggestions"
-            className="border-brand-border bg-card text-foreground absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border shadow-lg"
-          >
-            {suggestions.map((suggestion, index) => (
-              <li
-                key={suggestion.mapboxId}
-                id={`${listboxId}-option-${index}`}
-                role="option"
-                aria-selected={index === activeIndex}
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => void handleSelect(index)}
-                className={cn(
-                  "flex cursor-pointer items-start gap-2.5 px-3 py-2.5 text-sm",
-                  index === activeIndex && "bg-brand-orange/10"
-                )}
-              >
-                <MapPin
-                  aria-hidden
-                  className={cn(
-                    "mt-0.5 size-4 shrink-0",
-                    index === activeIndex
-                      ? "text-brand-orange"
-                      : "text-muted-foreground"
-                  )}
-                />
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">
-                    {suggestion.primaryText}
-                  </span>
-                  {suggestion.secondaryText && (
-                    <span className="text-muted-foreground block truncate text-xs">
-                      {suggestion.secondaryText}
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <SuggestionList
+            listboxId={listboxId}
+            suggestions={suggestions}
+            activeIndex={activeIndex}
+            setActiveIndex={setActiveIndex}
+            onSelect={(index) => void handleSelect(index)}
+          />
         )}
       </div>
 

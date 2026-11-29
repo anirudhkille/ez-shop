@@ -1,7 +1,5 @@
 import * as React from "react";
 
-import { AdminColumnDef } from "@/components/shared/table-features";
-
 import { toast } from "sonner";
 
 import { Mail } from "lucide-react";
@@ -9,9 +7,11 @@ import { Mail } from "lucide-react";
 import { formatDate } from "@/lib/format-date";
 
 import { Button } from "@/components/ui/button";
-import { selectColumn } from "@/components/shared/table-columns";
 
-import { INewsletterSubscriber } from "@/types";
+import { selectColumn } from "@/components/shared/table-columns";
+import type { AdminColumnDef } from "@/components/shared/table-features";
+
+import type { INewsletterSubscriber } from "@/types";
 
 export const columns: AdminColumnDef<INewsletterSubscriber>[] = [
   selectColumn<INewsletterSubscriber>(),

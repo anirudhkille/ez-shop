@@ -30,7 +30,11 @@ export async function cropImage(
   maxSize = 1200
 ): Promise<Blob> {
   const image = await loadImage(src);
-  const size = Math.min(maxSize, Math.round(area.width), Math.round(area.height));
+  const size = Math.min(
+    maxSize,
+    Math.round(area.width),
+    Math.round(area.height)
+  );
 
   const canvas = document.createElement("canvas");
   canvas.width = size;

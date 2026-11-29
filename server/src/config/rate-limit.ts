@@ -23,7 +23,7 @@ export interface RateLimiterLogger {
 }
 
 export interface RateLimiterDependencies {
-  limit?: (identifier: string) => Promise<RateLimitResult>;
+  limit?: (identifier: string) => RateLimitResult | Promise<RateLimitResult>;
   fallback: RequestHandler;
   logger?: RateLimiterLogger;
 }

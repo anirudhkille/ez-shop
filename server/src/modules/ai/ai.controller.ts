@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 
 import { generateProductStudio } from "@/modules/ai/product-studio.service";
 import { asyncHandler } from "@/utils/async-handler";

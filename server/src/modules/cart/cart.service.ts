@@ -66,6 +66,22 @@ export const getCart = async (userId: string) => {
   };
 };
 
+const resolveStock = (
+  product: ProductLike,
+  variantId?: string,
+  size?: string,
+) => {
+  if (!variantId || !size) return product.stock;
+
+  const sizeObj = findVariantSize(product, variantId, size);
+
+  if (!sizeObj) {
+    throw new AppError("Invalid variant/size", 400);
+  }
+
+  return sizeObj.stock;
+};
+
 export const addToCart = async (
   userId: string,
   body: {
@@ -86,17 +102,7 @@ export const addToCart = async (
     throw new AppError("Product not available", 400);
   }
 
-  let sizeStock = product.stock;
-
-  const sizeObj = findVariantSize(product, variantId, size);
-
-  if (variantId && size) {
-    if (!sizeObj) {
-      throw new AppError("Invalid variant/size", 400);
-    }
-
-    sizeStock = sizeObj.stock;
-  }
+  const sizeStock = resolveStock(product, variantId, size);
 
   if (sizeStock <= 0) {
     throw new AppError("Out of stock", 400);

@@ -13,9 +13,5 @@ const getSnapshot = () => window.innerWidth < MOBILE_BREAKPOINT;
 const getServerSnapshot = () => false;
 
 export function useIsMobile() {
-  return React.useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot
-  );
+  return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

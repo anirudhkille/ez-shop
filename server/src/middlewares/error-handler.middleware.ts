@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import { logger } from "@/config/logger";
 import { Sentry, sentryEnabled } from "@/config/sentry";
 import { AppError } from "@/utils/app-error";

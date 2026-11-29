@@ -2,8 +2,6 @@
 
 import { useRouter } from "next/navigation";
 
-import { AdminColumnDef } from "@/components/shared/table-features";
-
 import { toast } from "sonner";
 
 import { ArrowUpDown } from "lucide-react";
@@ -11,11 +9,13 @@ import { ArrowUpDown } from "lucide-react";
 import { clientFetch } from "@/lib/client-api";
 import { formatDate } from "@/lib/format-date";
 
-import { RowActions } from "@/components/shared/row-actions";
-import { selectColumn } from "@/components/shared/table-columns";
 import { Button } from "@/components/ui/button";
 
-import { IOrder } from "@/types";
+import { RowActions } from "@/components/shared/row-actions";
+import { selectColumn } from "@/components/shared/table-columns";
+import type { AdminColumnDef } from "@/components/shared/table-features";
+
+import type { IOrder } from "@/types";
 
 export const columns: AdminColumnDef<IOrder>[] = [
   selectColumn<IOrder>(),

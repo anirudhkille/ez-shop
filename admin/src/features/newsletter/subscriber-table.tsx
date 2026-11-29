@@ -2,7 +2,7 @@
 
 import { DataTable } from "@/components/shared/data-table";
 
-import { INewsletterSubscriber, IPagination } from "@/types";
+import type { INewsletterSubscriber, IPagination } from "@/types";
 
 import { columns } from "./subscriber-column";
 

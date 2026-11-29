@@ -10,7 +10,7 @@ import { PageHeading } from "@/components/shared/page-heading";
 
 import CategoryForm from "@/features/category/category-form";
 
-import { ApiResponse, ICategory } from "@/types";
+import type { ApiResponse, ICategory } from "@/types";
 
 export const metadata = {
   title: "Category | Dashboard - EZ Shop Admin",

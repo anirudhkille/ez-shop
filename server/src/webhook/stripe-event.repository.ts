@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-import StripeEvent, { IStripeEvent } from "@/webhook/stripe-event.model";
+import type { IStripeEvent } from "@/webhook/stripe-event.model";
+import StripeEvent from "@/webhook/stripe-event.model";
 
 /**
  * If a worker dies mid-event, Stripe's retry should be able to pick the event

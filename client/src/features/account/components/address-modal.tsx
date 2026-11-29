@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import type { Control } from "react-hook-form";
 import { Controller, useForm } from "react-hook-form";
 
 import z from "zod";
@@ -59,6 +60,106 @@ const formSchema = z.object({
   country: z.string().min(1, "Country can't be empty"),
   isDefault: z.boolean(),
 });
+
+type AddressFormValues = z.infer<typeof formSchema>;
+
+function AddressFormFields({
+  control,
+  onSelectAddress,
+}: {
+  control: Control<AddressFormValues>;
+  onSelectAddress: (fields: TResolvedAddressFields) => void;
+}) {
+  return (
+    <div className="space-y-4 py-2">
+      <FormSelect
+        name="label"
+        label="Address Type"
+        control={control}
+        className="font-body rounded-xl"
+        options={[
+          { label: "Home", value: "Home" },
+          { label: "Work", value: "Work" },
+          { label: "Other", value: "Other" },
+        ]}
+      />
+      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+        <FormInput
+          name="name"
+          label="Name"
+          className="rounded-xl"
+          control={control}
+        />
+        <FormInput
+          name="phone"
+          label="Phone Number"
+          className="rounded-xl"
+          control={control}
+        />
+      </div>
+      <AddressAutocompleteInput
+        name="addressLine1"
+        label="Address Line 1"
+        control={control}
+        onSelectAddress={onSelectAddress}
+        className="rounded-xl"
+      />
+      <FormInput
+        name="addressLine2"
+        label="Address Line 2"
+        optional
+        className="rounded-xl"
+        control={control}
+      />
+      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+        <FormInput
+          name="city"
+          label="City"
+          className="rounded-xl"
+          control={control}
+        />
+        <FormInput
+          name="state"
+          label="State"
+          className="rounded-xl"
+          control={control}
+        />
+      </div>
+      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+        <FormInput
+          name="zipCode"
+          label="Zip Code"
+          className="rounded-xl"
+          control={control}
+        />
+        <FormInput
+          name="country"
+          label="Country"
+          className="rounded-xl"
+          control={control}
+        />
+      </div>
+      <Controller
+        control={control}
+        name="isDefault"
+        render={({ field }) => (
+          <label className="flex cursor-pointer items-center gap-3 pt-1">
+            <input
+              type="checkbox"
+              checked={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              className="accent-brand-orange size-4"
+            />
+            <span className="font-body text-foreground text-sm">
+              Set as default delivery address
+            </span>
+          </label>
+        )}
+      />
+    </div>
+  );
+}
 
 export function AddressModal({ isOpen, onClose, address }: AddressModalProps) {
   const { mutate: create } = usePostAddress();
@@ -144,93 +245,10 @@ export function AddressModal({ isOpen, onClose, address }: AddressModalProps) {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-2">
-            <FormSelect
-              name="label"
-              label="Address Type"
-              control={form.control}
-              className="font-body rounded-xl"
-              options={[
-                { label: "Home", value: "Home" },
-                { label: "Work", value: "Work" },
-                { label: "Other", value: "Other" },
-              ]}
-            />
-            <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-              <FormInput
-                name="name"
-                label="Name"
-                className="rounded-xl"
-                control={form.control}
-              />
-              <FormInput
-                name="phone"
-                label="Phone Number"
-                className="rounded-xl"
-                control={form.control}
-              />
-            </div>
-            <AddressAutocompleteInput
-              name="addressLine1"
-              label="Address Line 1"
-              control={form.control}
-              onSelectAddress={onSelectAddress}
-              className="rounded-xl"
-            />
-            <FormInput
-              name="addressLine2"
-              label="Address Line 2"
-              optional
-              className="rounded-xl"
-              control={form.control}
-            />
-            <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-              <FormInput
-                name="city"
-                label="City"
-                className="rounded-xl"
-                control={form.control}
-              />
-              <FormInput
-                name="state"
-                label="State"
-                className="rounded-xl"
-                control={form.control}
-              />
-            </div>
-            <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-              <FormInput
-                name="zipCode"
-                label="Zip Code"
-                className="rounded-xl"
-                control={form.control}
-              />
-              <FormInput
-                name="country"
-                label="Country"
-                className="rounded-xl"
-                control={form.control}
-              />
-            </div>
-            <Controller
-              control={form.control}
-              name="isDefault"
-              render={({ field }) => (
-                <label className="flex cursor-pointer items-center gap-3 pt-1">
-                  <input
-                    type="checkbox"
-                    checked={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    className="accent-brand-orange size-4"
-                  />
-                  <span className="font-body text-foreground text-sm">
-                    Set as default delivery address
-                  </span>
-                </label>
-              )}
-            />
-          </div>
+          <AddressFormFields
+            control={form.control}
+            onSelectAddress={onSelectAddress}
+          />
 
           <DialogFooter className="border-brand-border gap-3 border-t pt-5">
             <Button variant="outline" onClick={onClose} className="rounded-xl">

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
-import Invoice, { IInvoice } from "@/modules/invoice/invoice.model";
+import type { IInvoice } from "@/modules/invoice/invoice.model";
+import Invoice from "@/modules/invoice/invoice.model";
 
 /** Sequential, human-readable reference, e.g. INV-2026-000042. */
 export const nextInvoiceNumber = async (): Promise<string> => {

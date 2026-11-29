@@ -1,5 +1,6 @@
-import { QueryFilter } from "mongoose";
-import Newsletter, { INewsletter } from "@/modules/newsletter/newsletter.model";
+import type { QueryFilter } from "mongoose";
+import type { INewsletter } from "@/modules/newsletter/newsletter.model";
+import Newsletter from "@/modules/newsletter/newsletter.model";
 
 export const findOne = async (filter: QueryFilter<INewsletter>) => {
   return await Newsletter.findOne(filter).lean();

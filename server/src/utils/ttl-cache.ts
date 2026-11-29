@@ -1,5 +1,5 @@
 export interface TtlCache<T> {
-  load: (loader: () => Promise<T>) => Promise<T>;
+  load: (loader: () => T | Promise<T>) => Promise<T>;
   peek: () => T | undefined;
   prime: (value: T) => void;
   clear: () => void;
@@ -27,7 +27,7 @@ export const createTtlCache = <T>(ttlMs: number): TtlCache<T> => {
       if (!inFlight) {
         const startedAt = generation;
 
-        inFlight = loader()
+        inFlight = Promise.resolve(loader())
           .then((loaded) => {
             if (startedAt === generation) {
               value = loaded;

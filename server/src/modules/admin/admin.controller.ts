@@ -1,6 +1,6 @@
 import { asyncHandler } from "@/utils/async-handler";
 import { sendResponse } from "@/utils/response";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import * as adminService from "@/modules/admin/admin.service";
 
 const refreshCookieOptions = {

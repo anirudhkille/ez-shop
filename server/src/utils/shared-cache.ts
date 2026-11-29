@@ -2,13 +2,13 @@ import { logger } from "@/config/logger";
 import { createTtlCache } from "@/utils/ttl-cache";
 
 export interface RedisCacheStore {
-  get: <T>(key: string) => Promise<T | null>;
+  get: <T>(key: string) => T | null | Promise<T | null>;
   set: (
     key: string,
     value: unknown,
     options: { ex: number },
-  ) => Promise<unknown>;
-  del: (key: string) => Promise<unknown>;
+  ) => unknown | Promise<unknown>;
+  del: (key: string) => unknown | Promise<unknown>;
 }
 
 export interface SharedCacheLogger {
@@ -16,12 +16,58 @@ export interface SharedCacheLogger {
 }
 
 export interface SharedCache<T> {
-  load: (loader: () => Promise<T>) => Promise<T>;
+  load: (loader: () => T | Promise<T>) => Promise<T>;
   clear: () => Promise<void>;
 }
 
 const defaultLogger: SharedCacheLogger = {
   warn: (payload, message) => logger.warn(payload, message),
+};
+
+const readFromStore = async <T>(
+  store: RedisCacheStore,
+  key: string,
+  cacheLogger: SharedCacheLogger,
+): Promise<T | null> => {
+  try {
+    return await store.get<T>(key);
+  } catch (error) {
+    cacheLogger.warn(
+      {
+        err: error instanceof Error ? error.message : String(error),
+        key,
+      },
+      "Redis cache read failed; using local cache",
+    );
+
+    return null;
+  }
+};
+
+const writeToStore = async ({
+  store,
+  key,
+  value,
+  ttlSeconds,
+  cacheLogger,
+}: {
+  store: RedisCacheStore;
+  key: string;
+  value: unknown;
+  ttlSeconds: number;
+  cacheLogger: SharedCacheLogger;
+}) => {
+  try {
+    await store.set(key, value, { ex: ttlSeconds });
+  } catch (error) {
+    cacheLogger.warn(
+      {
+        err: error instanceof Error ? error.message : String(error),
+        key,
+      },
+      "Redis cache write failed; local cache still holds the value",
+    );
+  }
 };
 
 /**
@@ -44,21 +90,11 @@ export const createSharedCache = <T>(
       if (localValue !== undefined) return localValue;
 
       if (store) {
-        try {
-          const cached = await store.get<T>(key);
+        const cached = await readFromStore<T>(store, key, cacheLogger);
 
-          if (cached !== null) {
-            local.prime(cached);
-            return cached;
-          }
-        } catch (error) {
-          cacheLogger.warn(
-            {
-              err: error instanceof Error ? error.message : String(error),
-              key,
-            },
-            "Redis cache read failed; using local cache",
-          );
+        if (cached !== null) {
+          local.prime(cached);
+          return cached;
         }
       }
 
@@ -66,17 +102,13 @@ export const createSharedCache = <T>(
       const value = await local.load(loader);
 
       if (store && startedAt === generation) {
-        try {
-          await store.set(key, value, { ex: ttlSeconds });
-        } catch (error) {
-          cacheLogger.warn(
-            {
-              err: error instanceof Error ? error.message : String(error),
-              key,
-            },
-            "Redis cache write failed; local cache still holds the value",
-          );
-        }
+        await writeToStore({
+          store,
+          key,
+          value,
+          ttlSeconds,
+          cacheLogger,
+        });
       }
 
       return value;

@@ -2,7 +2,7 @@ import { AppError } from "@/utils/app-error";
 import * as orderRepository from "@/modules/order/order.repository";
 import * as productRepository from "@/modules/product/product.repository";
 import * as reviewRepository from "@/modules/review/review.repository";
-import { IReview, ReviewWithAuthor } from "@/modules/review/review.model";
+import type { IReview, ReviewWithAuthor } from "@/modules/review/review.model";
 
 export interface PublicReview {
   id: string;

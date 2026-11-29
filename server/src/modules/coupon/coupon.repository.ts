@@ -1,6 +1,7 @@
-import { QueryFilter } from "mongoose";
+import type { QueryFilter } from "mongoose";
 
-import Coupon, { ICoupon } from "@/modules/coupon/coupon.model";
+import type { ICoupon } from "@/modules/coupon/coupon.model";
+import Coupon from "@/modules/coupon/coupon.model";
 
 export const create = async (data: Partial<ICoupon>) => {
   return await Coupon.create(data);

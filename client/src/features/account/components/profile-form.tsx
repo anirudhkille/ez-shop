@@ -3,6 +3,52 @@ import { Check, Pencil, X } from "lucide-react";
 import { useProfileForm } from "../hooks/use-profile-form";
 import { PanelCard } from "./panel";
 
+function ProfileActions({
+  isEditing,
+  isPending,
+  onCancel,
+  onSave,
+  onEdit,
+}: {
+  isEditing: boolean;
+  isPending: boolean;
+  onCancel: () => void;
+  onSave: () => void;
+  onEdit: () => void;
+}) {
+  if (!isEditing) {
+    return (
+      <button
+        type="button"
+        onClick={onEdit}
+        className="font-body text-brand-orange hover:text-brand-orange/80 flex items-center gap-1 text-xs font-semibold"
+      >
+        <Pencil size={13} /> Edit
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={onCancel}
+        className="font-body text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs font-semibold"
+      >
+        <X size={13} /> Cancel
+      </button>
+      <button
+        type="button"
+        onClick={onSave}
+        disabled={isPending}
+        className="bg-brand-orange text-primary-foreground font-body flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+      >
+        <Check size={13} /> Save
+      </button>
+    </div>
+  );
+}
+
 export function ProfileCard() {
   const {
     form,
@@ -24,33 +70,13 @@ export function ProfileCard() {
     <PanelCard
       title="Personal info"
       action={
-        isEditing ? (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={cancel}
-              className="font-body text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs font-semibold"
-            >
-              <X size={13} /> Cancel
-            </button>
-            <button
-              type="button"
-              onClick={save}
-              disabled={isPending}
-              className="bg-brand-orange text-primary-foreground font-body flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
-            >
-              <Check size={13} /> Save
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={beginEdit}
-            className="font-body text-brand-orange hover:text-brand-orange/80 flex items-center gap-1 text-xs font-semibold"
-          >
-            <Pencil size={13} /> Edit
-          </button>
-        )
+        <ProfileActions
+          isEditing={isEditing}
+          isPending={isPending}
+          onCancel={cancel}
+          onSave={save}
+          onEdit={beginEdit}
+        />
       }
     >
       <form onSubmit={save}>

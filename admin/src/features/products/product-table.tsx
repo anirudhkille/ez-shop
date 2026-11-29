@@ -3,7 +3,7 @@
 import { DataTable } from "@/components/shared/data-table";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 
-import { IPagination, IProduct } from "@/types";
+import type { IPagination, IProduct } from "@/types";
 
 import { columns } from "./product-column";
 

@@ -1,5 +1,4 @@
-import mongoose from "mongoose";
-import { Document } from "mongoose";
+import mongoose, { type Document } from "mongoose";
 
 interface ICategory extends Document {
   name: string;

@@ -1,4 +1,5 @@
-import Product, { IProduct } from "@/modules/product/product.model";
+import type { IProduct } from "@/modules/product/product.model";
+import Product from "@/modules/product/product.model";
 import {
   atlasSearchEnabled,
   buildAtlasSearchStage,
@@ -7,7 +8,8 @@ import {
   buildTextSearchSort,
   isAtlasSearchUnavailable,
 } from "@/modules/product/product.search";
-import { QueryFilter, PipelineStage, Types, UpdateQuery } from "mongoose";
+import type { QueryFilter, PipelineStage, UpdateQuery } from "mongoose";
+import { Types } from "mongoose";
 import { logger } from "@/config/logger";
 
 const FILTERED_SELECT =
@@ -178,13 +180,21 @@ export const findFiltered = async (
     .lean();
 };
 
-const findFilteredSearchAtlas = async (
-  search: string,
-  filter: QueryFilter<IProduct>,
-  sortOption: Record<string, 1 | -1>,
-  skip: number,
-  limit: number,
-) => {
+interface FilteredSearchParams {
+  search: string;
+  filter: QueryFilter<IProduct>;
+  sortOption: Record<string, 1 | -1>;
+  skip: number;
+  limit: number;
+}
+
+const findFilteredSearchAtlas = async ({
+  search,
+  filter,
+  sortOption,
+  skip,
+  limit,
+}: FilteredSearchParams) => {
   const pipeline: PipelineStage[] = [
     buildAtlasSearchStage(search),
     { $match: filter },
@@ -210,13 +220,13 @@ const findFilteredSearchAtlas = async (
   return { items, total: count[0]?.total ?? 0 };
 };
 
-const findFilteredSearchText = async (
-  search: string,
-  filter: QueryFilter<IProduct>,
-  sortOption: Record<string, 1 | -1>,
-  skip: number,
-  limit: number,
-) => {
+const findFilteredSearchText = async ({
+  search,
+  filter,
+  sortOption,
+  skip,
+  limit,
+}: FilteredSearchParams) => {
   const textFilter = {
     ...filter,
     ...buildTextSearchFilter(search),
@@ -238,22 +248,10 @@ const findFilteredSearchText = async (
   return { items, total };
 };
 
-export const findFilteredSearch = async (
-  search: string,
-  filter: QueryFilter<IProduct>,
-  sortOption: Record<string, 1 | -1>,
-  skip: number,
-  limit: number,
-) => {
+export const findFilteredSearch = async (params: FilteredSearchParams) => {
   if (atlasSearchEnabled()) {
     try {
-      return await findFilteredSearchAtlas(
-        search,
-        filter,
-        sortOption,
-        skip,
-        limit,
-      );
+      return await findFilteredSearchAtlas(params);
     } catch (error) {
       if (!isAtlasSearchUnavailable(error)) throw error;
 
@@ -261,7 +259,7 @@ export const findFilteredSearch = async (
     }
   }
 
-  return await findFilteredSearchText(search, filter, sortOption, skip, limit);
+  return await findFilteredSearchText(params);
 };
 
 export const findFeatured = async () => {
@@ -298,53 +296,4 @@ export const findByIdSelect = async (id: string, select: string) => {
   return await Product.findById(id).select(select).lean();
 };
 
-interface ProductFacetsAggregation {
-  price: { min?: number; max?: number }[];
-  sizes: { _id?: string }[];
-  colors: { _id?: string; colorCode?: string }[];
-  ratings: { max?: number }[];
-}
-
-export const findFacets = async (match: QueryFilter<IProduct>) => {
-  const effectivePrice = {
-    $cond: [
-      { $gt: [{ $ifNull: ["$discountPrice", 0] }, 0] },
-      "$discountPrice",
-      "$price",
-    ],
-  };
-
-  const [facets] = await Product.aggregate<ProductFacetsAggregation>([
-    { $match: match },
-    {
-      $facet: {
-        price: [
-          {
-            $group: {
-              _id: null,
-              min: { $min: effectivePrice },
-              max: { $max: effectivePrice },
-            },
-          },
-        ],
-        sizes: [
-          { $unwind: "$variants" },
-          { $unwind: "$variants.sizes" },
-          { $group: { _id: "$variants.sizes.size" } },
-        ],
-        colors: [
-          { $unwind: "$variants" },
-          {
-            $group: {
-              _id: "$variants.color",
-              colorCode: { $first: "$variants.colorCode" },
-            },
-          },
-        ],
-        ratings: [{ $group: { _id: null, max: { $max: "$rating" } } }],
-      },
-    },
-  ]);
-
-  return facets;
-};
+export { findFacets } from "./product-facets.repository";

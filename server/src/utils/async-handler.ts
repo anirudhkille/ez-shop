@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 
 type AsyncHandler = <Req extends Request>(
   fn: (req: Req, res: Response, next: NextFunction) => Promise<unknown>,

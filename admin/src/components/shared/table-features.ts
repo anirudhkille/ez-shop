@@ -1,11 +1,10 @@
+import type { ColumnDef, RowData } from "@tanstack/react-table";
 import {
-  ColumnDef,
   columnFilteringFeature,
   columnVisibilityFeature,
   createFilteredRowModel,
   createSortedRowModel,
   filterFn_includesString,
-  RowData,
   rowSelectionFeature,
   rowSortingFeature,
   sortFn_alphanumeric,

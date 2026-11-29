@@ -1,11 +1,11 @@
-import mongoose from "mongoose";
+import type mongoose from "mongoose";
 import * as addressRepository from "@/modules/address/address.repository";
 import * as cartRepository from "@/modules/cart/cart.repository";
 import * as couponService from "@/modules/coupon/coupon.service";
 import * as orderRepository from "@/modules/order/order.repository";
 import * as productRepository from "@/modules/product/product.repository";
 import { decrementStock, verifyStock } from "@/modules/product/product.service";
-import {
+import type {
   DeliveryMethod,
   IOrder,
   IOrderProduct,

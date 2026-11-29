@@ -7,6 +7,7 @@ export interface Pagination {
   totalPages: number;
 }
 
+// oxlint-disable-next-line max-params -- positional API used by every controller
 export const sendResponse = <T = Record<string, unknown>>(
   res: Response,
   status = 200,

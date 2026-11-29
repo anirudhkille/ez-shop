@@ -8,10 +8,7 @@ const createLoader = () => {
 
   return {
     calls: () => calls,
-    load: async () => {
-      calls += 1;
-      return calls;
-    },
+    load: () => Promise.resolve(++calls),
   };
 };
 

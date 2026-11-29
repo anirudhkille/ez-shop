@@ -2,14 +2,19 @@ import React from "react";
 
 import { IndianRupee, Package, ShoppingCart, Users } from "lucide-react";
 
-import { serverFetch } from "@/lib/server-api";
 import { MAX_PAGE_SIZE } from "@/lib/pagination";
+import { serverFetch } from "@/lib/server-api";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { DashboardCharts } from "@/features/dashboard/dashboard-charts";
 
-import { ApiResponse, IOrder, IPaginatedResponse, IProduct } from "@/types";
+import type {
+  ApiResponse,
+  IOrder,
+  IPaginatedResponse,
+  IProduct,
+} from "@/types";
 
 export const metadata = {
   title: "Dashboard | EZ Shop Admin",
@@ -25,34 +30,56 @@ type OrderStats = {
   failedOrders: number;
 };
 
+type DashboardData = {
+  products: IPaginatedResponse<IProduct>;
+  orders: IPaginatedResponse<IOrder>;
+  users: IPaginatedResponse<{ _id: string }>;
+  stats: ApiResponse<OrderStats>;
+};
+
+async function fetchDashboardData(): Promise<DashboardData> {
+  const [productsRes, ordersRes, usersRes, statsRes] = await Promise.all([
+    serverFetch(`/api/product?limit=${PAGE_SIZE}`, { cache: "no-store" }),
+    serverFetch(`/api/order?limit=${PAGE_SIZE}`, { cache: "no-store" }),
+    serverFetch(`/api/user?limit=${PAGE_SIZE}`, { cache: "no-store" }),
+    serverFetch("/api/order/stats", { cache: "no-store" }),
+  ]);
+
+  return {
+    products: await productsRes.json(),
+    orders: await ordersRes.json(),
+    users: await usersRes.json(),
+    stats: await statsRes.json(),
+  };
+}
+
+function pageTotal(page: {
+  pagination?: { total?: number } | null;
+  data?: unknown[] | null;
+}): number | undefined {
+  return page.pagination?.total ?? page.data?.length;
+}
+
+function buildStats({ products, orders, users, stats }: DashboardData) {
+  const ordersList: IOrder[] = orders.data || [];
+  const productsList: IProduct[] = products.data || [];
+
+  // Counts come from the server aggregates — the list endpoints cap `limit`
+  // at 100, so summing a client-side page would under-report. Revenue is
+  // aggregated over every paid order, not just the current page.
+  return {
+    totalProducts: pageTotal(products) ?? productsList.length,
+    totalOrders: stats.data?.totalOrders ?? pageTotal(orders) ?? 0,
+    totalUsers: pageTotal(users) ?? 0,
+    totalRevenue: stats.data?.totalRevenue ?? 0,
+    orders: ordersList,
+    products: productsList,
+  };
+}
+
 async function getStats() {
   try {
-    const [productsRes, ordersRes, usersRes, statsRes] = await Promise.all([
-      serverFetch(`/api/product?limit=${PAGE_SIZE}`, { cache: "no-store" }),
-      serverFetch(`/api/order?limit=${PAGE_SIZE}`, { cache: "no-store" }),
-      serverFetch(`/api/user?limit=${PAGE_SIZE}`, { cache: "no-store" }),
-      serverFetch("/api/order/stats", { cache: "no-store" }),
-    ]);
-
-    const products: IPaginatedResponse<IProduct> = await productsRes.json();
-    const orders: IPaginatedResponse<IOrder> = await ordersRes.json();
-    const users: IPaginatedResponse<{ _id: string }> = await usersRes.json();
-    const stats: ApiResponse<OrderStats> = await statsRes.json();
-
-    const ordersList: IOrder[] = orders.data || [];
-    const productsList: IProduct[] = products.data || [];
-
-    // Counts come from the server aggregates — the list endpoints cap `limit`
-    // at 100, so summing a client-side page would under-report. Revenue is
-    // aggregated over every paid order, not just the current page.
-    return {
-      totalProducts: products.pagination?.total ?? productsList.length,
-      totalOrders: stats.data?.totalOrders ?? orders.pagination?.total ?? 0,
-      totalUsers: users.pagination?.total ?? (users.data || []).length,
-      totalRevenue: stats.data?.totalRevenue ?? 0,
-      orders: ordersList,
-      products: productsList,
-    };
+    return buildStats(await fetchDashboardData());
   } catch (error) {
     console.error("Dashboard stats failed to load", error);
 

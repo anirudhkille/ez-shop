@@ -35,6 +35,65 @@ const resolveRecipient = async (order: {
   return user?.email ?? null;
 };
 
+type PopulatedOrder = NonNullable<
+  Awaited<ReturnType<typeof orderRepository.findByIdPopulated>>
+>;
+
+type TemplateAddress = {
+  name?: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  country?: string;
+  phone?: string;
+};
+
+const str = (value: unknown) =>
+  typeof value === "string" && value ? value : undefined;
+
+const couponCodeOf = (coupon: unknown) => {
+  if (typeof coupon === "string") return str(coupon);
+  return str((coupon as { code?: unknown } | null | undefined)?.code);
+};
+
+const buildAddress = (
+  address?: Record<string, unknown>,
+): TemplateAddress | undefined => {
+  if (!address) return undefined;
+
+  return {
+    name: str(address.name),
+    addressLine1: str(address.addressLine1),
+    addressLine2: str(address.addressLine2),
+    city: str(address.city),
+    state: str(address.state),
+    zipCode: str(address.zipCode),
+    country: str(address.country),
+    phone: str(address.phone),
+  };
+};
+
+const buildTemplateOrder = (order: PopulatedOrder) => ({
+  id: String(order._id),
+  name: str(order.name),
+  items: (order.products ?? []).map((item) => ({
+    name: productName(item.product),
+    quantity: item.quantity,
+    price: item.price,
+    size: str(item.size),
+  })),
+  subtotal: order.subtotal ?? 0,
+  discount: order.discount ?? undefined,
+  couponCode: couponCodeOf(order.coupon),
+  deliveryCharge: order.deliveryCharge ?? undefined,
+  total: order.totalAmount ?? 0,
+  deliveryMethod: str(order.deliveryMethod),
+  paymentType: str(order.paymentType),
+  address: buildAddress(order.address as Record<string, unknown> | undefined),
+});
+
 /**
  * Sends the order confirmation. Never throws: the order is already persisted
  * and stock already claimed by the time this runs, so failing the request would
@@ -63,48 +122,11 @@ export const sendOrderConfirmation = async (
       return;
     }
 
-    const coupon = order.coupon as
-      | string
-      | { code?: string | null }
-      | null
-      | undefined;
-    const address = order.address as Record<string, unknown> | undefined;
-    const str = (value: unknown) =>
-      typeof value === "string" && value ? value : undefined;
-
     await sendEmail({
       to,
       subject: `Your EZ Shop order #${String(order._id)}`,
       html: orderConfirmationTemplate(
-        {
-          id: String(order._id),
-          name: str(order.name),
-          items: (order.products ?? []).map((item) => ({
-            name: productName(item.product),
-            quantity: item.quantity,
-            price: item.price,
-            size: str(item.size),
-          })),
-          subtotal: order.subtotal ?? 0,
-          discount: order.discount ?? undefined,
-          couponCode: str(typeof coupon === "string" ? coupon : coupon?.code),
-          deliveryCharge: order.deliveryCharge ?? undefined,
-          total: order.totalAmount ?? 0,
-          deliveryMethod: str(order.deliveryMethod),
-          paymentType: str(order.paymentType),
-          address: address
-            ? {
-                name: str(address.name),
-                addressLine1: str(address.addressLine1),
-                addressLine2: str(address.addressLine2),
-                city: str(address.city),
-                state: str(address.state),
-                zipCode: str(address.zipCode),
-                country: str(address.country),
-                phone: str(address.phone),
-              }
-            : undefined,
-        },
+        buildTemplateOrder(order),
         `${env.CLIENT_URL}/track-order?orderId=${encodeURIComponent(String(order._id))}`,
       ),
     });

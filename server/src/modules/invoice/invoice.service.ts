@@ -51,6 +51,52 @@ const nameFor = (product: unknown): string => {
   return String(product ?? "Product");
 };
 
+const couponCodeFor = (order: OrderLike) =>
+  typeof order.coupon === "string" ? order.coupon : order.coupon?.code;
+
+const customerFor = (
+  order: OrderLike,
+  address: { name?: string; phone?: string } | null | undefined,
+) => ({
+  customerName: order.name ?? address?.name,
+  customerEmail: order.email ?? undefined,
+  customerPhone: order.phone ?? address?.phone,
+});
+
+interface InvoiceDataInput {
+  order: OrderLike;
+  orderId: string;
+  products: IInvoiceProduct[];
+  couponCode: string | null | undefined;
+  address: { name?: string; phone?: string } | null | undefined;
+}
+
+const buildInvoiceData = ({
+  order,
+  orderId,
+  products,
+  couponCode,
+  address,
+}: InvoiceDataInput) => {
+  const data = {
+    order: orderId,
+    user: order.user ? String(order.user) : null,
+    ...customerFor(order, address),
+    address: order.address as never,
+    products,
+    subtotal: order.subtotal ?? 0,
+    discount: order.discount ?? 0,
+    deliveryCharge: order.deliveryCharge ?? 0,
+    totalAmount: order.totalAmount ?? 0,
+    paymentType: order.paymentType ?? undefined,
+    paymentStatus: order.paymentStatus ?? undefined,
+    orderStatus: order.orderStatus ?? undefined,
+    issuedAt: new Date(),
+  };
+
+  return couponCode ? { ...data, couponCode } : data;
+};
+
 /**
  * Snapshots an order into a stored invoice. The order's line items only carry
  * product ids, so names are resolved once here and then frozen onto the
@@ -72,33 +118,20 @@ export const issueInvoiceForOrder = async (order: OrderLike) => {
     ...(item.size ? { size: item.size } : {}),
   }));
 
-  const couponCode =
-    typeof order.coupon === "string" ? order.coupon : order.coupon?.code;
-
+  const couponCode = couponCodeFor(order);
   const snapshotAddress = order.address as
-    | { name?: string; phone?: string }
-    | null
-    | undefined;
+    { name?: string; phone?: string } | null | undefined;
 
   try {
     return await invoiceRepository.create({
       invoiceNumber: await invoiceRepository.nextInvoiceNumber(),
-      order: orderId,
-      user: order.user ? String(order.user) : null,
-      customerName: order.name ?? snapshotAddress?.name,
-      customerEmail: order.email ?? undefined,
-      customerPhone: order.phone ?? snapshotAddress?.phone,
-      address: order.address as never,
-      products,
-      subtotal: order.subtotal ?? 0,
-      discount: order.discount ?? 0,
-      ...(couponCode ? { couponCode } : {}),
-      deliveryCharge: order.deliveryCharge ?? 0,
-      totalAmount: order.totalAmount ?? 0,
-      paymentType: order.paymentType ?? undefined,
-      paymentStatus: order.paymentStatus ?? undefined,
-      orderStatus: order.orderStatus ?? undefined,
-      issuedAt: new Date(),
+      ...buildInvoiceData({
+        order,
+        orderId,
+        products,
+        couponCode,
+        address: snapshotAddress,
+      }),
     });
   } catch (error) {
     if (isDuplicateKeyError(error)) {

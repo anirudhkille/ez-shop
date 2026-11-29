@@ -1,5 +1,5 @@
 import * as cartRepository from "@/modules/cart/cart.repository";
-import mongoose from "mongoose";
+import type mongoose from "mongoose";
 import { env } from "@/config/env.config";
 import * as orderRepository from "@/modules/order/order.repository";
 import {
@@ -11,7 +11,7 @@ import {
   resolveSavedAddress,
   type GuestCheckoutBody,
 } from "@/modules/order/order.intent";
-import { DeliveryMethod, IOrder } from "@/modules/order/order.model";
+import type { DeliveryMethod, IOrder } from "@/modules/order/order.model";
 import { AppError } from "@/utils/app-error";
 import * as invoiceService from "@/modules/invoice/invoice.service";
 import { sendOrderConfirmation } from "@/modules/order/order.email";

@@ -108,14 +108,23 @@ export const parseProductStudioResult = (
   return result.data;
 };
 
-const requestCompletion = async (
-  input: ProductStudioInput,
-  config: AiConfig,
-  fetchImpl: typeof fetch,
-  signal: AbortSignal,
-  withJsonMode: boolean,
-  includeImage: boolean,
-) => {
+interface CompletionRequest {
+  input: ProductStudioInput;
+  config: AiConfig;
+  fetchImpl: typeof fetch;
+  signal: AbortSignal;
+  withJsonMode: boolean;
+  includeImage: boolean;
+}
+
+const requestCompletion = ({
+  input,
+  config,
+  fetchImpl,
+  signal,
+  withJsonMode,
+  includeImage,
+}: CompletionRequest) => {
   const body: Record<string, unknown> = {
     model: config.model,
     messages: buildProductStudioMessages(input, includeImage),
@@ -152,6 +161,81 @@ const providerError = async (response: Response) => {
   );
 };
 
+interface FallbackRequest {
+  input: ProductStudioInput;
+  config: AiConfig;
+  fetchImpl: typeof fetch;
+  signal: AbortSignal;
+  includeImage: boolean;
+}
+
+const sendWithFallback = async ({
+  input,
+  config,
+  fetchImpl,
+  signal,
+  includeImage,
+}: FallbackRequest) => {
+  let response = await requestCompletion({
+    input,
+    config,
+    fetchImpl,
+    signal,
+    withJsonMode: true,
+    includeImage,
+  });
+
+  if (response.status !== 400) return response;
+
+  response = await requestCompletion({
+    input,
+    config,
+    fetchImpl,
+    signal,
+    withJsonMode: false,
+    includeImage,
+  });
+
+  if (response.status === 400 && includeImage) {
+    response = await requestCompletion({
+      input,
+      config,
+      fetchImpl,
+      signal,
+      withJsonMode: false,
+      includeImage: false,
+    });
+  }
+
+  return response;
+};
+
+const readCompletionContent = (payload: unknown) => {
+  const typed = payload as {
+    choices?: Array<{ message?: { content?: unknown } }>;
+  } | null;
+  const content = typed?.choices?.[0]?.message?.content;
+
+  if (typeof content !== "string" || !content.trim()) {
+    throw new AppError("AI provider returned an empty response.", 502);
+  }
+
+  return content;
+};
+
+const toStudioError = (error: unknown) => {
+  if (error instanceof AppError) return error;
+
+  if (
+    error instanceof Error &&
+    (error.name === "TimeoutError" || error.name === "AbortError")
+  ) {
+    return new AppError("AI request timed out. Please try again.", 504);
+  }
+
+  return new AppError("AI provider is unavailable. Please try again.", 502);
+};
+
 export const generateProductStudio = async (
   input: ProductStudioInput,
   options: GenerateProductStudioOptions = {},
@@ -175,66 +259,26 @@ export const generateProductStudio = async (
   const signal = AbortSignal.timeout(config.timeoutMs);
 
   try {
-    let response = await requestCompletion(
+    const response = await sendWithFallback({
       input,
       config,
       fetchImpl,
       signal,
-      true,
       includeImage,
-    );
-
-    if (response.status === 400) {
-      response = await requestCompletion(
-        input,
-        config,
-        fetchImpl,
-        signal,
-        false,
-        includeImage,
-      );
-
-      if (response.status === 400 && includeImage) {
-        response = await requestCompletion(
-          input,
-          config,
-          fetchImpl,
-          signal,
-          false,
-          false,
-        );
-      }
-    }
+    });
 
     if (!response.ok) {
       throw await providerError(response);
     }
 
-    const payload = (await response.json().catch(() => null)) as {
-      choices?: Array<{ message?: { content?: unknown } }>;
-    } | null;
-
-    const content = payload?.choices?.[0]?.message?.content;
-    if (typeof content !== "string" || !content.trim()) {
-      throw new AppError("AI provider returned an empty response.", 502);
-    }
-
-    const result = parseProductStudioResult(content);
+    const payload = await response.json().catch(() => null);
+    const result = parseProductStudioResult(readCompletionContent(payload));
     if (!includeImage) {
       delete result.imageAlt;
     }
 
     return result;
   } catch (error) {
-    if (error instanceof AppError) throw error;
-
-    if (
-      error instanceof Error &&
-      (error.name === "TimeoutError" || error.name === "AbortError")
-    ) {
-      throw new AppError("AI request timed out. Please try again.", 504);
-    }
-
-    throw new AppError("AI provider is unavailable. Please try again.", 502);
+    throw toStudioError(error);
   }
 };

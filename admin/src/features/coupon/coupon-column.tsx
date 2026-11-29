@@ -1,7 +1,5 @@
 import { useRouter } from "next/navigation";
 
-import { AdminColumnDef } from "@/components/shared/table-features";
-
 import { toast } from "sonner";
 
 import { clientFetch } from "@/lib/client-api";
@@ -9,14 +7,17 @@ import { formatDate } from "@/lib/format-date";
 
 import { RowActions } from "@/components/shared/row-actions";
 import { selectColumn } from "@/components/shared/table-columns";
+import type { AdminColumnDef } from "@/components/shared/table-features";
 
-import { ICoupon } from "@/types";
+import type { ICoupon } from "@/types";
 
 const isExpired = (coupon: ICoupon) =>
   !!coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now();
 
 const isExhausted = (coupon: ICoupon) =>
-  coupon.maxUses != null && coupon.usedCount >= coupon.maxUses;
+  coupon.maxUses !== null &&
+  coupon.maxUses !== undefined &&
+  coupon.usedCount >= coupon.maxUses;
 
 const couponStatus = (coupon: ICoupon) => {
   if (!coupon.active) return "Inactive";
@@ -76,7 +77,9 @@ export const columns: AdminColumnDef<ICoupon>[] = [
       return (
         <span>
           {coupon.usedCount}
-          {coupon.maxUses != null ? ` / ${coupon.maxUses}` : ""}
+          {coupon.maxUses !== null && coupon.maxUses !== undefined
+            ? ` / ${coupon.maxUses}`
+            : ""}
         </span>
       );
     },

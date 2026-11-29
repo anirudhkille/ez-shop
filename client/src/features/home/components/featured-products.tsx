@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 
-import { useFeaturedProducts } from "@/features/product";
-import { ProductCard } from "@/features/product";
+import { ProductCard, useFeaturedProducts } from "@/features/product";
 import type { TProduct } from "@/features/product";
 import { Fade } from "@/shared/components/fade";
 

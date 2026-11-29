@@ -1,7 +1,4 @@
-import { useState } from "react";
-import type { ReactNode } from "react";
-
-import { ChevronDown, Star } from "lucide-react";
+import { Star } from "lucide-react";
 
 import { useCategorys } from "@/features/category";
 import { cn } from "@/shared/lib/utils";
@@ -10,6 +7,7 @@ import { useProductFacets } from "../hooks/use-product";
 import { buildFacetParams } from "../lib/build-filter-params";
 import { PRICE_MIN, PRICE_STEP } from "../lib/constants";
 import { type FilterState, priceCeiling, toggleInList } from "../lib/filters";
+import { FilterSection } from "./filter-section";
 
 export type FilterVariant = "drawer" | "sidebar";
 
@@ -19,55 +17,6 @@ interface SectionProps {
   filters: FilterState;
   onChange: (filters: FilterState) => void;
   variant: FilterVariant;
-}
-
-function FilterSection({
-  title,
-  isDrawer,
-  initiallyOpen,
-  children,
-}: {
-  title: string;
-  isDrawer: boolean;
-  initiallyOpen: boolean;
-  children: ReactNode;
-}) {
-  const [open, setOpen] = useState(initiallyOpen);
-
-  return (
-    <div className="border-brand-border border-b">
-      <button
-        onClick={() => setOpen(!open)}
-        className={cn(
-          "flex w-full items-center justify-between py-4",
-          !isDrawer && "text-left"
-        )}
-      >
-        <span className="font-display text-foreground text-sm font-bold tracking-widest uppercase">
-          {title}
-        </span>
-        <ChevronDown
-          size={14}
-          className={cn(
-            "text-muted-foreground transition-transform duration-200",
-            open && "rotate-180"
-          )}
-        />
-      </button>
-      <div
-        className={cn(
-          "overflow-hidden transition-[max-height,opacity] duration-200",
-          open
-            ? isDrawer
-              ? "max-h-80 pb-4 opacity-100"
-              : "max-h-96 pb-4 opacity-100"
-            : "max-h-0 opacity-0"
-        )}
-      >
-        {children}
-      </div>
-    </div>
-  );
 }
 
 function CategoryFilter({ filters, onChange, variant }: SectionProps) {
@@ -324,7 +273,11 @@ export function FilterSections({ filters, onChange, variant }: SectionProps) {
       />
       <SizeFilter filters={filters} onChange={onChange} variant={variant} />
       <ColorFilter filters={filters} onChange={onChange} variant={variant} />
-      <RatingFilter filters={filters} onChange={onChange} variant={variant} />
+      <RatingFilter
+        filters={filters}
+        onChange={onChange}
+        variant={variant}
+      />{" "}
     </>
   );
 }

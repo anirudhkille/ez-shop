@@ -8,7 +8,7 @@ import { PageHeading } from "@/components/shared/page-heading";
 
 import CouponTable from "@/features/coupon/coupon-table";
 
-import { ICoupon, IPaginatedResponse } from "@/types";
+import type { ICoupon, IPaginatedResponse } from "@/types";
 
 export const metadata = {
   title: "Coupons | Dashboard - EZ Shop Admin",

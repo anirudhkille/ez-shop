@@ -1,5 +1,6 @@
 import Stripe from "stripe";
-import express, { Request, Response } from "express";
+import type { Request, Response } from "express";
+import express from "express";
 import {
   markOrderPaid,
   markOrderPaymentFailed,
@@ -14,6 +15,68 @@ const stripe = new Stripe(env.STRIPE_SECRET_KEY);
 /** Maps a Stripe event to the order in its metadata. */
 const orderIdFrom = (metadata: Record<string, string> | null | undefined) =>
   metadata?.orderId;
+
+const orderIdFromEvent = (event: Stripe.Event) => {
+  switch (event.type) {
+    case "checkout.session.completed":
+    case "checkout.session.expired": {
+      const session = event.data.object as unknown as {
+        metadata?: Record<string, string>;
+      };
+      return orderIdFrom(session.metadata) ?? null;
+    }
+    case "payment_intent.succeeded":
+    case "payment_intent.payment_failed": {
+      const intent = event.data.object as unknown as {
+        metadata?: Record<string, string>;
+      };
+      return orderIdFrom(intent.metadata) ?? null;
+    }
+    default:
+      return null;
+  }
+};
+
+const handleStripeEvent = async (event: Stripe.Event, orderId: string) => {
+  switch (event.type) {
+    case "checkout.session.completed": {
+      const session = event.data.object as unknown as {
+        payment_intent?: string | null;
+      };
+      await markOrderPaid(orderId, session.payment_intent);
+      break;
+    }
+    case "payment_intent.succeeded": {
+      const intent = event.data.object as unknown as { id: string };
+      await markOrderPaid(orderId, intent.id);
+      break;
+    }
+    // Abandoned session and refused card have the same outcome: no money.
+    case "checkout.session.expired":
+    case "payment_intent.payment_failed": {
+      await markOrderPaymentFailed(orderId);
+      break;
+    }
+    default:
+      break;
+  }
+};
+
+const reportWebhookError = (
+  event: Stripe.Event,
+  orderId: string,
+  error: unknown,
+) => {
+  if (!sentryEnabled) return;
+
+  Sentry.withScope((scope) => {
+    scope.setTag("route", "/webhook");
+    scope.setTag("stripeEventId", event.id);
+    scope.setTag("stripeEventType", event.type);
+    scope.setTag("orderId", orderId);
+    Sentry.captureException(error);
+  });
+};
 
 router.post(
   "/webhook",
@@ -33,56 +96,14 @@ router.post(
       return res.status(400).send(`Webhook Error: ${(err as Error).message}`);
     }
 
-    const orderId = (() => {
-      switch (event.type) {
-        case "checkout.session.completed":
-        case "checkout.session.expired": {
-          const session = event.data.object as unknown as {
-            metadata?: Record<string, string>;
-          };
-          return orderIdFrom(session.metadata) ?? null;
-        }
-        case "payment_intent.succeeded":
-        case "payment_intent.payment_failed": {
-          const intent = event.data.object as unknown as {
-            metadata?: Record<string, string>;
-          };
-          return orderIdFrom(intent.metadata) ?? null;
-        }
-        default:
-          return null;
-      }
-    })();
+    const orderId = orderIdFromEvent(event);
 
     if (!orderId) return res.status(200).send("OK");
 
     try {
       const result = await processStripeEvent(
         { id: event.id, type: event.type, orderId },
-        async () => {
-          switch (event.type) {
-            case "checkout.session.completed": {
-              const session = event.data.object as unknown as {
-                payment_intent?: string | null;
-              };
-              await markOrderPaid(orderId, session.payment_intent);
-              break;
-            }
-            case "payment_intent.succeeded": {
-              const intent = event.data.object as unknown as { id: string };
-              await markOrderPaid(orderId, intent.id);
-              break;
-            }
-            // Abandoned session and refused card have the same outcome: no money.
-            case "checkout.session.expired":
-            case "payment_intent.payment_failed": {
-              await markOrderPaymentFailed(orderId);
-              break;
-            }
-            default:
-              break;
-          }
-        },
+        () => handleStripeEvent(event, orderId),
       );
 
       if (result === "in-progress") {
@@ -91,16 +112,7 @@ router.post(
           .send("Webhook event is already being processed; retry later.");
       }
     } catch (err) {
-      if (sentryEnabled) {
-        Sentry.withScope((scope) => {
-          scope.setTag("route", "/webhook");
-          scope.setTag("stripeEventId", event.id);
-          scope.setTag("stripeEventType", event.type);
-          scope.setTag("orderId", orderId);
-          Sentry.captureException(err);
-        });
-      }
-
+      reportWebhookError(event, orderId, err);
       return res.status(500).send("Webhook processing error");
     }
 

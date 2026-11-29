@@ -1,5 +1,6 @@
-import { UpdateQuery } from "mongoose";
-import Address, { IAddress } from "@/modules/address/address.model";
+import type { UpdateQuery } from "mongoose";
+import type { IAddress } from "@/modules/address/address.model";
+import Address from "@/modules/address/address.model";
 
 export const create = async (data: Partial<IAddress>) => {
   return await Address.create(data);

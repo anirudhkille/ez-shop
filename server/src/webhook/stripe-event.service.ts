@@ -6,9 +6,13 @@ export interface StripeEventStore {
     eventId: string,
     type: string,
     orderId?: string,
-  ): Promise<StripeEventClaim>;
-  markProcessed(eventId: string, token: string): Promise<boolean>;
-  markFailed(eventId: string, token: string, error: Error): Promise<boolean>;
+  ): StripeEventClaim | Promise<StripeEventClaim>;
+  markProcessed(eventId: string, token: string): boolean | Promise<boolean>;
+  markFailed(
+    eventId: string,
+    token: string,
+    error: Error,
+  ): boolean | Promise<boolean>;
 }
 
 const store: StripeEventStore = {
@@ -26,7 +30,7 @@ export type StripeEventResult = "processed" | "in-progress";
  */
 export const processStripeEvent = async (
   event: { id: string; type: string; orderId?: string },
-  handle: () => Promise<void>,
+  handle: () => void | Promise<void>,
   eventStore: StripeEventStore = store,
 ): Promise<StripeEventResult> => {
   const claim = await eventStore.claim(event.id, event.type, event.orderId);

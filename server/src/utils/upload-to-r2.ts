@@ -23,44 +23,47 @@ const PNG_SIGNATURE = Buffer.from([
 const ascii = (buffer: Buffer, start: number, end: number) =>
   buffer.subarray(start, end).toString("ascii");
 
+const isJpeg = (buffer: Buffer) =>
+  buffer.length >= 3 &&
+  buffer[0] === 0xff &&
+  buffer[1] === 0xd8 &&
+  buffer[2] === 0xff;
+
+const isPng = (buffer: Buffer) =>
+  buffer.length >= 8 && buffer.subarray(0, 8).equals(PNG_SIGNATURE);
+
+const isWebp = (buffer: Buffer) =>
+  buffer.length >= 12 &&
+  ascii(buffer, 0, 4) === "RIFF" &&
+  ascii(buffer, 8, 12) === "WEBP";
+
+const isAvif = (buffer: Buffer) => {
+  if (buffer.length < 12 || ascii(buffer, 4, 8) !== "ftyp") return false;
+
+  const brands = ascii(buffer, 8, Math.min(buffer.length, 64));
+  return brands.includes("avif") || brands.includes("avis");
+};
+
+const isGif = (buffer: Buffer) =>
+  buffer.length >= 6 && ascii(buffer, 0, 3) === "GIF";
+
+const IMAGE_DETECTORS: Array<
+  [check: (buffer: Buffer) => boolean, type: ImageType]
+> = [
+  [isJpeg, JPEG],
+  [isPng, PNG],
+  [isWebp, WEBP],
+  [isAvif, AVIF],
+  [isGif, GIF],
+];
+
 /**
  * Trust the bytes, not the client-provided MIME type. This keeps SVG (and any
  * other executable/active content) out of the public bucket.
  */
 export const detectImageType = (buffer: Buffer): ImageType | null => {
-  if (
-    buffer.length >= 3 &&
-    buffer[0] === 0xff &&
-    buffer[1] === 0xd8 &&
-    buffer[2] === 0xff
-  ) {
-    return JPEG;
-  }
-
-  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
-    return PNG;
-  }
-
-  if (
-    buffer.length >= 12 &&
-    ascii(buffer, 0, 4) === "RIFF" &&
-    ascii(buffer, 8, 12) === "WEBP"
-  ) {
-    return WEBP;
-  }
-
-  if (buffer.length >= 12 && ascii(buffer, 4, 8) === "ftyp") {
-    const brands = ascii(buffer, 8, Math.min(buffer.length, 64));
-    if (brands.includes("avif") || brands.includes("avis")) {
-      return AVIF;
-    }
-  }
-
-  if (buffer.length >= 6 && ascii(buffer, 0, 3) === "GIF") {
-    return GIF;
-  }
-
-  return null;
+  const match = IMAGE_DETECTORS.find(([check]) => check(buffer));
+  return match ? match[1] : null;
 };
 
 export const normalizeFolder = (folder: string) => {

@@ -1,7 +1,7 @@
 import { asyncHandler } from "@/utils/async-handler";
 import { param } from "@/utils/params";
 import { sendResponse } from "@/utils/response";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
 import * as productService from "@/modules/product/product.service";
 
 type ProductListQuery = {

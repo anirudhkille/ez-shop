@@ -109,13 +109,20 @@ export const suggestAddresses = async (
     .filter((suggestion) => suggestion.mapbox_id)
     .map((suggestion) => ({
       mapboxId: suggestion.mapbox_id as string,
-      primaryText: suggestion.name_preferred ?? suggestion.name ?? "",
+      primaryText: firstText(suggestion.name_preferred, suggestion.name),
       secondaryText: suggestion.place_formatted ?? "",
-      fullAddress: suggestion.full_address ?? suggestion.name ?? "",
+      fullAddress: firstText(suggestion.full_address, suggestion.name),
       featureType: suggestion.feature_type ?? "",
     }))
     .filter((suggestion) => suggestion.primaryText.length > 0);
 };
+
+const firstText = (...values: Array<string | undefined>) =>
+  values.find((value) => value) ?? "";
+
+const nameOf = (value?: { name?: string }) => value?.name;
+
+const regionCodeOf = (value?: { region_code?: string }) => value?.region_code;
 
 export const retrieveAddress = async (
   mapboxId: string,
@@ -139,10 +146,10 @@ export const retrieveAddress = async (
   const context = properties.context ?? {};
 
   return {
-    addressLine1: properties.address ?? properties.name ?? "",
-    city: context.place?.name ?? context.locality?.name ?? "",
-    state: context.region?.name ?? context.region?.region_code ?? "",
-    zipCode: context.postcode?.name ?? "",
-    country: context.country?.name ?? "",
+    addressLine1: firstText(properties.address, properties.name),
+    city: firstText(nameOf(context.place), nameOf(context.locality)),
+    state: firstText(nameOf(context.region), regionCodeOf(context.region)),
+    zipCode: firstText(nameOf(context.postcode)),
+    country: firstText(nameOf(context.country)),
   };
 };

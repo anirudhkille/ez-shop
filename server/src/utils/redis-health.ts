@@ -10,7 +10,7 @@ export interface RedisHealthResult {
 }
 
 interface RedisPingClient {
-  ping: () => Promise<unknown>;
+  ping: () => unknown | Promise<unknown>;
 }
 
 interface RedisHealthLogger {
@@ -29,13 +29,13 @@ const DEFAULT_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const FAILURE_RETRY_MS = 60 * 1000;
 const DEFAULT_TIMEOUT_MS = 2000;
 
-const withTimeout = async <T>(promise: Promise<T>, timeoutMs: number) => {
+const withTimeout = async <T>(promise: T | Promise<T>, timeoutMs: number) => {
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   try {
     return await Promise.race([
-      promise,
-      new Promise<T>((_, reject) => {
+      Promise.resolve(promise),
+      new Promise<T>((_resolve, reject) => {
         timer = setTimeout(
           () => reject(new Error("Redis ping timed out")),
           timeoutMs,
@@ -100,11 +100,11 @@ export const createRedisHealthCheck = (options: RedisHealthOptions = {}) => {
     return lastResult;
   };
 
-  return async (): Promise<RedisHealthResult> => {
-    if (!client) return { status: "disabled" };
+  return (): Promise<RedisHealthResult> => {
+    if (!client) return Promise.resolve({ status: "disabled" });
 
     if (lastCheckAt > 0 && now() - lastCheckAt < lastIntervalMs) {
-      return lastResult;
+      return Promise.resolve(lastResult);
     }
 
     if (!inFlight) {

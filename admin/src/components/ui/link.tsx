@@ -1,6 +1,7 @@
 import * as React from "react";
 
-import NextLink, { LinkProps } from "next/link";
+import type { LinkProps } from "next/link";
+import NextLink from "next/link";
 
 import { type VariantProps } from "class-variance-authority";
 

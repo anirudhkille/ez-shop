@@ -8,7 +8,7 @@ import { PageHeading } from "@/components/shared/page-heading";
 
 import { OrderTable } from "@/features/orders/order-table";
 
-import { IOrder, IPaginatedResponse } from "@/types";
+import type { IOrder, IPaginatedResponse } from "@/types";
 
 export const metadata = {
   title: "Orders | Dashboard - EZ Shop Admin",

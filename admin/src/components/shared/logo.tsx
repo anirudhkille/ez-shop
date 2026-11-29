@@ -1,9 +1,11 @@
+import Image from "next/image";
+
 import { cn } from "@/lib/utils";
 
 /**
  * The EZ Shop brand mark, shared with the storefront (client/public/logo.svg).
  *
- * Rendered as a plain <img> rather than next/image: Next refuses to optimise SVG
+ * Rendered through next/image with `unoptimized`: Next refuses to optimise SVG
  * sources unless `images.dangerouslyAllowSVG` is enabled, and a 2 KB local mark
  * gains nothing from optimisation anyway.
  *
@@ -20,13 +22,12 @@ export default function Logo({
   alt?: string;
 }) {
   return (
-    // SVG sources unless images.dangerouslyAllowSVG is enabled; a 2 KB local
-    // mark gains nothing from the optimizer.
-    <img
+    <Image
       src="/logo.svg"
       alt={alt}
       width={size}
       height={size}
+      unoptimized
       className={cn("shrink-0 object-contain", className)}
     />
   );
