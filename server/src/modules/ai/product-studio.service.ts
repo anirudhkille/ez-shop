@@ -1,5 +1,5 @@
-import { env } from "@/config/env.config";
 import { logger } from "@/config/logger";
+import { getAiConfig, type AiConfig } from "@/modules/ai/ai.config";
 import {
   productStudioInputSchema,
   productStudioOutputSchema,
@@ -17,26 +17,10 @@ export interface ProductStudioMessage {
   content: string | ProductStudioContentPart[];
 }
 
-export interface AiConfig {
-  apiKey: string;
-  baseUrl: string;
-  model: string;
-  visionEnabled: boolean;
-  timeoutMs: number;
-}
-
 interface GenerateProductStudioOptions {
   config?: AiConfig;
   fetchImpl?: typeof fetch;
 }
-
-export const getAiConfig = (): AiConfig => ({
-  apiKey: env.AI_API_KEY,
-  baseUrl: env.AI_BASE_URL,
-  model: env.AI_MODEL,
-  visionEnabled: env.AI_VISION_ENABLED,
-  timeoutMs: env.AI_TIMEOUT_MS,
-});
 
 const SYSTEM_PROMPT = `You are an ecommerce copywriter for EZ Shop. Write accurate, specific product content from the supplied attributes and image.
 

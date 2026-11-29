@@ -14,6 +14,8 @@ download, plus role-gated store management for staff.
 - Email/password signup with OTP verification, login, and Google OAuth
 - Password reset via emailed single-use token
 - Product catalogue with categories, search, filters, and infinite scroll
+- AI shopping assistant that recommends in-stock products and answers
+  shipping, returns, sizing and payment questions
 - Product detail with colour/size variants, live stock, related products
 - Cart that works signed-out (persisted locally) and signed-in (server-backed)
 - Coupons — percentage or fixed, with per-user claim limits
@@ -42,6 +44,9 @@ download, plus role-gated store management for staff.
 - Role-based authorisation (`User` / `Admin`)
 - PDF invoice generation, issued at checkout or on demand, scoped to the owner
 - Review endpoints
+- Public `POST /api/ai/shopping-assistant` that streams a grounded plain-text
+  reply over SSE (`meta`, `token`, `done` events); it reuses the AI settings and
+  returns 503 until `AI_API_KEY` is set
 - Zod request validation, rate limiting, Helmet, CORS allow-list, compression
   and structured logging
 
