@@ -16,6 +16,79 @@ import {
   useUpdateAddress,
 } from "../hooks/use-address";
 
+function AddressCard({
+  address,
+  onEdit,
+  onDelete,
+  onSetDefault,
+}: {
+  address: TAddress;
+  onEdit: (address: TAddress) => void;
+  onDelete: (id: string) => void;
+  onSetDefault: (id: string) => void;
+}) {
+  return (
+    <div className="bg-card border-brand-border rounded-2xl border p-6">
+      <div className="flex items-start justify-between">
+        <div>
+          <div className="mb-3 flex items-center gap-2">
+            <span className="font-body text-muted-foreground rounded-md bg-gray-100 px-3 py-1 text-xs font-semibold tracking-wider uppercase dark:bg-gray-800">
+              {address.label}
+            </span>
+            {address.isDefault && (
+              <span className="bg-brand-orange/10 text-brand-orange rounded-md px-3 py-1 text-xs font-semibold tracking-wider uppercase">
+                Default
+              </span>
+            )}
+          </div>
+          <p className="font-body text-foreground text-base font-semibold">
+            {address.name} â€” {address.phone}
+          </p>
+          <p className="font-body text-muted-foreground mt-1 text-sm">
+            {address.addressLine1}
+            {address.addressLine2 ? `, ${address.addressLine2}` : ""}
+          </p>
+          <p className="font-body text-muted-foreground text-sm">
+            {address.city}, {address.state} - {address.zipCode}
+          </p>
+          <p className="font-body text-muted-foreground text-sm">
+            {address.country}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onEdit(address)}
+            className="border-brand-border"
+            aria-label={`Edit address for ${address.name}`}
+          >
+            <Edit2 size={16} />
+          </Button>
+          {!address.isDefault && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onSetDefault(address._id ?? "")}
+              className="border-brand-border rounded-xl text-xs"
+            >
+              Set Default
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onDelete(address._id ?? "")}
+            className="border-brand-border text-destructive hover:bg-destructive/10 rounded-xl"
+          >
+            <Trash2 size={16} />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function DeliveryAddresses() {
   const { data } = useAddresss();
   const { mutate: deleteAddress } = useDeleteAddress();
@@ -80,68 +153,14 @@ export default function DeliveryAddresses() {
           </div>
         ) : (
           <div className="space-y-4">
-            {addresses.map((a) => (
-              <div
-                key={a._id}
-                className="bg-card border-brand-border rounded-2xl border p-6"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <div className="mb-3 flex items-center gap-2">
-                      <span className="font-body text-muted-foreground rounded-md bg-gray-100 px-3 py-1 text-xs font-semibold tracking-wider uppercase dark:bg-gray-800">
-                        {a.label}
-                      </span>
-                      {a.isDefault && (
-                        <span className="bg-brand-orange/10 text-brand-orange rounded-md px-3 py-1 text-xs font-semibold tracking-wider uppercase">
-                          Default
-                        </span>
-                      )}
-                    </div>
-                    <p className="font-body text-foreground text-base font-semibold">
-                      {a.name} — {a.phone}
-                    </p>
-                    <p className="font-body text-muted-foreground mt-1 text-sm">
-                      {a.addressLine1}
-                      {a.addressLine2 ? `, ${a.addressLine2}` : ""}
-                    </p>
-                    <p className="font-body text-muted-foreground text-sm">
-                      {a.city}, {a.state} - {a.zipCode}
-                    </p>
-                    <p className="font-body text-muted-foreground text-sm">
-                      {a.country}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleEdit(a)}
-                      className="border-brand-border"
-                      aria-label={`Edit address for ${a.name}`}
-                    >
-                      <Edit2 size={16} />
-                    </Button>
-                    {!a.isDefault && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleSetDefault(a._id ?? "")}
-                        className="border-brand-border rounded-xl text-xs"
-                      >
-                        Set Default
-                      </Button>
-                    )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDelete(a._id ?? "")}
-                      className="border-brand-border text-destructive hover:bg-destructive/10 rounded-xl"
-                    >
-                      <Trash2 size={16} />
-                    </Button>
-                  </div>
-                </div>
-              </div>
+            {addresses.map((address) => (
+              <AddressCard
+                key={address._id}
+                address={address}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                onSetDefault={handleSetDefault}
+              />
             ))}
           </div>
         )}

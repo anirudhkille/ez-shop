@@ -37,7 +37,7 @@ describe("reviewUpdate", () => {
     assert.equal(update.$unset, undefined);
   });
 
-  it("survives Mongoose's undefined-stripping cast", async () => {
+  it("survives Mongoose's undefined-stripping cast", () => {
     // The original bug only appears once Mongoose has processed the update, so
     // assert on the post-cast shape rather than the object we passed in.
     const Review = mongoose.model(

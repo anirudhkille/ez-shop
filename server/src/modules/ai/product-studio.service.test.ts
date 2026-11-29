@@ -75,9 +75,10 @@ describe("product studio service", () => {
           { name: "Trail Runner" },
           {
             config: { ...config, apiKey: "" },
-            fetchImpl: (async () => {
-              throw new Error("fetch should not be called");
-            }) as typeof fetch,
+            fetchImpl: (() =>
+              Promise.reject(
+                new Error("fetch should not be called"),
+              )) as typeof fetch,
           },
         ),
       (error: { statusCode?: number }) => error.statusCode === 503,
@@ -95,10 +96,10 @@ describe("product studio service", () => {
       },
       {
         config,
-        fetchImpl: (async (input: unknown, init?: RequestInit) => {
+        fetchImpl: ((input: unknown, init?: RequestInit) => {
           requestedUrl = String(input);
           requestBody = JSON.parse(String(init?.body));
-          return completion(JSON.stringify(validResult));
+          return Promise.resolve(completion(JSON.stringify(validResult)));
         }) as typeof fetch,
       },
     );
@@ -117,16 +118,18 @@ describe("product studio service", () => {
       { name: "Trail Runner" },
       {
         config,
-        fetchImpl: (async (_input: unknown, init?: RequestInit) => {
+        fetchImpl: ((_input: unknown, init?: RequestInit) => {
           calls++;
           const body = JSON.parse(String(init?.body));
           bodies.push(body);
 
           if (calls === 1) {
-            return new Response("unsupported response_format", { status: 400 });
+            return Promise.resolve(
+              new Response("unsupported response_format", { status: 400 }),
+            );
           }
 
-          return completion(JSON.stringify(validResult));
+          return Promise.resolve(completion(JSON.stringify(validResult)));
         }) as typeof fetch,
       },
     );
@@ -147,18 +150,20 @@ describe("product studio service", () => {
       },
       {
         config,
-        fetchImpl: (async (_input: unknown, init?: RequestInit) => {
+        fetchImpl: ((_input: unknown, init?: RequestInit) => {
           calls++;
           const body = JSON.parse(String(init?.body));
           bodies.push(body);
 
           if (calls < 3) {
-            return new Response("image input is not supported", {
-              status: 400,
-            });
+            return Promise.resolve(
+              new Response("image input is not supported", {
+                status: 400,
+              }),
+            );
           }
 
-          return completion(JSON.stringify(validResult));
+          return Promise.resolve(completion(JSON.stringify(validResult)));
         }) as typeof fetch,
       },
     );
@@ -177,9 +182,11 @@ describe("product studio service", () => {
           { name: "Trail Runner" },
           {
             config,
-            fetchImpl: (async () =>
-              completion(
-                JSON.stringify({ ...validResult, tag: "Not a tag" }),
+            fetchImpl: (() =>
+              Promise.resolve(
+                completion(
+                  JSON.stringify({ ...validResult, tag: "Not a tag" }),
+                ),
               )) as typeof fetch,
           },
         ),

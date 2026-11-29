@@ -22,7 +22,7 @@ describe("createRedisHealthCheck", () => {
     let pings = 0;
     const check = createRedisHealthCheck({
       client: {
-        ping: async () => {
+        ping: () => {
           pings += 1;
           return "PONG";
         },
@@ -44,7 +44,7 @@ describe("createRedisHealthCheck", () => {
     let pings = 0;
     const check = createRedisHealthCheck({
       client: {
-        ping: async () => {
+        ping: () => {
           pings += 1;
           return "PONG";
         },
@@ -97,7 +97,7 @@ describe("createRedisHealthCheck", () => {
     const warnings: unknown[] = [];
     const check = createRedisHealthCheck({
       client: {
-        ping: async () => {
+        ping: () => {
           throw new Error("connection refused");
         },
       },
@@ -117,7 +117,7 @@ describe("createRedisHealthCheck", () => {
     let pings = 0;
     const check = createRedisHealthCheck({
       client: {
-        ping: async () => {
+        ping: () => {
           pings += 1;
           if (pings === 1) throw new Error("connection refused");
           return "PONG";

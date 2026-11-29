@@ -86,6 +86,117 @@ type Props = {
   showErrors: boolean;
 };
 
+function GuestAddressFields({
+  guest,
+  onChange,
+  onSelectAddress,
+  errors,
+}: {
+  guest: GuestDetails;
+  onChange: (field: keyof GuestDetails, value: string) => void;
+  onSelectAddress: (resolved: TResolvedAddressFields) => void;
+  errors: ReturnType<typeof guestErrors>;
+}) {
+  return (
+    <div className="border-brand-border pt-4">
+      <p className="font-body text-muted-foreground mb-4 text-xs font-semibold tracking-[0.18em] uppercase">
+        Delivery Address
+      </p>
+
+      <div className="space-y-4">
+        <div>
+          <Label htmlFor="guest-line1" required>
+            Address Line 1
+          </Label>
+          <AddressAutocompleteCombobox
+            id="guest-line1"
+            value={guest.addressLine1}
+            onChange={(v) => onChange("addressLine1", v)}
+            onSelectAddress={onSelectAddress}
+            placeholder="123 Main Street"
+            invalid={Boolean(errors.addressLine1)}
+            className="rounded-xl py-3"
+          />
+          <FieldError message={errors.addressLine1} />
+        </div>
+
+        <div>
+          <Label htmlFor="guest-line2">Address Line 2</Label>
+          <input
+            id="guest-line2"
+            value={guest.addressLine2}
+            onChange={(e) => onChange("addressLine2", e.target.value)}
+            placeholder="Apartment, suite, etc."
+            className={`${inputClass} px-4`}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="guest-city" required>
+              City
+            </Label>
+            <input
+              id="guest-city"
+              value={guest.city}
+              onChange={(e) => onChange("city", e.target.value)}
+              placeholder="Mumbai"
+              aria-invalid={Boolean(errors.city)}
+              className={`${inputClass} px-4`}
+            />
+            <FieldError message={errors.city} />
+          </div>
+          <div>
+            <Label htmlFor="guest-state" required>
+              State
+            </Label>
+            <input
+              id="guest-state"
+              value={guest.state}
+              onChange={(e) => onChange("state", e.target.value)}
+              placeholder="Maharashtra"
+              aria-invalid={Boolean(errors.state)}
+              className={`${inputClass} px-4`}
+            />
+            <FieldError message={errors.state} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="guest-zip" required>
+              ZIP Code
+            </Label>
+            <input
+              id="guest-zip"
+              value={guest.zipCode}
+              onChange={(e) => onChange("zipCode", e.target.value)}
+              placeholder="400001"
+              aria-invalid={Boolean(errors.zipCode)}
+              className={`${inputClass} px-4`}
+            />
+            <FieldError message={errors.zipCode} />
+          </div>
+          <div>
+            <Label htmlFor="guest-country" required>
+              Country
+            </Label>
+            <input
+              id="guest-country"
+              value={guest.country}
+              onChange={(e) => onChange("country", e.target.value)}
+              placeholder="India"
+              aria-invalid={Boolean(errors.country)}
+              className={`${inputClass} px-4`}
+            />
+            <FieldError message={errors.country} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function GuestContactForm({ guest, onChange, showErrors }: Props) {
   const contactErrors = showErrors ? guestErrors(guest, "contact") : {};
   const addressErrors = showErrors ? guestErrors(guest, "address") : {};
@@ -143,102 +254,12 @@ export function GuestContactForm({ guest, onChange, showErrors }: Props) {
         />
       </div>
 
-      <div className="border-brand-border pt-4">
-        <p className="font-body text-muted-foreground mb-4 text-xs font-semibold tracking-[0.18em] uppercase">
-          Delivery Address
-        </p>
-
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="guest-line1" required>
-              Address Line 1
-            </Label>
-            <AddressAutocompleteCombobox
-              id="guest-line1"
-              value={guest.addressLine1}
-              onChange={(v) => onChange("addressLine1", v)}
-              onSelectAddress={onSelectAddress}
-              placeholder="123 Main Street"
-              invalid={Boolean(addressErrors.addressLine1)}
-              className="rounded-xl py-3"
-            />
-            <FieldError message={addressErrors.addressLine1} />
-          </div>
-
-          <div>
-            <Label htmlFor="guest-line2">Address Line 2</Label>
-            <input
-              id="guest-line2"
-              value={guest.addressLine2}
-              onChange={(e) => onChange("addressLine2", e.target.value)}
-              placeholder="Apartment, suite, etc."
-              className={`${inputClass} px-4`}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="guest-city" required>
-                City
-              </Label>
-              <input
-                id="guest-city"
-                value={guest.city}
-                onChange={(e) => onChange("city", e.target.value)}
-                placeholder="Mumbai"
-                aria-invalid={Boolean(addressErrors.city)}
-                className={`${inputClass} px-4`}
-              />
-              <FieldError message={addressErrors.city} />
-            </div>
-            <div>
-              <Label htmlFor="guest-state" required>
-                State
-              </Label>
-              <input
-                id="guest-state"
-                value={guest.state}
-                onChange={(e) => onChange("state", e.target.value)}
-                placeholder="Maharashtra"
-                aria-invalid={Boolean(addressErrors.state)}
-                className={`${inputClass} px-4`}
-              />
-              <FieldError message={addressErrors.state} />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="guest-zip" required>
-                ZIP Code
-              </Label>
-              <input
-                id="guest-zip"
-                value={guest.zipCode}
-                onChange={(e) => onChange("zipCode", e.target.value)}
-                placeholder="400001"
-                aria-invalid={Boolean(addressErrors.zipCode)}
-                className={`${inputClass} px-4`}
-              />
-              <FieldError message={addressErrors.zipCode} />
-            </div>
-            <div>
-              <Label htmlFor="guest-country" required>
-                Country
-              </Label>
-              <input
-                id="guest-country"
-                value={guest.country}
-                onChange={(e) => onChange("country", e.target.value)}
-                placeholder="India"
-                aria-invalid={Boolean(addressErrors.country)}
-                className={`${inputClass} px-4`}
-              />
-              <FieldError message={addressErrors.country} />
-            </div>
-          </div>
-        </div>
-      </div>
+      <GuestAddressFields
+        guest={guest}
+        onChange={onChange}
+        onSelectAddress={onSelectAddress}
+        errors={addressErrors}
+      />
     </div>
   );
 }

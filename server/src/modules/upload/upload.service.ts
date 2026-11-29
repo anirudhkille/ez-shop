@@ -1,7 +1,7 @@
 import { uploadToR2 } from "@/utils/upload-to-r2";
 import { AppError } from "@/utils/app-error";
 
-export const uploadImage = async (
+export const uploadImage = (
   file: Express.Multer.File | undefined,
   folder: unknown,
 ) => {

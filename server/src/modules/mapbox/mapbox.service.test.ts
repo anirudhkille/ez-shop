@@ -9,12 +9,14 @@ let suggestAddresses!: typeof mapboxService.suggestAddresses;
 let retrieveAddress!: typeof mapboxService.retrieveAddress;
 
 const mockFetch = (body: unknown, status = 200) => {
-  globalThis.fetch = (async (input: unknown) => {
+  globalThis.fetch = ((input: unknown) => {
     requestedUrl = String(input);
-    return new Response(JSON.stringify(body), {
-      status,
-      headers: { "Content-Type": "application/json" },
-    });
+    return Promise.resolve(
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
   }) as typeof fetch;
 };
 
@@ -98,9 +100,8 @@ describe("mapbox service", () => {
   });
 
   it("skips the request for short queries", async () => {
-    globalThis.fetch = (async () => {
-      throw new Error("fetch should not be called");
-    }) as typeof fetch;
+    globalThis.fetch = (() =>
+      Promise.reject(new Error("fetch should not be called"))) as typeof fetch;
 
     assert.deepEqual(await suggestAddresses("MG", "session-123"), []);
   });

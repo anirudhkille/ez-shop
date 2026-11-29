@@ -221,7 +221,7 @@ const oauthCookieOptions = () => ({
   path: "/",
 });
 
-export const googleAuth = asyncHandler(async (req: Request, res: Response) => {
+export const googleAuth = asyncHandler((req: Request, res: Response) => {
   const state = crypto.randomBytes(32).toString("hex");
 
   res.cookie(OAUTH_STATE_COOKIE, state, oauthCookieOptions());
@@ -234,15 +234,28 @@ export const googleAuth = asyncHandler(async (req: Request, res: Response) => {
     );
   }
 
-  return res.redirect(userService.googleAuthURL(state));
+  return Promise.resolve(res.redirect(userService.googleAuthURL(state)));
 });
+
+function readOAuthRequest(req: Request) {
+  return {
+    code: String(req.query.code ?? ""),
+    returnedState: String(req.query.state ?? ""),
+    expectedState: String(req.cookies?.[OAUTH_STATE_COOKIE] ?? ""),
+    redirectTarget: req.cookies?.[OAUTH_REDIRECT_COOKIE],
+  };
+}
+
+function oauthStateMatches(returned: string, expected: string) {
+  const a = Buffer.from(returned);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 export const googleCallback = asyncHandler(
   async (req: Request, res: Response) => {
-    const code = String(req.query.code ?? "");
-    const returnedState = String(req.query.state ?? "");
-    const expectedState = String(req.cookies?.[OAUTH_STATE_COOKIE] ?? "");
-    const redirectTarget = req.cookies?.[OAUTH_REDIRECT_COOKIE];
+    const { code, returnedState, expectedState, redirectTarget } =
+      readOAuthRequest(req);
 
     res.clearCookie(OAUTH_STATE_COOKIE, { path: "/" });
     res.clearCookie(OAUTH_REDIRECT_COOKIE, { path: "/" });
@@ -254,10 +267,7 @@ export const googleCallback = asyncHandler(
 
     if (!code) return fail("no_code");
     if (!expectedState || !returnedState) return fail("missing_state");
-
-    const a = Buffer.from(returnedState);
-    const b = Buffer.from(expectedState);
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    if (!oauthStateMatches(returnedState, expectedState)) {
       return fail("state_mismatch");
     }
 

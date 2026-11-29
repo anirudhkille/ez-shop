@@ -22,10 +22,7 @@ const formatDate = (value?: Date | string | null) =>
       })
     : "-";
 
-/** Streams a printable invoice PDF into `doc`. */
-export const buildInvoicePdf = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
-  const rows = invoice.products ?? [];
-
+const drawHeader = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
   doc.rect(0, 0, 595, 90).fill(BRAND);
   doc.fillColor("#ffffff").fontSize(22).font("Helvetica-Bold");
   doc.text("EZ SHOP", PAGE_MARGIN, 30);
@@ -39,8 +36,14 @@ export const buildInvoicePdf = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
       width: CONTENT_WIDTH,
       align: "right",
     });
+};
 
-  let y = 120;
+const drawParties = (
+  doc: PDFKit.PDFDocument,
+  invoice: Invoice,
+  startY: number,
+) => {
+  let y = startY;
 
   doc.fillColor(INK).fontSize(10).font("Helvetica-Bold");
   doc.text("Billed to", PAGE_MARGIN, y);
@@ -66,32 +69,42 @@ export const buildInvoicePdf = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
   });
   doc.text(details.join("\n"), PAGE_MARGIN + 300, y, { width: 245 });
 
-  y += 70;
+  return y + 70;
+};
 
-  if (invoice.address) {
-    doc.font("Helvetica-Bold").fontSize(9).fillColor(INK);
-    doc.text("Ship to", PAGE_MARGIN, y);
-    y += 13;
-    doc.font("Helvetica").fontSize(9).fillColor(MUTED);
-    doc.text(
-      [
-        invoice.address.name,
-        invoice.address.addressLine1,
-        invoice.address.addressLine2,
-        `${invoice.address.city}, ${invoice.address.state} ${invoice.address.zipCode}`,
-        invoice.address.country,
-        invoice.address.phone,
-      ]
-        .filter(Boolean)
-        .join("\n"),
-      PAGE_MARGIN,
-      y,
-      { width: CONTENT_WIDTH },
-    );
-    y += 60;
-  }
+const drawAddress = (
+  doc: PDFKit.PDFDocument,
+  invoice: Invoice,
+  startY: number,
+) => {
+  if (!invoice.address) return startY;
 
-  // Table header
+  let y = startY;
+
+  doc.font("Helvetica-Bold").fontSize(9).fillColor(INK);
+  doc.text("Ship to", PAGE_MARGIN, y);
+  y += 13;
+  doc.font("Helvetica").fontSize(9).fillColor(MUTED);
+  doc.text(
+    [
+      invoice.address.name,
+      invoice.address.addressLine1,
+      invoice.address.addressLine2,
+      `${invoice.address.city}, ${invoice.address.state} ${invoice.address.zipCode}`,
+      invoice.address.country,
+      invoice.address.phone,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    PAGE_MARGIN,
+    y,
+    { width: CONTENT_WIDTH },
+  );
+
+  return y + 60;
+};
+
+const drawTableHeader = (doc: PDFKit.PDFDocument, y: number) => {
   doc.rect(PAGE_MARGIN, y, CONTENT_WIDTH, 22).fill("#f5f5f4");
   doc.fillColor(MUTED).font("Helvetica-Bold").fontSize(9);
   doc.text("Item", PAGE_MARGIN + 10, y + 7, { width: 250 });
@@ -101,8 +114,14 @@ export const buildInvoicePdf = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
     width: CONTENT_WIDTH - 410,
     align: "right",
   });
+};
 
-  y += 22;
+const drawRows = (
+  doc: PDFKit.PDFDocument,
+  rows: NonNullable<Invoice["products"]>,
+  startY: number,
+) => {
+  let y = startY + 22;
 
   doc.font("Helvetica").fontSize(9);
   for (const item of rows) {
@@ -147,13 +166,10 @@ export const buildInvoicePdf = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
       .stroke(LINE);
   }
 
-  y += 12;
+  return y + 12;
+};
 
-  if (y > 660) {
-    doc.addPage();
-    y = 50;
-  }
-
+const totalsFor = (invoice: Invoice): [string, string, boolean?][] => {
   const totals: [string, string, boolean?][] = [
     ["Subtotal", money(invoice.subtotal)],
   ];
@@ -171,9 +187,18 @@ export const buildInvoicePdf = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
 
   totals.push(["Total", money(invoice.totalAmount), true]);
 
+  return totals;
+};
+
+const drawTotals = (
+  doc: PDFKit.PDFDocument,
+  invoice: Invoice,
+  startY: number,
+) => {
+  let y = startY;
   const boxX = PAGE_MARGIN + 250;
 
-  for (const [label, value, strong] of totals) {
+  for (const [label, value, strong] of totalsFor(invoice)) {
     if (strong) {
       doc
         .moveTo(boxX, y)
@@ -194,7 +219,9 @@ export const buildInvoicePdf = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
 
     y += strong ? 20 : 15;
   }
+};
 
+const drawFooter = (doc: PDFKit.PDFDocument) => {
   doc
     .font("Helvetica")
     .fontSize(8)
@@ -207,4 +234,23 @@ export const buildInvoicePdf = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
     );
 
   doc.end();
+};
+
+/** Streams a printable invoice PDF into `doc`. */
+export const buildInvoicePdf = (doc: PDFKit.PDFDocument, invoice: Invoice) => {
+  const rows = invoice.products ?? [];
+
+  drawHeader(doc, invoice);
+  let y = drawParties(doc, invoice, 120);
+  y = drawAddress(doc, invoice, y);
+  drawTableHeader(doc, y);
+  y = drawRows(doc, rows, y);
+
+  if (y > 660) {
+    doc.addPage();
+    y = 50;
+  }
+
+  drawTotals(doc, invoice, y);
+  drawFooter(doc);
 };

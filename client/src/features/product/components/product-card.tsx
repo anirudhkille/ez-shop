@@ -1,3 +1,5 @@
+import type { MouseEvent } from "react";
+
 import { Link } from "react-router";
 
 import { toast } from "sonner";
@@ -18,101 +20,158 @@ interface ProductCardProps {
   className?: string;
 }
 
+function WishlistButton({
+  liked,
+  onClick,
+}: {
+  liked: boolean;
+  onClick: (event: MouseEvent) => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="bg-background/80 hover:bg-background absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur transition-[background-color,transform] duration-150 active:scale-95"
+    >
+      <Heart
+        size={15}
+        className={
+          liked ? "fill-red-500 text-red-500" : "text-muted-foreground"
+        }
+      />
+    </button>
+  );
+}
+
+function ColorSwatches({ variants }: { variants?: TProduct["variants"] }) {
+  return (
+    <div className="absolute bottom-3 left-3 flex gap-1.5">
+      {variants?.map((variant, index) => (
+        <div
+          key={index}
+          className="border-brand-border/60 h-3 w-3 rounded-full border"
+          style={{ backgroundColor: variant.colorCode }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function RatingStars({
+  rating,
+  reviewsCount,
+}: {
+  rating: number;
+  reviewsCount: number;
+}) {
+  return (
+    <div className="mt-2 flex items-center gap-1.5">
+      <div className="flex">
+        {[...Array(5)].map((_, index) => (
+          <Star
+            key={index}
+            size={11}
+            className={
+              index < Math.floor(rating)
+                ? "fill-amber-400 text-amber-400"
+                : "text-muted-foreground/30"
+            }
+          />
+        ))}
+      </div>
+      <span className="font-body text-muted-foreground text-xs">
+        {rating} ({reviewsCount})
+      </span>
+    </div>
+  );
+}
+
+function PriceBlock({
+  price,
+  discountPrice,
+}: {
+  price: number;
+  discountPrice?: number;
+}) {
+  return (
+    <div className="shrink-0 text-right">
+      <div className="font-display text-brand-orange text-xl font-bold">
+        {formatPrice(discountPrice || price)}
+      </div>
+      {discountPrice && (
+        <div className="font-body text-muted-foreground text-xs line-through">
+          {formatPrice(price)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ProductCard({ product, className = "" }: ProductCardProps) {
   const { token } = useUserStore();
   const { data: wishlist } = useWishlists();
   const { mutate } = useToggleWishlist();
 
-  const wishlistSet = new Set(wishlist?.products || []);
-  const liked = wishlistSet.has(product._id);
+  const {
+    _id,
+    slug,
+    name,
+    image,
+    imageAlt,
+    tag,
+    category,
+    variants,
+    price,
+    discountPrice,
+    rating,
+    reviewsCount,
+  } = product;
 
-  const handleWishlist = (e: React.MouseEvent) => {
-    e.preventDefault();
+  const wishlistSet = new Set(wishlist?.products || []);
+  const liked = wishlistSet.has(_id);
+
+  const handleWishlist = (event: MouseEvent) => {
+    event.preventDefault();
     if (!token) {
       toast.error("Login to save wishlist");
       return;
     }
-    mutate(product?._id);
+    mutate(_id);
   };
 
   return (
     <Link
-      to={`/${product?.slug}/${product?._id}`}
+      to={`/${slug}/${_id}`}
       className={`group bg-card border-brand-border card-hover block overflow-hidden rounded-2xl border ${className}`}
     >
       <div className="bg-brand-surface-raised relative aspect-square overflow-hidden p-6">
         <span
-          className={`font-body absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase ${tagColors[product?.tag]}`}
+          className={`font-body absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase ${tagColors[tag]}`}
         >
-          {product?.tag}
+          {tag}
         </span>
-        <button
-          onClick={handleWishlist}
-          className="bg-background/80 hover:bg-background absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur transition-[background-color,transform] duration-150 active:scale-95"
-        >
-          <Heart
-            size={15}
-            className={
-              liked ? "fill-red-500 text-red-500" : "text-muted-foreground"
-            }
-          />
-        </button>
+        <WishlistButton liked={liked} onClick={handleWishlist} />
         <Image
-          src={product?.image}
-          alt={product?.imageAlt || product?.name}
+          src={image}
+          alt={imageAlt || name}
           className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.04]"
         />
-        <div className="absolute bottom-3 left-3 flex gap-1.5">
-          {product?.variants?.map((v, i) => (
-            <div
-              key={i}
-              className="border-brand-border/60 h-3 w-3 rounded-full border"
-              style={{ backgroundColor: v.colorCode }}
-            />
-          ))}
-        </div>
+        <ColorSwatches variants={variants} />
       </div>
 
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
             <span className="font-body text-muted-foreground text-[11px] tracking-widest uppercase">
-              {product?.category?.name}
+              {category?.name}
             </span>
             <h3 className="font-display text-foreground mt-0.5 text-lg leading-tight font-bold">
-              {product?.name}
+              {name}
             </h3>
           </div>
-          <div className="shrink-0 text-right">
-            <div className="font-display text-brand-orange text-xl font-bold">
-              {formatPrice(product?.discountPrice || product?.price)}
-            </div>
-            {product?.discountPrice && (
-              <div className="font-body text-muted-foreground text-xs line-through">
-                {formatPrice(product?.price)}
-              </div>
-            )}
-          </div>
+          <PriceBlock price={price} discountPrice={discountPrice} />
         </div>
 
-        <div className="mt-2 flex items-center gap-1.5">
-          <div className="flex">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                size={11}
-                className={
-                  i < Math.floor(product?.rating)
-                    ? "fill-amber-400 text-amber-400"
-                    : "text-muted-foreground/30"
-                }
-              />
-            ))}
-          </div>
-          <span className="font-body text-muted-foreground text-xs">
-            {product?.rating} ({product?.reviewsCount})
-          </span>
-        </div>
+        <RatingStars rating={rating} reviewsCount={reviewsCount} />
       </div>
     </Link>
   );

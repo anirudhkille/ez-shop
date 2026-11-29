@@ -11,24 +11,40 @@ type HeadProps = {
   noIndex?: boolean;
 };
 
-export function Head({
-  title = "EZ Shop",
-  description = "EZ Shop - Your one-stop online store for a seamless shopping experience. Discover a wide range of products, exclusive deals, and fast shipping. Created by Anirudh Kille, this e-commerce platform offers convenience at your fingertips.",
-  keywords = "EZ Shop, E Commerce, Anirudh Kille, anirudhkille, kille, mern stack",
-  canonicalUrl,
-  ogTitle,
-  ogDescription,
-  ogImage = "/og.png",
-  ogType = "website",
-  twitterCard = "summary_large_image",
-  noIndex = false,
-}: HeadProps) {
+const DEFAULT_HEAD = {
+  title: "EZ Shop",
+  description:
+    "EZ Shop - Your one-stop online store for a seamless shopping experience. Discover a wide range of products, exclusive deals, and fast shipping. Created by Anirudh Kille, this e-commerce platform offers convenience at your fingertips.",
+  keywords:
+    "EZ Shop, E Commerce, Anirudh Kille, anirudhkille, kille, mern stack",
+  ogImage: "/og.png",
+  ogType: "website",
+  twitterCard: "summary_large_image",
+  noIndex: false,
+};
+
+const currentUrlFor = (canonicalUrl?: string) =>
+  canonicalUrl ||
+  (typeof window !== "undefined"
+    ? `${window.location.origin}${window.location.pathname}`
+    : "");
+
+export function Head(props: HeadProps) {
+  const {
+    title,
+    description,
+    keywords,
+    canonicalUrl,
+    ogTitle,
+    ogDescription,
+    ogImage,
+    ogType,
+    twitterCard,
+    noIndex,
+  } = { ...DEFAULT_HEAD, ...props };
+
   // avoid window.location in SSR; exclude query/hash from canonical URLs
-  const currentUrl =
-    canonicalUrl ||
-    (typeof window !== "undefined"
-      ? `${window.location.origin}${window.location.pathname}`
-      : "");
+  const currentUrl = currentUrlFor(canonicalUrl);
 
   return (
     <article>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { useAddresss } from "@/features/account";
 import type { TAddress } from "@/features/account";
@@ -13,12 +13,12 @@ import {
   type CheckoutCartItem,
   type CheckoutStep,
   DELIVERY_OPTIONS,
-  EMPTY_GUEST_DETAILS,
   type GuestDetails,
   isGuestAddressComplete,
   isGuestContactComplete,
   type PaymentMethod,
 } from "../types";
+import { useAddressSync, useCheckoutFields } from "./use-checkout-fields";
 import { useGuestPayment, usePlaceGuestCODOrder } from "./use-guest-order";
 import { usePayment } from "./use-payment";
 
@@ -40,6 +40,139 @@ const toCheckoutItems = (items: GuestCartItem[]): CheckoutCartItem[] =>
     discountPriceAtPurchase: item.discountPriceAtPurchase,
   }));
 
+const buildGuestPayload = (
+  guest: GuestDetails,
+  guestCartItems: GuestCartItem[],
+  deliveryMethod: TDeliveryMethod,
+  couponCode?: string
+) => ({
+  products: guestCartItems.map((item) => ({
+    productId: item.product._id,
+    quantity: item.quantity,
+    size: item.size,
+    variantId: item.variantId,
+  })),
+  address: {
+    name: guest.name,
+    addressLine1: guest.addressLine1,
+    addressLine2: guest.addressLine2,
+    city: guest.city,
+    state: guest.state,
+    zipCode: guest.zipCode,
+    country: guest.country,
+    phone: guest.phone,
+  },
+  deliveryMethod,
+  name: guest.name,
+  email: guest.email,
+  phone: guest.phone,
+  ...(couponCode ? { couponCode } : {}),
+});
+
+const buildMemberPayload = (
+  addressId: string,
+  deliveryMethod: TDeliveryMethod,
+  couponCode?: string
+) => ({
+  addressId,
+  deliveryMethod,
+  ...(couponCode ? { couponCode } : {}),
+});
+
+const totalsFor = (
+  cart: ReturnType<typeof useCart>["data"],
+  couponDiscount: number,
+  deliveryMethod: TDeliveryMethod
+) => {
+  const deliveryCharge =
+    DELIVERY_OPTIONS.find((option) => option.id === deliveryMethod)?.price ?? 0;
+  const subtotal = cart?.subtotal ?? 0;
+  const discount = cart?.discountTotal ?? 0;
+
+  return {
+    deliveryCharge,
+    subtotal,
+    discount,
+    couponDiscount,
+    total: Math.max(0, subtotal - discount - couponDiscount) + deliveryCharge,
+  };
+};
+
+const cartItemsFor = (
+  token: string | null | undefined,
+  cart: ReturnType<typeof useCart>["data"],
+  guestItems: GuestCartItem[]
+): CheckoutCartItem[] =>
+  token
+    ? ((cart?.products ?? []) as CheckoutCartItem[])
+    : toCheckoutItems(guestItems);
+
+const canLeaveContactFor = (
+  token: string | null | undefined,
+  addressId: string,
+  guest: GuestDetails
+) => (token ? Boolean(addressId) : isGuestContactComplete(guest));
+
+const canLeaveDeliveryFor = (
+  token: string | null | undefined,
+  addressId: string,
+  guest: GuestDetails
+) => (token ? Boolean(addressId) : isGuestAddressComplete(guest));
+
+const hasShippingFor = (
+  token: string | null | undefined,
+  selectedAddress: TAddress | undefined,
+  guest: GuestDetails
+) => Boolean(selectedAddress ?? (!token && guest.addressLine1));
+
+const submitGuestOrder = (
+  payload: ReturnType<typeof buildGuestPayload>,
+  method: PaymentMethod,
+  placeCod: ReturnType<typeof usePlaceGuestCODOrder>["mutate"],
+  placeStripe: ReturnType<typeof useGuestPayment>["mutate"]
+) => {
+  if (method === "cod") {
+    placeCod(payload);
+    return;
+  }
+
+  placeStripe(payload);
+};
+
+const submitMemberOrder = (
+  payload: ReturnType<typeof buildMemberPayload>,
+  method: PaymentMethod,
+  placeCod: ReturnType<typeof usePlaceCodOrder>["mutate"],
+  placeStripe: ReturnType<typeof usePayment>["mutate"]
+) => {
+  if (method === "cod") {
+    placeCod(payload);
+    return;
+  }
+
+  placeStripe(payload);
+};
+
+const advanceContact = (
+  token: string | null | undefined,
+  guest: GuestDetails,
+  setStep: (step: CheckoutStep) => void,
+  setShowGuestErrors: (show: boolean) => void
+) => {
+  if (token) {
+    setStep(2);
+    return;
+  }
+
+  if (!isGuestContactComplete(guest)) {
+    setShowGuestErrors(true);
+    return;
+  }
+
+  setShowGuestErrors(false);
+  setStep(2);
+};
+
 export function useCheckout() {
   const { token, name, email } = useUserStore();
   const { data: cart, isLoading: cartLoading } = useCart();
@@ -52,71 +185,45 @@ export function useCheckout() {
   const { mutate: startGuestStripe, isPending: isGuestStripePending } =
     useGuestPayment();
 
-  // A coupon applied on the cart page carries through to checkout.
   const appliedCoupon = useCouponStore((state) => state.quote);
   const guestCartItems = useCartStore((state) => state.cartItems);
 
-  const [step, setStep] = useState<CheckoutStep>(1);
-  const [selectedAddressId, setSelectedAddressId] = useState("");
-  const [selectedDeliveryMethod, setSelectedDeliveryMethod] =
-    useState<TDeliveryMethod>("standard");
-  const [selectedPaymentMethod, setSelectedPaymentMethod] =
-    useState<PaymentMethod>("card");
-  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
-  const [guest, setGuest] = useState<GuestDetails>(EMPTY_GUEST_DETAILS);
-  const [showGuestErrors, setShowGuestErrors] = useState(false);
-
-  const updateGuest = (field: keyof GuestDetails, value: string) =>
-    setGuest((prev) => {
-      const next = { ...prev, [field]: value };
-
-      // Clear the visible errors once everything passes, rather than in an
-      // effect — deriving it here avoids the cascading render the linter flags.
-      if (showGuestErrors && isGuestContactComplete(next)) {
-        setShowGuestErrors(false);
-      }
-
-      return next;
-    });
+  const {
+    step,
+    setStep,
+    selectedAddressId,
+    setSelectedAddressId,
+    selectedDeliveryMethod,
+    setSelectedDeliveryMethod,
+    selectedPaymentMethod,
+    setSelectedPaymentMethod,
+    isAddressModalOpen,
+    setIsAddressModalOpen,
+    guest,
+    updateGuest,
+    showGuestErrors,
+    setShowGuestErrors,
+  } = useCheckoutFields();
 
   const addresses = useMemo(
     () => (addressResponse?.data ?? []) as TAddress[],
     [addressResponse]
   );
 
-  // Guests keep their cart in local storage, so the review has to read from
-  // there instead of the server cart.
-  const cartItems = useMemo<CheckoutCartItem[]>(() => {
-    if (token) return (cart?.products ?? []) as CheckoutCartItem[];
-    return toCheckoutItems(guestCartItems);
-  }, [token, cart?.products, guestCartItems]);
+  const cartItems = useMemo<CheckoutCartItem[]>(
+    () => cartItemsFor(token, cart, guestCartItems),
+    [token, cart, guestCartItems]
+  );
 
-  // Select the preferred address once addresses load (render-time adjustment).
-  const [lastAddresses, setLastAddresses] = useState(addresses);
-  if (addresses !== lastAddresses) {
-    setLastAddresses(addresses);
-    if (!selectedAddressId) {
-      const preferred =
-        addresses.find((address) => address.isDefault) ?? addresses[0];
-      if (preferred?._id) setSelectedAddressId(preferred._id);
-    }
-  }
+  useAddressSync(addresses, selectedAddressId, setSelectedAddressId);
 
   const selectedAddress = useMemo(
     () => addresses.find((address) => address._id === selectedAddressId),
     [addresses, selectedAddressId]
   );
 
-  const deliveryCharge =
-    DELIVERY_OPTIONS.find((option) => option.id === selectedDeliveryMethod)
-      ?.price ?? 0;
-  const subtotal = cart?.subtotal ?? 0;
-  const discount = cart?.discountTotal ?? 0;
-  // Previewed client-side only; the server recomputes from the real cart, so
-  // this can never change what is charged.
-  const couponDiscount = appliedCoupon?.discount ?? 0;
-  const total =
-    Math.max(0, subtotal - discount - couponDiscount) + deliveryCharge;
+  const { deliveryCharge, subtotal, discount, couponDiscount, total } =
+    totalsFor(cart, appliedCoupon?.discount || 0, selectedDeliveryMethod);
 
   const isSubmitting =
     isStripePending ||
@@ -125,122 +232,73 @@ export function useCheckout() {
     isGuestStripePending;
   const isBusy = cartLoading || addressLoading;
 
-  const canLeaveContact = token
-    ? Boolean(selectedAddressId)
-    : isGuestContactComplete(guest);
-  const canLeaveDelivery = token
-    ? Boolean(selectedAddressId)
-    : isGuestAddressComplete(guest);
-  const hasShippingDetails = Boolean(
-    selectedAddress ?? (!token && guest.addressLine1)
-  );
+  const canLeaveContact = canLeaveContactFor(token, selectedAddressId, guest);
+  const canLeaveDelivery = canLeaveDeliveryFor(token, selectedAddressId, guest);
+  const hasShippingDetails = hasShippingFor(token, selectedAddress, guest);
 
-  const advanceFromContact = () => {
-    if (token) {
-      setStep(2);
-      return;
-    }
-
-    // Surface the field-level messages instead of silently refusing to advance,
-    // then hold the step until the schema passes.
-    if (!isGuestContactComplete(guest)) {
-      setShowGuestErrors(true);
-      return;
-    }
-
-    setShowGuestErrors(false);
-    setStep(2);
-  };
+  const advanceFromContact = () =>
+    advanceContact(token, guest, setStep, setShowGuestErrors);
 
   const placeOrder = () => {
     if (isSubmitting) return;
 
     if (!token) {
-      const guestPayload = {
-        products: guestCartItems.map((item) => ({
-          productId: item.product._id,
-          quantity: item.quantity,
-          size: item.size,
-          variantId: item.variantId,
-        })),
-        address: {
-          name: guest.name,
-          addressLine1: guest.addressLine1,
-          addressLine2: guest.addressLine2,
-          city: guest.city,
-          state: guest.state,
-          zipCode: guest.zipCode,
-          country: guest.country,
-          phone: guest.phone,
-        },
-        deliveryMethod: selectedDeliveryMethod,
-        name: guest.name,
-        email: guest.email,
-        phone: guest.phone,
-        ...(appliedCoupon ? { couponCode: appliedCoupon.code } : {}),
-      };
-
-      if (selectedPaymentMethod === "cod") {
-        placeGuestCOD(guestPayload);
-        return;
-      }
-
-      startGuestStripe(guestPayload);
+      submitGuestOrder(
+        buildGuestPayload(
+          guest,
+          guestCartItems,
+          selectedDeliveryMethod,
+          appliedCoupon?.code
+        ),
+        selectedPaymentMethod,
+        placeGuestCOD,
+        startGuestStripe
+      );
       return;
     }
 
     if (!selectedAddressId) return;
 
-    const payload = {
-      addressId: selectedAddressId,
-      deliveryMethod: selectedDeliveryMethod,
-      ...(appliedCoupon ? { couponCode: appliedCoupon.code } : {}),
-    };
-
-    if (selectedPaymentMethod === "cod") {
-      placeCodOrder(payload);
-      return;
-    }
-
-    startStripeCheckout(payload);
+    submitMemberOrder(
+      buildMemberPayload(
+        selectedAddressId,
+        selectedDeliveryMethod,
+        appliedCoupon?.code
+      ),
+      selectedPaymentMethod,
+      placeCodOrder,
+      startStripeCheckout
+    );
   };
 
   return {
-    // session
     token,
     accountName: name,
     accountEmail: email,
-    // cart
     cartItems,
     isBusy,
-    // step
     step,
     setStep,
-    // address
     addresses,
     selectedAddressId,
     setSelectedAddressId,
     selectedAddress,
     isAddressModalOpen,
     setIsAddressModalOpen,
-    // guest
     guest,
     updateGuest,
     showGuestErrors,
     advanceFromContact,
-    // delivery + payment
     selectedDeliveryMethod,
     setSelectedDeliveryMethod,
     selectedPaymentMethod,
     setSelectedPaymentMethod,
-    // totals
     subtotal,
     discount,
     couponDiscount,
     deliveryCharge,
     total,
     couponCode: appliedCoupon?.code,
-    // submit
     isSubmitting,
     canLeaveContact,
     canLeaveDelivery,

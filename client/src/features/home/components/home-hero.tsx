@@ -24,6 +24,29 @@ const item: Variants = {
   },
 };
 
+const HERO_STATS = [
+  { value: "200+", label: "Styles" },
+  { value: "50K+", label: "Happy Runners" },
+  { value: "4.9★", label: "Avg. Rating" },
+];
+
+function HeroStats() {
+  return (
+    <motion.div className="mt-14 flex gap-10" variants={item}>
+      {HERO_STATS.map((stat) => (
+        <div key={stat.label}>
+          <div className="font-display text-foreground text-3xl font-bold">
+            {stat.value}
+          </div>
+          <div className="font-body text-muted-foreground mt-0.5 text-xs tracking-widest uppercase">
+            {stat.label}
+          </div>
+        </div>
+      ))}
+    </motion.div>
+  );
+}
+
 export function HeroSection() {
   return (
     <section className="bg-background relative flex min-h-screen items-center overflow-hidden">
@@ -79,22 +102,7 @@ export function HeroSection() {
             </a>
           </motion.div>
 
-          <motion.div className="mt-14 flex gap-10" variants={item}>
-            {[
-              { value: "200+", label: "Styles" },
-              { value: "50K+", label: "Happy Runners" },
-              { value: "4.9★", label: "Avg. Rating" },
-            ].map((s) => (
-              <div key={s.label}>
-                <div className="font-display text-foreground text-3xl font-bold">
-                  {s.value}
-                </div>
-                <div className="font-body text-muted-foreground mt-0.5 text-xs tracking-widest uppercase">
-                  {s.label}
-                </div>
-              </div>
-            ))}
-          </motion.div>
+          <HeroStats />
         </motion.div>
 
         <div className="relative order-1 flex items-center justify-center lg:order-2">

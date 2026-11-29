@@ -21,7 +21,7 @@ const createMemoryStore = () => {
   let nextToken = 0;
 
   const store: StripeEventStore = {
-    async claim(eventId) {
+    claim(eventId) {
       const existing = events.get(eventId);
 
       if (existing?.status === "processed") return { status: "processed" };
@@ -36,7 +36,7 @@ const createMemoryStore = () => {
       return { status: "claimed", token };
     },
 
-    async markProcessed(eventId, token) {
+    markProcessed(eventId, token) {
       const event = events.get(eventId);
       if (event?.claimId !== token) return false;
 
@@ -48,7 +48,7 @@ const createMemoryStore = () => {
       return true;
     },
 
-    async markFailed(eventId, token, error) {
+    markFailed(eventId, token, error) {
       const event = events.get(eventId);
       if (event?.claimId !== token) return false;
 
@@ -74,7 +74,7 @@ describe("processStripeEvent", () => {
 
     const result = await processStripeEvent(
       event,
-      async () => {
+      () => {
         handled += 1;
       },
       store,
@@ -92,7 +92,7 @@ describe("processStripeEvent", () => {
 
     const result = await processStripeEvent(
       event,
-      async () => {
+      () => {
         handled += 1;
       },
       store,
@@ -109,7 +109,7 @@ describe("processStripeEvent", () => {
 
     const result = await processStripeEvent(
       event,
-      async () => {
+      () => {
         handled += 1;
       },
       store,
@@ -130,7 +130,7 @@ describe("processStripeEvent", () => {
 
     const result = await processStripeEvent(
       event,
-      async () => {
+      () => {
         handled += 1;
       },
       store,
@@ -149,7 +149,7 @@ describe("processStripeEvent", () => {
     await assert.rejects(
       processStripeEvent(
         event,
-        async () => {
+        () => {
           throw failure;
         },
         store,
@@ -170,9 +170,9 @@ describe("processStripeEvent", () => {
       claimId: "claim_new",
     });
 
-    const result = await processStripeEvent(event, async () => {}, {
+    const result = await processStripeEvent(event, () => {}, {
       ...store,
-      claim: async () => ({ status: "claimed", token: "claim_old" }),
+      claim: () => ({ status: "claimed", token: "claim_old" }),
     });
 
     assert.equal(result, "processed");

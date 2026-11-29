@@ -15,7 +15,7 @@ class FakeStore implements RedisCacheStore {
   failSet = false;
   value: unknown = null;
 
-  async get<T>(key: string): Promise<T | null> {
+  get<T>(key: string): T | null {
     this.reads.push(key);
 
     if (this.failGet) throw new Error("redis get failed");
@@ -23,14 +23,14 @@ class FakeStore implements RedisCacheStore {
     return this.value as T | null;
   }
 
-  async set(key: string, value: unknown, options: { ex: number }) {
+  set(key: string, value: unknown, options: { ex: number }) {
     if (this.failSet) throw new Error("redis set failed");
 
     this.writes.push({ key, ttl: options.ex, value });
     this.value = value;
   }
 
-  async del(key: string) {
+  del(key: string) {
     this.deleted.push(key);
     this.value = null;
   }
@@ -55,11 +55,11 @@ describe("createSharedCache", () => {
       silentLogger,
     );
 
-    const result = await cache.load(async () => {
+    const result = await cache.load(() => {
       loads += 1;
       return ["fresh"];
     });
-    const second = await cache.load(async () => {
+    const second = await cache.load(() => {
       loads += 1;
       return ["other"];
     });
@@ -80,7 +80,7 @@ describe("createSharedCache", () => {
       silentLogger,
     );
 
-    const result = await cache.load(async () => {
+    const result = await cache.load(() => {
       loads += 1;
       return ["fresh"];
     });
@@ -100,7 +100,7 @@ describe("createSharedCache", () => {
       warn: (payload) => warnings.push(payload),
     });
 
-    const result = await cache.load(async () => ["fresh"]);
+    const result = await cache.load(() => ["fresh"]);
 
     assert.deepEqual(result, ["fresh"]);
     assert.equal(warnings.length, 1);
@@ -114,7 +114,7 @@ describe("createSharedCache", () => {
       warn: (payload) => warnings.push(payload),
     });
 
-    const result = await cache.load(async () => ["fresh"]);
+    const result = await cache.load(() => ["fresh"]);
 
     assert.deepEqual(result, ["fresh"]);
     assert.equal(warnings.length, 1);
@@ -130,12 +130,12 @@ describe("createSharedCache", () => {
       silentLogger,
     );
 
-    await cache.load(async () => {
+    await cache.load(() => {
       loads += 1;
       return ["first"];
     });
     await cache.clear();
-    const result = await cache.load(async () => {
+    const result = await cache.load(() => {
       loads += 1;
       return ["second"];
     });
@@ -154,11 +154,11 @@ describe("createSharedCache", () => {
       silentLogger,
     );
 
-    const first = await cache.load(async () => {
+    const first = await cache.load(() => {
       loads += 1;
       return ["fresh"];
     });
-    const second = await cache.load(async () => {
+    const second = await cache.load(() => {
       loads += 1;
       return ["other"];
     });

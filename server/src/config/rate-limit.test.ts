@@ -53,7 +53,7 @@ const createLimit = (result: RateLimitResult) => {
 
   return {
     calls,
-    limit: async (identifier: string) => {
+    limit: (identifier: string) => {
       calls.push(identifier);
       return result;
     },
@@ -149,7 +149,7 @@ describe("createRateLimiter", () => {
     let limitCalled = false;
 
     const middleware = createRateLimiter(options, {
-      limit: async () => {
+      limit: () => {
         limitCalled = true;
         return {
           success: true,
@@ -181,7 +181,7 @@ describe("createRateLimiter", () => {
     const warnings: unknown[] = [];
 
     const middleware = createRateLimiter(options, {
-      limit: async () => {
+      limit: () => {
         throw new Error("Upstash unavailable");
       },
       fallback: (_req, _res, fallbackNext) => {
@@ -206,7 +206,7 @@ describe("createRateLimiter", () => {
     const warnings: unknown[] = [];
 
     const middleware = createRateLimiter(options, {
-      limit: async () => ({
+      limit: () => ({
         success: true,
         limit: 0,
         remaining: 0,

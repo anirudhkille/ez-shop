@@ -12,6 +12,23 @@ import { useOrderById, useOrderBySessionId } from "@/features/order";
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLLS = 10;
 
+const resolveOrder = <T>(byId?: T, bySession?: T) => byId ?? bySession;
+
+const isPendingCard = (order?: {
+  paymentType?: string;
+  paymentStatus?: string;
+}) => order?.paymentType === "card" && order?.paymentStatus === "pending";
+
+const isLoadingFor = (
+  orderId: string | null,
+  loadingId: boolean,
+  sessionId: string | null,
+  loadingSession: boolean
+) => (!!orderId && loadingId) || (!!sessionId && loadingSession);
+
+const emailFor = (orderEmail?: string | null, userEmail?: string | null) =>
+  orderEmail || userEmail || "";
+
 export const usePaymentResult = () => {
   const [params] = useSearchParams();
   const orderId = params.get("orderId");
@@ -25,10 +42,9 @@ export const usePaymentResult = () => {
   const { data: orderBySession, isLoading: loadingSession } =
     useOrderBySessionId(sessionId ?? "");
 
-  const order = orderById?.data ?? orderBySession?.data;
-  const found = !!orderById?.data || !!orderBySession?.data;
-  const pendingCard =
-    order?.paymentType === "card" && order?.paymentStatus === "pending";
+  const order = resolveOrder(orderById?.data, orderBySession?.data);
+  const found = Boolean(orderById?.data) || Boolean(orderBySession?.data);
+  const pendingCard = isPendingCard(order);
   const hasId = !!orderById?.data;
 
   useEffect(() => {
@@ -67,8 +83,8 @@ export const usePaymentResult = () => {
   return {
     order,
     found,
-    isLoading: (!!orderId && loadingId) || (!!sessionId && loadingSession),
-    email: order?.email || email || "",
+    isLoading: isLoadingFor(orderId, loadingId, sessionId, loadingSession),
+    email: emailFor(order?.email, email),
     allowShowFull: !!token,
   };
 };
