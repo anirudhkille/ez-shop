@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { ColumnDef } from "@tanstack/react-table";
+import { AdminColumnDef } from "@/components/shared/table-features";
 
 import { toast } from "sonner";
 
@@ -13,7 +13,7 @@ import { selectColumn } from "@/components/shared/table-columns";
 
 import { INewsletterSubscriber } from "@/types";
 
-export const columns: ColumnDef<INewsletterSubscriber>[] = [
+export const columns: AdminColumnDef<INewsletterSubscriber>[] = [
   selectColumn<INewsletterSubscriber>(),
   {
     accessorKey: "email",

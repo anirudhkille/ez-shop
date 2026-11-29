@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import { ColumnDef } from "@tanstack/react-table";
+import { AdminColumnDef } from "@/components/shared/table-features";
 
 import { toast } from "sonner";
 
@@ -15,7 +15,7 @@ import { selectColumn } from "@/components/shared/table-columns";
 
 import { IUser } from "@/types";
 
-export const columns: ColumnDef<IUser>[] = [
+export const columns: AdminColumnDef<IUser>[] = [
   selectColumn<IUser>(),
   {
     accessorKey: "avatar",
