@@ -4,13 +4,13 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Brand tokens ported from the storefront (client/src/index.css) so the admin
- * reads as the same product. Font families are `inline` because they resolve
- * the next/font CSS variables, which are set on <html>.
+ * Design system tokens (admin/DESIGN.md is the source of truth).
+ * Monochrome: ink #111111, white canvas, soft cloud #f5f5f5, hairline borders.
+ * Color is reserved for sale/semantic states only. Flat surfaces only.
  */
 @theme inline {
-  --font-display: var(--font-barlow), "Barlow Condensed", sans-serif;
-  --font-body: var(--font-outfit), "Outfit", sans-serif;
+  --font-display: var(--font-jost), "Jost", sans-serif;
+  --font-body: var(--font-inter), "Inter", sans-serif;
 
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -30,8 +30,6 @@
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
 
-  /* Kept neutral rather than orange: shadcn uses `accent` for ghost/outline
-       hover fills, which would turn every hover solid orange. */
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
 
@@ -41,13 +39,6 @@
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
 
-  --color-brand-orange: hsl(var(--brand-orange));
-  --color-brand-orange-glow: hsl(var(--brand-orange-glow));
-  --color-brand-dark: hsl(var(--brand-dark));
-  --color-brand-surface: hsl(var(--brand-surface));
-  --color-brand-surface-raised: hsl(var(--brand-surface-raised));
-  --color-brand-border: hsl(var(--brand-border));
-
   --color-sidebar: hsl(var(--sidebar-background));
   --color-sidebar-foreground: hsl(var(--sidebar-foreground));
   --color-sidebar-primary: hsl(var(--sidebar-primary));
@@ -56,6 +47,11 @@
   --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
   --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  /* Semantic accents */
+  --color-sale: hsl(var(--sale));
+  --color-success: hsl(var(--success));
+  --color-info: hsl(var(--info));
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -67,63 +63,56 @@
     color-scheme: light;
 
     --background: 0 0% 100%;
-    --foreground: 0 0% 8%;
+    --foreground: 0 0% 7%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 8%;
+    --card-foreground: 0 0% 7%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 8%;
+    --popover-foreground: 0 0% 7%;
 
-    /* Vibrant orange accent — the brand signature */
-    --primary: 22 100% 52%;
+    --primary: 0 0% 7%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 12%;
+    --secondary-foreground: 0 0% 7%;
 
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 42%;
+    --muted-foreground: 0 0% 44%;
 
-    --accent: 0 0% 95%;
-    --accent-foreground: 0 0% 10%;
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 7%;
 
-    --destructive: 0 72% 45%;
+    --destructive: 358 100% 41%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 88%;
-    --input: 0 0% 92%;
-    --ring: 22 100% 52%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 0 0% 7%;
 
-    --radius: 0.75rem;
-
-    /* Brand-specific tokens */
-    --brand-orange: 22 100% 52%;
-    --brand-orange-glow: 22 100% 62%;
-    --brand-dark: 0 0% 5%;
-    --brand-surface: 0 0% 100%;
-    --brand-surface-raised: 0 0% 96%;
-    --brand-border: 0 0% 88%;
+    --radius: 1.875rem;
 
     /* Sidebar */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 0 0% 12%;
-    --sidebar-primary: 22 100% 52%;
+    --sidebar-foreground: 0 0% 7%;
+    --sidebar-primary: 0 0% 7%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 95%;
-    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 0 0% 7%;
     --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 22 100% 52%;
+    --sidebar-ring: 0 0% 7%;
 
-    /* Chart palette, ordered by brand prominence */
-    --chart-1: 22 100% 52%;
-    --chart-2: 22 90% 62%;
-    --chart-3: 38 92% 55%;
-    --chart-4: 4 78% 58%;
-    --chart-5: 45 12% 55%;
+    /* Semantic accents */
+    --sale: 358 100% 41%;
+    --success: 153 100% 24%;
+    --info: 225 100% 53%;
 
-    /* Shadows */
-    --shadow-card: 0 4px 24px -4px hsl(0 0% 0% / 0.12);
+    /* Chart palette (monochrome + sale) */
+    --chart-1: 0 0% 7%;
+    --chart-2: 0 0% 44%;
+    --chart-3: 0 0% 62%;
+    --chart-4: 358 100% 41%;
+    --chart-5: 153 100% 24%;
   }
 
   .dark {
@@ -138,8 +127,8 @@
     --popover: 0 0% 8%;
     --popover-foreground: 0 0% 96%;
 
-    --primary: 22 100% 52%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 5%;
 
     --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 90%;
@@ -150,36 +139,31 @@
     --accent: 0 0% 12%;
     --accent-foreground: 0 0% 96%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 358 100% 60%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 0 0% 15%;
     --input: 0 0% 12%;
-    --ring: 22 100% 52%;
-
-    --brand-orange: 22 100% 52%;
-    --brand-orange-glow: 22 100% 62%;
-    --brand-dark: 0 0% 5%;
-    --brand-surface: 0 0% 8%;
-    --brand-surface-raised: 0 0% 11%;
-    --brand-border: 0 0% 18%;
+    --ring: 0 0% 96%;
 
     --sidebar-background: 0 0% 6%;
     --sidebar-foreground: 0 0% 90%;
-    --sidebar-primary: 22 100% 52%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary: 0 0% 96%;
+    --sidebar-primary-foreground: 0 0% 5%;
     --sidebar-accent: 0 0% 12%;
     --sidebar-accent-foreground: 0 0% 96%;
     --sidebar-border: 0 0% 15%;
-    --sidebar-ring: 22 100% 52%;
+    --sidebar-ring: 0 0% 96%;
 
-    --chart-1: 22 100% 52%;
-    --chart-2: 22 90% 62%;
-    --chart-3: 38 92% 55%;
-    --chart-4: 4 78% 58%;
-    --chart-5: 45 12% 62%;
+    --sale: 358 100% 60%;
+    --success: 153 70% 40%;
+    --info: 225 100% 60%;
 
-    --shadow-card: 0 4px 24px -4px hsl(0 0% 0% / 0.5);
+    --chart-1: 0 0% 96%;
+    --chart-2: 0 0% 55%;
+    --chart-3: 0 0% 40%;
+    --chart-4: 358 100% 60%;
+    --chart-5: 153 70% 40%;
   }
 }
 
@@ -189,15 +173,6 @@
 @custom-variant data-side-bottom (&[data-side="bottom"]);
 @custom-variant data-side-left (&[data-side="left"]);
 @custom-variant data-side-right (&[data-side="right"]);
-
-@utility card-hover {
-  @apply transition-[transform,box-shadow,border-color] duration-200 ease-out;
-
-  &:hover {
-    @apply -translate-y-1;
-    box-shadow: var(--shadow-card);
-  }
-}
 
 @layer base {
   * {
@@ -232,7 +207,7 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
   }
 }
 

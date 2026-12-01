@@ -110,7 +110,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <div className="flex items-center justify-center">
           <div className="flex gap-2.5 py-2 text-sidebar-foreground">
-            <Logo size={32} className="rounded-lg" />
+            <Logo size={32} className="rounded-none" />
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-display font-bold tracking-wide">
                 EZ SHOP
@@ -152,9 +152,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   size="lg"
                   className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                 >
-                  <Avatar className="h-8 w-8 rounded-lg">
+                  <Avatar className="h-8 w-8 rounded-none">
                     <AvatarImage alt={name || ""} />
-                    <AvatarFallback className="rounded-lg uppercase">
+                    <AvatarFallback className="rounded-none uppercase">
                       {name?.[0]}
                     </AvatarFallback>
                   </Avatar>
@@ -166,7 +166,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-56 rounded-lg"
+                className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-56 rounded-none"
                 side={isMobile ? "bottom" : "right"}
                 align="end"
                 sideOffset={4}
