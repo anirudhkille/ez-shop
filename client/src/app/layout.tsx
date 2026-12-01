@@ -1,5 +1,7 @@
 import { Outlet } from "react-router";
 
+import { ShoppingAssistant } from "@/features/assistant";
+
 import { Footer } from "./footer";
 import { Header } from "./header";
 
@@ -11,6 +13,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <ShoppingAssistant />
     </>
   );
 }

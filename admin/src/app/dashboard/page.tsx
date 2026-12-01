@@ -140,22 +140,18 @@ export default async function DashboardPage() {
           return (
             <Card
               key={card.title}
-              className="card-hover border-brand-border/70"
+              className="border-border"
             >
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="font-body text-xs font-medium tracking-wider text-muted-foreground uppercase">
                   {card.title}
                 </CardTitle>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-orange/10 text-brand-orange">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-none bg-muted text-foreground">
                   <Icon className="size-4" aria-hidden />
                 </span>
               </CardHeader>
               <CardContent>
-                <div
-                  className={`font-display text-2xl font-bold ${
-                    card.highlight ? "text-brand-orange" : "text-foreground"
-                  }`}
-                >
+                <div className="font-display text-3xl font-bold text-foreground">
                   {card.value}
                 </div>
               </CardContent>

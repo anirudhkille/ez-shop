@@ -53,3 +53,38 @@ export const productStudioOutputSchema = z.object({
 
 export type ProductStudioInput = z.infer<typeof productStudioInputSchema>;
 export type ProductStudioOutput = z.infer<typeof productStudioOutputSchema>;
+
+export const assistantMessageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1).max(1_000),
+});
+
+export const shoppingAssistantInputSchema = z
+  .object({
+    messages: z.array(assistantMessageSchema).min(1).max(10),
+  })
+  .refine(
+    (value) => value.messages[value.messages.length - 1]?.role === "user",
+    { message: "Last message must be from the user" },
+  );
+
+export const shoppingIntentSchema = z
+  .object({
+    searchTerms: z.array(z.string().trim().min(1).max(80)).max(5).default([]),
+    gender: z.enum(["men", "women", "unisex"]).optional(),
+    minPrice: z.number().nonnegative().optional(),
+    maxPrice: z.number().positive().optional(),
+  })
+  .refine(
+    (value) =>
+      value.minPrice === undefined ||
+      value.maxPrice === undefined ||
+      value.minPrice <= value.maxPrice,
+    { message: "minPrice must be less than or equal to maxPrice" },
+  );
+
+export type AssistantMessage = z.infer<typeof assistantMessageSchema>;
+export type ShoppingAssistantInput = z.infer<
+  typeof shoppingAssistantInputSchema
+>;
+export type ShoppingIntent = z.infer<typeof shoppingIntentSchema>;
