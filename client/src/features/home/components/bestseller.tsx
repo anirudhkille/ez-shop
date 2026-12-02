@@ -58,7 +58,10 @@ export function BestSellers() {
                     {item.name}
                   </h3>
                   <div className="mt-0.5 flex items-center gap-1.5">
-                    <Star size={11} className="fill-amber-400 text-amber-400" />
+                    <Star
+                      size={11}
+                      className="fill-foreground text-foreground"
+                    />
                     <span className="font-body text-muted-foreground text-xs">
                       {item.rating}
                     </span>

@@ -6,7 +6,7 @@ export function ProductPrice({ product }: { product: TProduct }) {
 
   return (
     <div className="mt-5 flex items-baseline gap-3">
-      <span className="font-display text-brand-orange text-4xl font-bold">
+      <span className="font-display text-foreground text-4xl font-bold">
         {formatPrice(product.discountPrice || product.price)}
       </span>
       {onSale && (
@@ -15,7 +15,7 @@ export function ProductPrice({ product }: { product: TProduct }) {
         </span>
       )}
       {onSale && (
-        <span className="font-body text-sm font-semibold text-green-400">
+        <span className="font-body text-sale text-sm font-semibold">
           Save {formatPrice(product.price - product.discountPrice)}
         </span>
       )}

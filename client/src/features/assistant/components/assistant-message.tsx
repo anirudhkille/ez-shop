@@ -48,7 +48,7 @@ export function AssistantMessage({
         className={cn(
           "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full",
           message.error
-            ? "bg-amber-400/15 text-amber-400"
+            ? "bg-warning/15 text-warning"
             : "bg-brand-orange/15 text-brand-orange"
         )}
       >
@@ -65,7 +65,7 @@ export function AssistantMessage({
             className={cn(
               "font-body text-foreground rounded-2xl rounded-tl-md border px-3.5 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap",
               message.error
-                ? "text-foreground border-amber-400/30 bg-amber-400/10"
+                ? "text-foreground border-warning/30 bg-warning/10"
                 : "border-brand-border/60 bg-muted/60"
             )}
           >

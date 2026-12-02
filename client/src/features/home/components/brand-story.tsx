@@ -46,7 +46,7 @@ export function BrandStory() {
               <div className="from-background/60 absolute inset-0 bg-linear-to-tr to-transparent" />
             </div>
 
-            <div className="bg-card border-brand-border absolute -right-4 -bottom-6 rounded-2xl border p-5 shadow-lg lg:right-10">
+            <div className="bg-card border-brand-border absolute -right-4 -bottom-6 rounded-2xl border p-5 shadow-none lg:right-10">
               <div className="font-display text-brand-orange text-4xl font-black">
                 50+
               </div>
@@ -54,11 +54,11 @@ export function BrandStory() {
                 Years of innovation
               </div>
               <div className="bg-brand-border mt-3 h-1 w-full rounded-full">
-                <div className="bg-gradient-orange h-full w-4/5 rounded-full" />
+                <div className="bg-brand-orange h-full w-4/5 rounded-full" />
               </div>
             </div>
 
-            <div className="bg-brand-orange absolute -top-4 -left-4 rounded-2xl p-4 shadow-lg lg:-left-8">
+            <div className="bg-brand-orange absolute -top-4 -left-4 rounded-2xl p-4 shadow-none lg:-left-8">
               <Award size={20} className="text-primary-foreground mb-1" />
               <div className="font-display text-primary-foreground text-sm font-bold">
                 #1 Rated

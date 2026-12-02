@@ -32,7 +32,7 @@ function AddressCard({
       <div className="flex items-start justify-between">
         <div>
           <div className="mb-3 flex items-center gap-2">
-            <span className="font-body text-muted-foreground rounded-md bg-gray-100 px-3 py-1 text-xs font-semibold tracking-wider uppercase dark:bg-gray-800">
+            <span className="font-body text-muted-foreground bg-muted rounded-md px-3 py-1 text-xs font-semibold tracking-wider uppercase">
               {address.label}
             </span>
             {address.isDefault && (

@@ -34,7 +34,7 @@ function SummaryRow({
       <span
         className={
           tone === "credit"
-            ? "text-green-400"
+            ? "text-success"
             : tone === "strong"
               ? "text-foreground font-semibold"
               : "text-foreground"

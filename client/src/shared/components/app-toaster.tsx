@@ -5,7 +5,7 @@ export function AppToaster() {
   return (
     <Toaster
       position="top-center"
-      theme="dark"
+      theme="light"
       toastOptions={{
         classNames: {
           toast: "font-body text-foreground",

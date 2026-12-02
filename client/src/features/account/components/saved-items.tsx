@@ -75,7 +75,7 @@ export const SavedItems: FC<SavedItemsProps> = ({
               aria-label={`Remove ${p.name} from wishlist`}
               className="bg-background/80 absolute top-3 right-3 z-10 rounded-full p-1.5"
             >
-              <Heart size={14} className="fill-red-500 text-red-500" />
+              <Heart size={14} className="fill-foreground text-foreground" />
             </button>
           ) : null}
 

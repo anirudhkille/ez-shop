@@ -180,11 +180,11 @@ function ColorFilter({ filters, onChange, variant }: SectionProps) {
                 className={cn(
                   isDrawer
                     ? "h-9 w-9 rounded-full border-2 transition-colors duration-150"
-                    : "h-7 w-7 rounded-full border-2 transition-[border-color,transform] duration-150",
+                    : "h-7 w-7 rounded-full border-2 transition-colors duration-150",
                   active
                     ? isDrawer
-                      ? "border-brand-orange scale-110 shadow-[0_0_0_3px_hsl(var(--brand-orange)/0.3)]"
-                      : "border-brand-orange scale-110 shadow-[0_0_0_2px_hsl(var(--brand-orange)/0.3)]"
+                      ? "border-brand-orange ring-foreground ring-offset-background ring-2 ring-offset-2"
+                      : "border-brand-orange ring-foreground ring-offset-background ring-2 ring-offset-2"
                     : isDrawer
                       ? "border-brand-border"
                       : "border-brand-border group-hover:border-brand-orange/50"
@@ -248,7 +248,7 @@ function RatingFilter({ filters, onChange, variant }: SectionProps) {
                   size={isDrawer ? 11 : 12}
                   className={
                     i < r
-                      ? "fill-amber-400 text-amber-400"
+                      ? "fill-foreground text-foreground"
                       : "fill-muted text-muted"
                   }
                 />

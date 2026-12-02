@@ -21,7 +21,7 @@ export default function SuccessPage() {
   return (
     <div className="py-20 text-center">
       <h2 className="text-xl font-semibold">Invalid request</h2>
-      <p className="mt-2 text-gray-600">
+      <p className="text-muted-foreground mt-2">
         No order information found. Please return to the home page.
       </p>
     </div>
