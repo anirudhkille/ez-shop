@@ -135,7 +135,7 @@ export function HeroSection() {
             </picture>
           </motion.div>
 
-          <div className="bg-card border-brand-border absolute bottom-8 left-4 flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-lg lg:-left-4">
+          <div className="bg-card border-brand-border absolute bottom-8 left-4 flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-none lg:-left-4">
             <div className="bg-brand-orange/15 flex h-10 w-10 items-center justify-center rounded-xl">
               <Zap size={16} className="text-brand-orange" />
             </div>
@@ -149,7 +149,7 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="bg-brand-orange absolute top-12 right-4 rounded-2xl px-4 py-3 shadow-lg lg:-right-4">
+          <div className="bg-brand-orange absolute top-12 right-4 rounded-2xl px-4 py-3 shadow-none lg:-right-4">
             <div className="font-body text-primary-foreground/80 text-xs">
               Starting at
             </div>

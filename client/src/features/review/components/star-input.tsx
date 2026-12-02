@@ -23,7 +23,7 @@ export function StarInput({
             strokeWidth={1.5}
             className={
               star <= value
-                ? "fill-amber-400 text-amber-400"
+                ? "fill-foreground text-foreground"
                 : "text-muted-foreground/30"
             }
           />

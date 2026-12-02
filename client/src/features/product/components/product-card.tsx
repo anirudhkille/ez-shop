@@ -30,12 +30,12 @@ function WishlistButton({
   return (
     <button
       onClick={onClick}
-      className="bg-background/80 hover:bg-background absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur transition-[background-color,transform] duration-150 active:scale-95"
+      className="bg-background hover:bg-muted absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-95"
     >
       <Heart
         size={15}
         className={
-          liked ? "fill-red-500 text-red-500" : "text-muted-foreground"
+          liked ? "fill-foreground text-foreground" : "text-muted-foreground"
         }
       />
     </button>
@@ -72,7 +72,7 @@ function RatingStars({
             size={11}
             className={
               index < Math.floor(rating)
-                ? "fill-amber-400 text-amber-400"
+                ? "fill-foreground text-foreground"
                 : "text-muted-foreground/30"
             }
           />

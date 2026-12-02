@@ -78,7 +78,7 @@ export function ProductToolbar({
               className="fixed inset-0 z-10 cursor-default"
               onClick={onToggleSort}
             />
-            <div className="border-brand-border bg-card animate-fade-in-up absolute top-full right-0 z-20 mt-2 w-52 rounded-2xl border p-1.5 shadow-(--shadow-card)">
+            <div className="border-brand-border bg-card animate-fade-in-up absolute top-full right-0 z-20 mt-2 w-52 rounded-2xl border p-1.5 shadow-none">
               {SORT_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}

@@ -60,7 +60,7 @@ export function FilterDrawer({
         <button
           type="button"
           aria-label="Close filters"
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+          className="bg-foreground/40 fixed inset-0 z-40"
           onClick={() => setOpen(false)}
         />
       )}

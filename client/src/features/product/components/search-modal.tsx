@@ -63,7 +63,7 @@ function SearchResultCard({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1 text-amber-400">
+          <div className="text-warning flex items-center gap-1">
             <Star size={10} fill="currentColor" />
             <span className="font-body text-muted-foreground text-xs">
               {product.rating ?? 0}
@@ -239,7 +239,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
       className="fixed inset-0 z-100 flex h-dvh flex-col"
       style={{ background: "hsl(var(--background) / 0.97)" }}
     >
-      <div className="absolute inset-0 backdrop-blur-xl" />
+      <div className="absolute inset-0" />
 
       <div className="relative z-10 mx-auto flex h-full w-full max-w-4xl flex-col px-5 sm:px-10">
         <SearchHeader

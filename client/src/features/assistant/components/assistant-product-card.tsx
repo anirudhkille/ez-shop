@@ -86,7 +86,7 @@ export function AssistantProductCard({
               {formatPrice(price)}
             </span>
           ) : null}
-          <span className="font-body inline-flex items-center gap-1 text-[11px] text-amber-400">
+          <span className="font-body text-warning inline-flex items-center gap-1 text-[11px]">
             <Star size={10} fill="currentColor" aria-hidden="true" />
             {rating}
             <span className="text-muted-foreground">({reviewsCount})</span>

@@ -32,7 +32,7 @@ export function StarRating({ rating, size = 14, showValue }: StarRatingProps) {
             <Star
               key={i}
               size={size}
-              className="shrink-0 fill-amber-400 text-amber-400"
+              className="fill-foreground text-foreground shrink-0"
               strokeWidth={1.5}
             />
           ))}

@@ -253,7 +253,7 @@ export function AssistantPanel({
       open
       id={panelId}
       aria-label="Shopping assistant"
-      className="bg-card text-foreground border-brand-border fixed inset-0 z-[90] m-0 flex h-dvh max-h-none w-full max-w-none flex-col overflow-hidden rounded-none border-0 p-0 shadow-2xl sm:inset-auto sm:right-5 sm:bottom-24 sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[380px] sm:rounded-2xl sm:border"
+      className="bg-card text-foreground border-brand-border fixed inset-0 z-[90] m-0 flex h-dvh max-h-none w-full max-w-none flex-col overflow-hidden rounded-none border-0 p-0 shadow-none sm:inset-auto sm:right-5 sm:bottom-24 sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[380px] sm:rounded-2xl sm:border"
     >
       <AssistantHeader onClear={handleClear} onClose={onClose} />
 

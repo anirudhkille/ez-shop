@@ -27,7 +27,7 @@ function Label({
       htmlFor={htmlFor}
       className="font-body text-foreground mb-1.5 block text-xs font-semibold tracking-[0.18em] uppercase"
     >
-      {children} {isRequired && <span className="text-red-500">*</span>}
+      {children} {isRequired && <span className="text-sale">*</span>}
     </label>
   );
 }

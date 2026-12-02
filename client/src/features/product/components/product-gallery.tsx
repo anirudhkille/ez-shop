@@ -28,7 +28,6 @@ export function ProductGallery({
   return (
     <div className="flex flex-col gap-4">
       <div className="bg-brand-surface-raised relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl p-12">
-        <div className="bg-gradient-radial-dark absolute inset-0 opacity-60" />
         <img
           key={activeImage}
           src={activeImage}
@@ -46,14 +45,14 @@ export function ProductGallery({
             <button
               onClick={() => onStepImage(-1)}
               aria-label="Previous image"
-              className="bg-background/80 hover:bg-brand-orange hover:text-primary-foreground absolute left-4 z-20 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur transition-colors duration-150"
+              className="bg-background hover:bg-brand-orange hover:text-primary-foreground absolute left-4 z-20 flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-150"
             >
               <ChevronLeft size={16} />
             </button>
             <button
               onClick={() => onStepImage(1)}
               aria-label="Next image"
-              className="bg-background/80 hover:bg-brand-orange hover:text-primary-foreground absolute right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur transition-colors duration-150"
+              className="bg-background hover:bg-brand-orange hover:text-primary-foreground absolute right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-150"
             >
               <ChevronRight size={16} />
             </button>

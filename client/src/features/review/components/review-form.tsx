@@ -93,7 +93,7 @@ export function ReviewForm({
           <button
             type="button"
             onClick={onDelete}
-            className="font-body text-muted-foreground inline-flex items-center gap-1.5 text-sm transition-colors hover:text-red-400"
+            className="font-body text-muted-foreground hover:text-sale inline-flex items-center gap-1.5 text-sm transition-colors"
           >
             <Trash2 size={14} />
             Delete
