@@ -108,7 +108,7 @@ export function OrderSummary({
           {discount > 0 && (
             <div className="font-body flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Discount</span>
-              <span className="text-green-500">-{formatPrice(discount)}</span>
+              <span className="text-success">-{formatPrice(discount)}</span>
             </div>
           )}
           {couponDiscount > 0 && (
@@ -116,7 +116,7 @@ export function OrderSummary({
               <span className="text-muted-foreground">
                 Coupon ({couponCode})
               </span>
-              <span className="text-green-500">
+              <span className="text-success">
                 -{formatPrice(couponDiscount)}
               </span>
             </div>

@@ -17,15 +17,15 @@ export type TOrderStatusFilter = (typeof ORDER_STATUS_FILTERS)[number];
 const STATUS_META: Record<string, { label: string; className: string }> = {
   processing: {
     label: "Processing",
-    className: "border-amber-400/20 bg-amber-400/10 text-amber-400",
+    className: "border-warning/20 bg-warning/10 text-warning",
   },
   shipped: {
     label: "Shipped",
-    className: "border-brand-orange/20 bg-brand-orange/10 text-brand-orange",
+    className: "border-info/20 bg-info/10 text-info",
   },
   delivered: {
     label: "Delivered",
-    className: "border-green-400/20 bg-green-400/10 text-green-400",
+    className: "border-success/20 bg-success/10 text-success",
   },
 };
 
@@ -41,7 +41,7 @@ export const isAwaitingPayment = (order: TOrderSummary) =>
 
 export const AWAITING_PAYMENT_META = {
   label: "Awaiting payment",
-  className: "border-amber-400/20 bg-amber-400/10 text-amber-400",
+  className: "border-warning/20 bg-warning/10 text-warning",
 };
 
 export const matchesStatusFilter = (

@@ -50,14 +50,14 @@ function OrderSummary({
           </div>
           {discount > 0 && (
             <div className="font-body flex justify-between text-sm">
-              <span className="text-green-400">Discount</span>
-              <span className="text-green-400">-{formatPrice(discount)}</span>
+              <span className="text-success">Discount</span>
+              <span className="text-success">-{formatPrice(discount)}</span>
             </div>
           )}
           {couponDiscount > 0 && (
             <div className="font-body flex justify-between text-sm">
-              <span className="text-green-400">Coupon ({couponCode})</span>
-              <span className="text-green-400">
+              <span className="text-success">Coupon ({couponCode})</span>
+              <span className="text-success">
                 -{formatPrice(couponDiscount)}
               </span>
             </div>
@@ -65,7 +65,7 @@ function OrderSummary({
           <div className="font-body flex justify-between text-sm">
             <span className="text-muted-foreground">Shipping</span>
             <span
-              className={shipping === 0 ? "text-green-400" : "text-foreground"}
+              className={shipping === 0 ? "text-success" : "text-foreground"}
             >
               {shipping === 0 ? "Free" : shipping}
             </span>

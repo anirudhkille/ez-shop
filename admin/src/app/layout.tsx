@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 
-import { Barlow_Condensed, Outfit } from "next/font/google";
+import { Inter, Jost } from "next/font/google";
 
 import { ThemeProvider } from "@/context/theme-context";
 
 import "./globals.css";
 
-// Same families and weights the storefront loads in client/index.html, but
-// self-hosted by next/font instead of a render-blocking <link>.
-const barlow = Barlow_Condensed({
-  variable: "--font-barlow",
+// Font substitutions: Jost for display headlines (uppercase, tight),
+// Inter for UI text. (Proprietary display fonts are not used.)
+const jost = Jost({
+  variable: "--font-jost",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -40,12 +40,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${barlow.variable} ${outfit.variable}`}
+      className={`${jost.variable} ${inter.variable}`}
     >
       <body>
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >

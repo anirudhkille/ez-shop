@@ -95,7 +95,7 @@ export function CouponField({ subtotal, className }: CouponFieldProps) {
         )}
       </div>
       {quote ? (
-        <p className="font-body mt-2 text-xs font-medium text-green-400">
+        <p className="font-body text-success mt-2 text-xs font-medium">
           {quote.type === "percentage"
             ? `${quote.value}% off applied — you saved ${formatPrice(quote.discount)}`
             : `Applied — you saved ${formatPrice(quote.discount)}`}

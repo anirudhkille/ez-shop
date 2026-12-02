@@ -46,7 +46,7 @@ function SuggestionList({
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="listbox"
       aria-label="Address suggestions"
-      className="border-brand-border bg-card text-foreground absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border shadow-lg"
+      className="border-brand-border bg-card text-foreground absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border shadow-none"
     >
       {suggestions.map((suggestion, index) => (
         <div

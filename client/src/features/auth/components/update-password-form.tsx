@@ -60,8 +60,8 @@ const strengthMeta = [
   { label: "", bar: "bg-transparent", text: "text-transparent" },
   { label: "Too weak", bar: "bg-destructive", text: "text-destructive" },
   { label: "Too weak", bar: "bg-destructive", text: "text-destructive" },
-  { label: "Fair", bar: "bg-amber-400", text: "text-amber-400" },
-  { label: "Strong", bar: "bg-green-400", text: "text-green-400" },
+  { label: "Fair", bar: "bg-warning", text: "text-warning" },
+  { label: "Strong", bar: "bg-success", text: "text-success" },
 ];
 
 /** Password field with a show/hide toggle, matching the auth form styling. */
@@ -190,7 +190,7 @@ export function UpdatePasswordForm() {
                   <li
                     key={rule.id}
                     className={`font-body flex items-center gap-1.5 text-xs ${
-                      met ? "text-green-400" : "text-muted-foreground"
+                      met ? "text-success" : "text-muted-foreground"
                     }`}
                   >
                     {met ? (

@@ -15,6 +15,11 @@
   }
 }
 
+/*
+ * Design system tokens (DESIGN.md is the source of truth).
+ * Monochrome: ink #111111, white canvas, soft cloud #f5f5f5, hairline borders.
+ * Color is reserved for sale/semantic states only. Flat surfaces only.
+ */
 @theme {
   --font-display: Barlow Condensed, sans-serif;
   --font-body: Outfit, sans-serif;
@@ -53,6 +58,11 @@
   --color-brand-surface-raised: hsl(var(--brand-surface-raised));
   --color-brand-border: hsl(var(--brand-border));
 
+  --color-sale: hsl(var(--sale));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-info: hsl(var(--info));
+
   --color-sidebar: hsl(var(--sidebar-background));
   --color-sidebar-foreground: hsl(var(--sidebar-foreground));
   --color-sidebar-primary: hsl(var(--sidebar-primary));
@@ -62,36 +72,23 @@
   --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
-
-  --background-image-gradient-hero: linear-gradient(
-    135deg,
-    hsl(0 0% 3%),
-    hsl(0 0% 8%)
-  );
-  --background-image-gradient-orange: linear-gradient(
-    135deg,
-    hsl(var(--brand-orange)),
-    hsl(var(--brand-orange-glow))
-  );
-  --background-image-gradient-radial-dark: radial-gradient(
-    ellipse at center,
-    hsl(0 0% 10%) 0%,
-    hsl(0 0% 4%) 70%
-  );
+  /* Design system radii: sm 18, md 24, lg 30, full pill. */
+  --radius-sm: 1.125rem;
+  --radius-md: 1.5rem;
+  --radius-lg: 1.875rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.875rem;
 }
 
 /* Sonner reads these custom properties for its colours. */
 [data-sonner-toaster] {
-  /* Literal HSL: the theme has no green/amber token to reference. */
-  --toast-success: 142 71% 45%;
-  --toast-warning: 38 92% 50%;
+  --toast-success: 153 100% 24%;
+  --toast-warning: 32 95% 44%;
 
   --normal-bg: hsl(var(--card));
   --normal-text: hsl(var(--foreground));
-  --normal-border: hsl(var(--brand-border));
+  --normal-border: hsl(var(--border));
 
   --success-bg: hsl(var(--card));
   --success-text: hsl(var(--foreground));
@@ -107,11 +104,11 @@
 
   --info-bg: hsl(var(--card));
   --info-text: hsl(var(--foreground));
-  --info-border: hsl(var(--brand-border));
+  --info-border: hsl(var(--border));
 
   --loading-bg: hsl(var(--card));
   --loading-text: hsl(var(--foreground));
-  --loading-border: hsl(var(--brand-border));
+  --loading-border: hsl(var(--border));
 
   font-family: var(--font-body);
 }
@@ -119,7 +116,7 @@
 [data-sonner-toast] {
   border-radius: calc(var(--radius) - 2px) !important;
   font-weight: 500;
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 /* The leading status icon carries the type colour. */
@@ -170,99 +167,79 @@
 }
 
 @utility text-gradient-orange {
-  background: var(--gradient-orange);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: hsl(var(--foreground));
 }
 
 @utility bg-gradient-hero {
-  background: var(--gradient-hero);
+  background: hsl(var(--background));
 }
 
 @utility card-hover {
-  @apply transition-[transform,box-shadow,border-color] duration-200 ease-out;
+  @apply transition-colors duration-200 ease-out;
 
   &:hover {
-    @apply -translate-y-1;
-    box-shadow: var(--shadow-card);
+    @apply border-brand-border bg-muted/40;
   }
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
 
-    --background: 0 0% 5%;
-    --foreground: 0 0% 96%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 7%;
 
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 96%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 7%;
 
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 96%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 7%;
 
-    /* Vibrant orange accent — the brand signature */
-    --primary: 22 100% 52%;
+    /* Ink is the only brand color. */
+    --primary: 0 0% 7%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 90%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 7%;
 
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 55%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 44%;
 
-    --accent: 22 100% 52%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 7%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 358 100% 41%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 15%;
-    --input: 0 0% 12%;
-    --ring: 22 100% 52%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 0 0% 7%;
 
-    --radius: 0.75rem;
+    --radius: 1.5rem;
 
-    /* Brand-specific tokens */
-    --brand-orange: 22 100% 52%;
-    --brand-orange-glow: 22 100% 62%;
-    --brand-dark: 0 0% 5%;
-    --brand-surface: 0 0% 8%;
-    --brand-surface-raised: 0 0% 11%;
-    --brand-border: 0 0% 18%;
+    /* Legacy aliases kept so existing utilities resolve to the ink system. */
+    --brand-orange: 0 0% 7%;
+    --brand-orange-glow: 0 0% 22%;
+    --brand-dark: 0 0% 100%;
+    --brand-surface: 0 0% 96%;
+    --brand-surface-raised: 0 0% 93%;
+    --brand-border: 0 0% 90%;
 
-    /* Typography */
-    --font-display: "Barlow Condensed", sans-serif;
-    --font-body: "Outfit", sans-serif;
-
-    /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(0 0% 3%), hsl(0 0% 8%));
-    --gradient-orange: linear-gradient(
-      135deg,
-      hsl(var(--brand-orange)),
-      hsl(var(--brand-orange-glow))
-    );
-    --gradient-card-hover: linear-gradient(
-      180deg,
-      transparent 0%,
-      hsl(var(--brand-orange) / 0.08) 100%
-    );
-
-    /* Shadows */
-    --shadow-product: 0 20px 60px -15px hsl(0 0% 0% / 0.8);
-    --shadow-orange: 0 8px 32px -8px hsl(var(--brand-orange) / 0.45);
-    --shadow-card: 0 4px 24px -4px hsl(0 0% 0% / 0.5);
+    /* Semantic colors only. */
+    --sale: 358 100% 41%;
+    --success: 153 100% 24%;
+    --warning: 32 95% 44%;
+    --info: 225 100% 53%;
 
     /* Sidebar (not used but required by components) */
-    --sidebar-background: 0 0% 6%;
-    --sidebar-foreground: 0 0% 90%;
-    --sidebar-primary: 22 100% 52%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 7%;
+    --sidebar-primary: 0 0% 7%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 12%;
-    --sidebar-accent-foreground: 0 0% 90%;
-    --sidebar-border: 0 0% 15%;
-    --sidebar-ring: 22 100% 52%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 0 0% 7%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 0 0% 7%;
   }
 }
 
@@ -303,7 +280,7 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
   }
 }
 

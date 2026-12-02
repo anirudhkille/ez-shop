@@ -55,13 +55,13 @@ export function ProductActions({
       <button
         aria-label={liked ? "Remove from wishlist" : "Save to wishlist"}
         aria-pressed={liked}
-        className={`flex h-12 w-12 items-center justify-center rounded-xl border transition-colors duration-200 ${liked ? "border-red-500/40 bg-red-500/10" : "border-brand-border hover:border-brand-orange/40"}`}
+        className={`flex h-12 w-12 items-center justify-center rounded-xl border transition-colors duration-200 ${liked ? "border-foreground/30 bg-foreground/5" : "border-brand-border hover:border-brand-orange/40"}`}
         onClick={onToggleWishlist}
       >
         <Heart
           size={16}
           className={
-            liked ? "fill-red-500 text-red-500" : "text-muted-foreground"
+            liked ? "fill-foreground text-foreground" : "text-muted-foreground"
           }
         />
       </button>
@@ -71,7 +71,7 @@ export function ProductActions({
 
 export function ProductMobileBar(props: ActionProps) {
   return (
-    <div className="bg-background/95 border-brand-border fixed right-0 bottom-0 left-0 z-50 border-t px-4 py-3 backdrop-blur-md lg:hidden">
+    <div className="bg-background/95 border-brand-border fixed right-0 bottom-0 left-0 z-50 border-t px-4 py-3 lg:hidden">
       <div className="flex items-center gap-3">
         <div className="border-brand-border flex items-center overflow-hidden rounded-xl border">
           <button
@@ -113,7 +113,7 @@ export function ProductMobileBar(props: ActionProps) {
           aria-pressed={props.liked}
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors duration-200 ${
             props.liked
-              ? "border-red-500/40 bg-red-500/10"
+              ? "border-foreground/30 bg-foreground/5"
               : "border-brand-border hover:border-brand-orange/40"
           }`}
           onClick={props.onToggleWishlist}
@@ -122,7 +122,7 @@ export function ProductMobileBar(props: ActionProps) {
             size={16}
             className={
               props.liked
-                ? "fill-red-500 text-red-500"
+                ? "fill-foreground text-foreground"
                 : "text-muted-foreground"
             }
           />

@@ -139,7 +139,7 @@ function StudioResult({
 }) {
   return (
     <div
-      className="space-y-4 rounded-xl border border-brand-border bg-background p-4"
+      className="space-y-4 rounded-none border border-border bg-background p-4"
       aria-live="polite"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -284,12 +284,12 @@ export default function AIProductStudio({
   };
 
   return (
-    <Card className="border-brand-orange/30 bg-brand-surface-raised/40">
+    <Card className="border-border bg-muted/40">
       <CardHeader>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Sparkles className="size-4 text-brand-orange" />
+              <Sparkles className="size-4 text-foreground" />
               AI Product Studio
             </CardTitle>
             <CardDescription>
@@ -297,7 +297,7 @@ export default function AIProductStudio({
               details. Review everything before saving.
             </CardDescription>
           </div>
-          <WandSparkles className="hidden size-8 text-brand-orange/40 sm:block" />
+          <WandSparkles className="hidden size-8 text-muted-foreground sm:block" />
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
