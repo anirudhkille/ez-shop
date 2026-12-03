@@ -171,6 +171,39 @@ const withTimeout = (signal: AbortSignal | undefined, timeoutMs: number) => {
   return signal ? AbortSignal.any([signal, timeout]) : timeout;
 };
 
+const providerErrorMessage = (status: number, detail: string) => {
+  const normalized = detail.toLowerCase();
+
+  if (
+    normalized.includes("api key") ||
+    normalized.includes("authorization header")
+  ) {
+    return "AI_API_KEY is invalid, expired, or not allowed for this model.";
+  }
+
+  if (
+    normalized.includes("model is not specified") ||
+    normalized.includes("model not found") ||
+    normalized.includes("is not found for api version")
+  ) {
+    return "AI_MODEL is missing or not available for this API key.";
+  }
+
+  if (normalized.includes("location is not supported")) {
+    return "The AI provider does not support requests from this server's region.";
+  }
+
+  if (status === 401 || status === 403) {
+    return "The AI provider rejected the server credentials.";
+  }
+
+  if (status === 429) {
+    return "The AI provider rate limit was reached. Please try again shortly.";
+  }
+
+  return `AI provider request failed (${status}).`;
+};
+
 const providerError = async (response: Response) => {
   const detail = await response.text().catch(() => "");
 
@@ -180,7 +213,7 @@ const providerError = async (response: Response) => {
   );
 
   return new AppError(
-    `AI provider request failed (${response.status})`,
+    providerErrorMessage(response.status, detail),
     response.status === 429 ? 503 : 502,
   );
 };
