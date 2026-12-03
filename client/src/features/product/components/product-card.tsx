@@ -64,7 +64,7 @@ function RatingStars({
   reviewsCount: number;
 }) {
   return (
-    <div className="mt-2 flex items-center gap-1.5">
+    <div className="mt-auto flex items-center gap-1.5 pt-2">
       <div className="flex">
         {[...Array(5)].map((_, index) => (
           <Star
@@ -141,9 +141,9 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
   return (
     <Link
       to={`/${slug}/${_id}`}
-      className={`group bg-card border-brand-border card-hover block overflow-hidden rounded-2xl border ${className}`}
+      className={`group bg-card border-brand-border card-hover flex h-full flex-col overflow-hidden rounded-2xl border ${className}`}
     >
-      <div className="bg-brand-surface-raised relative aspect-square overflow-hidden p-6">
+      <div className="bg-brand-surface-raised relative aspect-square shrink-0 overflow-hidden p-6">
         <span
           className={`font-body absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase ${tagColors[tag]}`}
         >
@@ -158,7 +158,7 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
         <ColorSwatches variants={variants} />
       </div>
 
-      <div className="p-4">
+      <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
             <span className="font-body text-muted-foreground text-[11px] tracking-widest uppercase">

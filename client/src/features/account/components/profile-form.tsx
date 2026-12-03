@@ -1,5 +1,7 @@
 import { Check, Pencil, X } from "lucide-react";
 
+import { sanitizePhoneInput } from "@/shared/lib/validation-patterns";
+
 import { useProfileForm } from "../hooks/use-profile-form";
 import { PanelCard } from "./panel";
 
@@ -46,6 +48,51 @@ function ProfileActions({
         <Check size={13} /> Save
       </button>
     </div>
+  );
+}
+
+type ProfileForm = ReturnType<typeof useProfileForm>["form"];
+
+function PhoneField({
+  form,
+  className,
+}: {
+  form: ProfileForm;
+  className: string;
+}) {
+  const phoneError = form.formState.errors.phone;
+
+  return (
+    <>
+      <input
+        type="tel"
+        inputMode="numeric"
+        autoComplete="tel"
+        maxLength={20}
+        aria-label="Phone number"
+        aria-invalid={Boolean(phoneError)}
+        aria-describedby={phoneError ? "profile-phone-error" : undefined}
+        className={className}
+        {...form.register("phone")}
+        onInput={(event) => {
+          const input = event.currentTarget;
+          const cleaned = sanitizePhoneInput(input.value);
+
+          if (cleaned !== input.value) {
+            input.value = cleaned;
+            form.setValue("phone", cleaned, {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+          }
+        }}
+      />
+      {phoneError && (
+        <p id="profile-phone-error" className="text-destructive mt-1 text-xs">
+          {phoneError.message}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -110,12 +157,7 @@ export function ProfileCard() {
             </dt>
             <dd className="min-w-0 flex-1 text-right">
               {isEditing ? (
-                <input
-                  type="tel"
-                  aria-label="Phone number"
-                  className={fieldClass}
-                  {...form.register("phone")}
-                />
+                <PhoneField form={form} className={fieldClass} />
               ) : savedPhone ? (
                 <span className="font-body text-foreground text-sm font-medium">
                   {savedPhone}

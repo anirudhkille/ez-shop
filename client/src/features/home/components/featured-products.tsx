@@ -8,14 +8,14 @@ export function FeaturedProducts() {
   const { data } = useFeaturedProducts();
 
   return (
-    <section id="featured" className="bg-card/40 py-24">
+    <section id="featured" className="bg-card/40 py-6 sm:py-8 lg:py-16">
       <div className="mx-auto max-w-350 px-6 lg:px-10">
-        <Fade className="mb-12 flex items-end justify-between">
+        <Fade className="mb-6 flex items-end justify-between sm:mb-8">
           <div>
             <span className="font-body text-brand-orange text-xs font-semibold tracking-widest uppercase">
               Handpicked
             </span>
-            <h2 className="font-display text-foreground mt-1 text-5xl font-black uppercase lg:text-6xl">
+            <h2 className="font-display text-foreground mt-1 text-4xl font-black uppercase sm:text-5xl lg:text-6xl">
               Featured <span className="text-gradient-orange">Products</span>
             </h2>
           </div>
@@ -30,9 +30,9 @@ export function FeaturedProducts() {
           </Link>
         </Fade>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {data?.map((product: TProduct, i: number) => (
-            <Fade delay={i * 0.1} key={product._id}>
+            <Fade delay={i * 0.1} key={product._id} className="h-full">
               <ProductCard product={product} />
             </Fade>
           ))}

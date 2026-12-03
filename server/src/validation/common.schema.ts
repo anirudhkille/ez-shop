@@ -67,6 +67,11 @@ export const phoneSchema = z
   .min(6, "Phone number must be at least 6 characters")
   .max(20, "Phone number must be at most 20 characters");
 
+/** Phone schema for optional profile fields, where an empty value is allowed. */
+export const optionalPhoneSchema = z
+  .union([phoneSchema, z.literal("")])
+  .optional();
+
 /** Digits with optional space/hyphen grouping, e.g. 400001 or 1234-567. */
 export const zipSchema = z
   .string()

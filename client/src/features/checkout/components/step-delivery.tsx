@@ -1,5 +1,3 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
-
 import type { TAddress } from "@/features/account";
 import type { TDeliveryMethod } from "@/features/order";
 import { formatPrice } from "@/shared/lib/format-price";
@@ -138,19 +136,17 @@ export function StepDelivery({
         <button
           type="button"
           onClick={onBack}
-          className="border-brand-border text-muted-foreground font-body hover:border-brand-orange/40 hover:text-foreground inline-flex items-center gap-2 rounded-xl border px-6 py-3 text-sm tracking-wider uppercase transition-colors duration-150"
+          className="border-brand-border text-muted-foreground font-body hover:border-brand-orange/40 hover:text-foreground inline-flex items-center rounded-xl border px-6 py-3 text-sm tracking-wider uppercase transition-colors duration-150"
         >
-          <ArrowLeft size={16} />
           Back
         </button>
         <button
           type="button"
           onClick={onContinue}
           disabled={!canContinue}
-          className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow inline-flex items-center rounded-xl px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Continue to Payment
-          <ArrowRight size={16} />
         </button>
       </div>
     </section>

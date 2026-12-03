@@ -1,7 +1,5 @@
 import { Link } from "react-router";
 
-import { Search } from "lucide-react";
-
 import { navLinks } from "../lib/nav-links";
 
 interface MobileNavProps {
@@ -38,7 +36,7 @@ export function MobileNav({
           }}
           className={rowClass}
         >
-          <Search size={14} /> Search products
+          Search products
         </button>
 
         {navLinks.map((link) => (

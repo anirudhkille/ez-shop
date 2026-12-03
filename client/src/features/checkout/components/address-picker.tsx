@@ -1,4 +1,4 @@
-import { MapPin, Plus } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 import type { TAddress } from "@/features/account";
 
@@ -34,9 +34,8 @@ export function AddressPicker({
         <button
           type="button"
           onClick={onAdd}
-          className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow mt-6 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-[background-color,transform] duration-150 active:scale-[0.98]"
+          className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow mt-6 inline-flex items-center rounded-xl px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-[background-color,transform] duration-150 active:scale-[0.98]"
         >
-          <Plus size={14} />
           Add Address
         </button>
       </div>

@@ -86,6 +86,7 @@ export function CartProductCard({ item }: { item: CartItem }) {
           <button
             className="text-muted-foreground hover:text-foreground shrink-0 transition-colors"
             onClick={() => removeCartItem(item._id)}
+            aria-label="Remove item"
           >
             <X size={16} />
           </button>

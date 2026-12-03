@@ -9,14 +9,14 @@ export function CategoriesSection() {
   const { data: categories } = useCategorys();
 
   return (
-    <section id="categories" className="bg-background py-24">
+    <section id="categories" className="bg-background py-6 sm:py-8 lg:py-16">
       <div className="mx-auto max-w-350 px-6 lg:px-10">
-        <Fade className="mb-12 flex items-end justify-between">
+        <Fade className="mb-6 flex items-end justify-between sm:mb-8">
           <div>
             <span className="font-body text-brand-orange text-xs font-semibold tracking-widest uppercase">
               Browse
             </span>
-            <h2 className="font-display text-foreground mt-1 text-5xl font-black uppercase lg:text-6xl">
+            <h2 className="font-display text-foreground mt-1 text-4xl font-black uppercase sm:text-5xl lg:text-6xl">
               Shop by <span className="text-gradient-orange">Category</span>
             </h2>
           </div>
@@ -31,12 +31,12 @@ export function CategoriesSection() {
           </Link>
         </Fade>
 
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:gap-6">
           {categories?.map((cat: TCategory, i: number) => (
             <Fade
               key={cat.name}
               delay={i * 0.1}
-              className={`group relative h-48 cursor-pointer overflow-hidden rounded-2xl md:h-120 ${
+              className={`group @container relative h-44 cursor-pointer overflow-hidden rounded-2xl sm:h-48 md:h-120 ${
                 i === 3 ? "md:col-span-1" : ""
               }`}
             >
@@ -54,9 +54,9 @@ export function CategoriesSection() {
 
                 <div className="bg-brand-orange/0 group-hover:bg-brand-orange/10 absolute inset-0 transition-colors duration-200" />
 
-                <div className="absolute inset-0 flex flex-col justify-end p-5">
+                <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5">
                   <div>
-                    <h3 className="font-display text-foreground group-hover:text-brand-orange mt-0.5 text-3xl font-black uppercase transition-colors duration-200 lg:text-4xl">
+                    <h3 className="font-display text-foreground group-hover:text-brand-orange mt-0.5 text-[clamp(1.125rem,11cqw,2rem)] font-black uppercase transition-colors duration-200">
                       {cat.name}
                     </h3>
                   </div>

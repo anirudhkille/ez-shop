@@ -1,4 +1,4 @@
-import { Heart, Minus, Plus, ShoppingCart } from "lucide-react";
+import { Heart, Minus, Plus } from "lucide-react";
 
 interface ActionProps {
   quantity: number;
@@ -42,13 +42,12 @@ export function ProductActions({
       <button
         onClick={onAddToCart}
         disabled={!canAdd}
-        className={`font-body flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors duration-300 ${
+        className={`font-body flex h-12 flex-1 items-center justify-center rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors duration-300 ${
           canAdd
             ? "bg-brand-orange text-primary-foreground hover:bg-brand-orange-glow"
             : "bg-muted text-muted-foreground cursor-not-allowed"
         }`}
       >
-        <ShoppingCart size={16} />
         Add to Cart
       </button>
 
@@ -98,13 +97,12 @@ export function ProductMobileBar(props: ActionProps) {
         <button
           onClick={props.onAddToCart}
           disabled={!props.canAdd}
-          className={`font-body flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors duration-300 ${
+          className={`font-body flex h-11 flex-1 items-center justify-center rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors duration-300 ${
             props.canAdd
               ? "bg-brand-orange text-primary-foreground hover:bg-brand-orange-glow"
               : "bg-muted text-muted-foreground cursor-not-allowed"
           }`}
         >
-          <ShoppingCart size={15} />
           {props.canAdd ? "Add to Cart" : "Select Size"}
         </button>
 

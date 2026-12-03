@@ -122,7 +122,7 @@ function SearchResults({
             onClick={onClose}
             className="font-body text-brand-orange hover:text-brand-orange/80 mt-2 flex items-center gap-2 text-sm font-semibold transition-colors"
           >
-            Browse all products <ArrowRight size={14} />
+            Browse all products
           </Link>
         </div>
       ) : (
@@ -268,7 +268,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
             onClick={onClose}
             className="font-body text-muted-foreground hover:text-brand-orange flex items-center gap-1 text-xs font-semibold transition-colors"
           >
-            View all products <ArrowRight size={11} />
+            View all products
           </Link>
         </div>
       </div>
