@@ -7,6 +7,7 @@ import {
   nonEmptyString,
   paginationQuerySchema,
   passwordSchema,
+  phoneSchema,
   searchQuerySchema,
 } from "@/validation/common.schema";
 
@@ -44,7 +45,7 @@ export const resetPasswordSchema = z.object({
 export const profileUpdateSchema = z
   .object({
     name: nonEmptyString.optional(),
-    phone: nonEmptyString.optional(),
+    phone: phoneSchema.optional(),
     avatar: nonEmptyString.optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {

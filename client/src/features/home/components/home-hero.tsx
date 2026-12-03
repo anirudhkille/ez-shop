@@ -32,10 +32,13 @@ const HERO_STATS = [
 
 function HeroStats() {
   return (
-    <motion.div className="mt-14 flex gap-10" variants={item}>
+    <motion.div
+      className="mt-8 flex gap-8 sm:mt-10 sm:gap-10 lg:mt-14"
+      variants={item}
+    >
       {HERO_STATS.map((stat) => (
         <div key={stat.label}>
-          <div className="font-display text-foreground text-3xl font-bold">
+          <div className="font-display text-foreground text-2xl font-bold sm:text-3xl">
             {stat.value}
           </div>
           <div className="font-body text-muted-foreground mt-0.5 text-xs tracking-widest uppercase">
@@ -49,8 +52,8 @@ function HeroStats() {
 
 export function HeroSection() {
   return (
-    <section className="bg-background relative flex min-h-screen items-center overflow-hidden">
-      <div className="mx-auto grid w-full max-w-350 grid-cols-1 items-center gap-12 px-6 pt-24 pb-16 lg:grid-cols-2 lg:px-10">
+    <section className="bg-background relative flex min-h-0 items-center overflow-hidden lg:min-h-screen">
+      <div className="mx-auto grid w-full max-w-350 grid-cols-1 items-center gap-8 px-6 pt-20 pb-10 sm:gap-10 sm:pt-24 sm:pb-16 lg:grid-cols-2 lg:gap-12 lg:px-10">
         <motion.div
           variants={container}
           initial="hidden"
@@ -58,7 +61,7 @@ export function HeroSection() {
           className="relative z-10 order-2 lg:order-1"
         >
           <motion.div variants={item}>
-            <span className="border-brand-border text-brand-orange font-body mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold tracking-widest uppercase">
+            <span className="border-brand-border text-brand-orange font-body mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold tracking-widest uppercase sm:mb-6">
               New Collection 2026
             </span>
           </motion.div>
@@ -73,7 +76,7 @@ export function HeroSection() {
           </motion.h1>
 
           <motion.p
-            className="font-body text-muted-foreground mt-6 max-w-md text-base leading-relaxed lg:text-lg"
+            className="font-body text-muted-foreground mt-4 max-w-md text-base leading-relaxed sm:mt-6 lg:text-lg"
             variants={item}
           >
             Engineered for those who never stop. The new EZ Shop Pro series
@@ -85,7 +88,7 @@ export function HeroSection() {
           </motion.p>
 
           <motion.div
-            className="mt-10 flex flex-col gap-4 sm:flex-row"
+            className="mt-8 flex flex-col gap-4 sm:mt-10 sm:flex-row"
             variants={item}
           >
             <a
@@ -135,8 +138,8 @@ export function HeroSection() {
             </picture>
           </motion.div>
 
-          <div className="bg-card border-brand-border absolute bottom-8 left-4 flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-none lg:-left-4">
-            <div className="bg-brand-orange/15 flex h-10 w-10 items-center justify-center rounded-xl">
+          <div className="bg-card border-brand-border absolute bottom-4 left-2 flex items-center gap-3 rounded-2xl border px-3 py-2 shadow-none sm:bottom-8 sm:left-4 sm:px-4 sm:py-3 lg:-left-4">
+            <div className="bg-brand-orange/15 flex h-8 w-8 items-center justify-center rounded-xl sm:h-10 sm:w-10">
               <Zap size={16} className="text-brand-orange" />
             </div>
             <div>
@@ -149,11 +152,11 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="bg-brand-orange absolute top-12 right-4 rounded-2xl px-4 py-3 shadow-none lg:-right-4">
+          <div className="bg-brand-orange absolute top-8 right-2 rounded-2xl px-3 py-2 shadow-none sm:top-12 sm:right-4 sm:px-4 sm:py-3 lg:-right-4">
             <div className="font-body text-primary-foreground/80 text-xs">
               Starting at
             </div>
-            <div className="font-display text-primary-foreground text-xl font-bold">
+            <div className="font-display text-primary-foreground text-lg font-bold sm:text-xl">
               ₹15,782
             </div>
           </div>

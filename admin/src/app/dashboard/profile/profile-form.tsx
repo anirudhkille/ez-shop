@@ -25,9 +25,21 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 
+const phonePattern = /^\+?[\d\s\-().]+$/;
+const sanitizePhone = (value: string) => value.replace(/[^\d+\-() ]/g, "");
+
 const formSchema = z.object({
   name: z.string().nonempty({ message: "Please enter your name" }),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || phonePattern.test(value), {
+      message: "Phone number can only contain digits",
+    })
+    .refine((value) => value === "" || value.length >= 6, {
+      message: "Enter a valid phone number",
+    })
+    .optional(),
 });
 
 interface ProfileFormProps {
@@ -101,7 +113,17 @@ export default function ProfileForm({ admin }: ProfileFormProps) {
             <FormItem>
               <FormLabel>Phone Number</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your phone number" {...field} />
+                <Input
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  maxLength={20}
+                  placeholder="Enter your phone number"
+                  {...field}
+                  onChange={(event) =>
+                    field.onChange(sanitizePhone(event.target.value))
+                  }
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

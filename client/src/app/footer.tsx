@@ -118,7 +118,7 @@ export function Footer() {
   return (
     <footer className="border-brand-border bg-card border-t">
       <div className="mx-auto max-w-350 px-6 lg:px-10">
-        <div className="grid grid-cols-2 gap-10 py-16 md:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:gap-10 sm:py-12 md:grid-cols-3 lg:grid-cols-5">
           <div className="col-span-2 md:col-span-3 lg:col-span-1">
             <Link to="/" className="mb-4 flex items-center gap-2">
               <img
@@ -137,7 +137,7 @@ export function Footer() {
               for everyday life.
             </p>
 
-            <div className="mt-6 flex gap-3">
+            <div className="mt-5 flex gap-3 sm:mt-6">
               {socials.map((social) => (
                 <a
                   key={social.label}
@@ -174,7 +174,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="border-brand-border border-t py-6 text-center">
+        <div className="border-brand-border border-t py-5 text-center sm:py-6">
           <p className="font-body text-muted-foreground text-sm">
             © 2026 EZ Shop. All rights reserved. Powered by{" "}
             <a target="_blank" href="https://anirudhkille.com">

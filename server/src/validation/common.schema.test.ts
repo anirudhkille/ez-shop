@@ -7,6 +7,7 @@ import {
   loginPasswordSchema,
   nameSchema,
   objectIdSchema,
+  optionalPhoneSchema,
   paginationQuerySchema,
   passwordSchema,
   phoneSchema,
@@ -66,6 +67,16 @@ describe("common schemas", () => {
     assert.equal(phoneSchema.safeParse("98765abc").success, false);
     assert.equal(phoneSchema.safeParse("12345").success, false);
     assert.equal(phoneSchema.safeParse("").success, false);
+  });
+
+  it("allows an empty optional phone but still rejects letters", () => {
+    assert.equal(optionalPhoneSchema.safeParse("").success, true);
+    assert.equal(optionalPhoneSchema.safeParse(undefined).success, true);
+    assert.equal(
+      optionalPhoneSchema.safeParse("+91 98765 43210").success,
+      true,
+    );
+    assert.equal(optionalPhoneSchema.safeParse("98765abc").success, false);
   });
 
   it("rejects letters in zip codes but allows grouping", () => {

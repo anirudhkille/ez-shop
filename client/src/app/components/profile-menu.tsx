@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { LogOut, ShoppingCart, User } from "lucide-react";
+import { User } from "lucide-react";
 
 interface ProfileMenuProps {
   name: string | null;
@@ -66,13 +66,13 @@ export function ProfileMenu({
                 to="/account"
                 className="font-body text-muted-foreground hover:text-foreground hover:bg-muted flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
               >
-                <User size={14} /> My Account
+                My Account
               </Link>
               <Link
                 to="/cart"
                 className="font-body text-muted-foreground hover:text-foreground hover:bg-muted flex items-center gap-3 px-4 py-2.5 text-sm transition-colors"
               >
-                <ShoppingCart size={14} /> My Cart
+                My Cart
               </Link>
             </div>
             <div className="border-brand-border border-t py-1.5">
@@ -80,7 +80,7 @@ export function ProfileMenu({
                 onClick={onLogout}
                 className="font-body text-destructive hover:bg-destructive/5 flex w-full items-center gap-3 px-4 py-2.5 text-sm transition-colors"
               >
-                <LogOut size={14} /> Logout
+                Logout
               </button>
             </div>
           </div>

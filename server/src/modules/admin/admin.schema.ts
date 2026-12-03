@@ -4,6 +4,7 @@ import {
   emailSchema,
   loginPasswordSchema,
   nonEmptyString,
+  optionalPhoneSchema,
   passwordSchema,
 } from "@/validation/common.schema";
 
@@ -24,7 +25,7 @@ export const adminResetPasswordSchema = z.object({
 export const adminProfileUpdateSchema = z
   .object({
     name: nonEmptyString.optional(),
-    phone: nonEmptyString.optional(),
+    phone: optionalPhoneSchema,
   })
   .refine((value) => Object.keys(value).length > 0, {
     message: "At least one profile field is required",

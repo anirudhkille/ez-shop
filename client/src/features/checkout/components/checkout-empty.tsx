@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { ArrowRight, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 
 type Props = {
   /** Guests cannot add to a server cart, so the copy nudges them to the shop. */
@@ -24,9 +24,9 @@ export function CheckoutEmpty({ showBackToCart = false }: Props) {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
           to="/products"
-          className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow inline-flex items-center gap-2 rounded-xl px-7 py-4 text-sm font-semibold tracking-wider uppercase transition-[background-color,transform] duration-150 active:scale-[0.98]"
+          className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow inline-flex items-center rounded-xl px-7 py-4 text-sm font-semibold tracking-wider uppercase transition-[background-color,transform] duration-150 active:scale-[0.98]"
         >
-          Browse Products <ArrowRight size={16} />
+          Browse Products
         </Link>
         {showBackToCart && (
           <Link

@@ -21,6 +21,7 @@ import { FormInput, FormSelect } from "@/shared/components/ui/form";
 import {
   NAME_PATTERN,
   PHONE_PATTERN,
+  sanitizePhoneInput,
   ZIP_PATTERN,
 } from "@/shared/lib/validation-patterns";
 
@@ -93,6 +94,11 @@ function AddressFormFields({
         <FormInput
           name="phone"
           label="Phone Number"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="tel"
+          maxLength={20}
+          sanitize={sanitizePhoneInput}
           className="rounded-xl"
           control={control}
         />

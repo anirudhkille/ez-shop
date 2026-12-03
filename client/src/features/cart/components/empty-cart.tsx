@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { Banknote, Heart, ShoppingBag, Tag } from "lucide-react";
+import { Banknote, ShoppingBag, Tag } from "lucide-react";
 
 import { useUserStore } from "@/features/auth";
 
@@ -43,9 +43,8 @@ export function EmptyCart() {
         {token ? (
           <Link
             to="/account/saved"
-            className="border-brand-border text-muted-foreground font-body hover:border-brand-orange/50 hover:text-foreground inline-flex items-center gap-2 rounded-full border px-8 py-3.5 text-sm font-semibold tracking-wider uppercase transition-colors duration-200"
+            className="border-brand-border text-muted-foreground font-body hover:border-brand-orange/50 hover:text-foreground inline-flex items-center rounded-full border px-8 py-3.5 text-sm font-semibold tracking-wider uppercase transition-colors duration-200"
           >
-            <Heart size={15} className="fill-current" />
             View Wishlist
           </Link>
         ) : null}

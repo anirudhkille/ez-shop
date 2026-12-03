@@ -31,6 +31,7 @@ function FormInput<T extends FieldValues>({
   label,
   placeholder,
   optional,
+  sanitize,
   ...props
 }: {
   name: Path<T>;
@@ -38,6 +39,7 @@ function FormInput<T extends FieldValues>({
   label?: string;
   placeholder?: string;
   optional?: boolean;
+  sanitize?: (value: string) => string;
 } & React.ComponentProps<typeof Input>) {
   return (
     <Controller
@@ -62,6 +64,11 @@ function FormInput<T extends FieldValues>({
             placeholder={placeholder}
             {...field}
             {...props}
+            onChange={(event) =>
+              field.onChange(
+                sanitize ? sanitize(event.target.value) : event.target.value
+              )
+            }
           />
 
           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 import { Mail, Phone, User } from "lucide-react";
 
@@ -6,6 +6,7 @@ import {
   AddressAutocompleteCombobox,
   type TResolvedAddressFields,
 } from "@/features/account";
+import { sanitizePhoneInput } from "@/shared/lib/validation-patterns";
 
 import { guestErrors } from "../lib/guest-validation";
 import type { GuestDetails } from "../types";
@@ -49,6 +50,9 @@ function IconInput({
   onChange,
   placeholder,
   type = "text",
+  inputMode,
+  autoComplete,
+  maxLength,
   error,
 }: {
   id: string;
@@ -57,6 +61,9 @@ function IconInput({
   onChange: (value: string) => void;
   placeholder: string;
   type?: string;
+  inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
+  autoComplete?: string;
+  maxLength?: number;
   error?: string;
 }) {
   return (
@@ -68,6 +75,9 @@ function IconInput({
         <input
           id={id}
           type={type}
+          inputMode={inputMode}
+          autoComplete={autoComplete}
+          maxLength={maxLength}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
@@ -246,9 +256,13 @@ export function GuestContactForm({ guest, onChange, showErrors }: Props) {
         </Label>
         <IconInput
           id="guest-phone"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="tel"
+          maxLength={20}
           icon={<Phone size={14} />}
           value={guest.phone}
-          onChange={(v) => onChange("phone", v)}
+          onChange={(v) => onChange("phone", sanitizePhoneInput(v))}
           placeholder="+91 98765 43210"
           error={contactErrors.phone}
         />

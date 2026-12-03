@@ -1,7 +1,5 @@
 import { Link } from "react-router";
 
-import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
-
 import type { TAddress } from "@/features/account";
 
 import { type GuestDetails } from "../types";
@@ -59,9 +57,8 @@ export function StepContact({
           <button
             type="button"
             onClick={onOpenAddressModal}
-            className="border-brand-border text-muted-foreground hover:border-brand-orange/40 hover:text-foreground inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold tracking-[0.18em] uppercase transition-colors duration-150"
+            className="border-brand-border text-muted-foreground hover:border-brand-orange/40 hover:text-foreground inline-flex items-center rounded-xl border px-4 py-2 text-xs font-semibold tracking-[0.18em] uppercase transition-colors duration-150"
           >
-            <Plus size={14} />
             Add Address
           </button>
         )}
@@ -96,19 +93,17 @@ export function StepContact({
       <div className="mt-6 flex flex-wrap gap-3">
         <Link
           to="/cart"
-          className="border-brand-border text-muted-foreground font-body hover:border-brand-orange/40 hover:text-foreground inline-flex items-center gap-2 rounded-xl border px-6 py-3 text-sm tracking-wider uppercase transition-colors duration-150"
+          className="border-brand-border text-muted-foreground font-body hover:border-brand-orange/40 hover:text-foreground inline-flex items-center rounded-xl border px-6 py-3 text-sm tracking-wider uppercase transition-colors duration-150"
         >
-          <ArrowLeft size={16} />
           Back to Cart
         </Link>
         <button
           type="button"
           onClick={onContinue}
           disabled={!canContinue}
-          className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow inline-flex items-center rounded-xl px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Continue to Delivery
-          <ArrowRight size={16} />
         </button>
       </div>
     </section>
