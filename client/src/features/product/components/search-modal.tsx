@@ -156,21 +156,29 @@ function SearchHeader({
       <Search size={22} className="text-brand-orange shrink-0" />
       <input
         ref={inputRef}
+        type="search"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label="Search products"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search sneakers, categoriesâ€¦"
+        placeholder="Search sneakers, categories…"
         className="font-display text-foreground placeholder:text-muted-foreground/40 flex-1 bg-transparent text-2xl font-bold tracking-wide outline-none sm:text-3xl"
       />
       {query && (
         <button
+          type="button"
           onClick={() => setQuery("")}
+          aria-label="Clear search"
           className="text-muted-foreground hover:text-foreground transition-colors"
         >
           <X size={18} />
         </button>
       )}
       <button
+        type="button"
         onClick={onClose}
+        aria-label="Close search"
         className="text-muted-foreground hover:text-foreground font-body flex shrink-0 items-center gap-1.5 text-sm font-medium transition-colors"
       >
         <span className="hidden sm:inline">Close</span>

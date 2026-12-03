@@ -50,6 +50,7 @@ export function ResetPasswordForm() {
           control={form.control}
           type="password"
           name="newPassword"
+          autoComplete="new-password"
           placeholder="Enter new password"
           className="rounded-md py-3"
           icon={<Lock size={16} />}
@@ -62,6 +63,7 @@ export function ResetPasswordForm() {
           control={form.control}
           type="password"
           name="confirmPassword"
+          autoComplete="new-password"
           placeholder="Enter confirm password"
           className="rounded-md py-3"
           icon={<Lock size={16} />}

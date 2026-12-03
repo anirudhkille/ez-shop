@@ -24,6 +24,7 @@ type AddressAutocompleteComboboxProps = {
   placeholder?: string;
   className?: string;
   invalid?: boolean;
+  describedBy?: string;
   onBlur?: () => void;
 };
 
@@ -161,6 +162,7 @@ export function AddressAutocompleteCombobox({
   placeholder = "Start typing your address",
   className,
   invalid,
+  describedBy,
   onBlur,
 }: AddressAutocompleteComboboxProps) {
   const {
@@ -242,6 +244,7 @@ export function AddressAutocompleteCombobox({
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-invalid={invalid}
+          aria-describedby={describedBy}
           aria-activedescendant={
             showSuggestions && activeIndex >= 0
               ? `${listboxId}-option-${activeIndex}`

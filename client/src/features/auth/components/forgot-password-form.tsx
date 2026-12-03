@@ -38,6 +38,9 @@ export function ForgotPasswordForm() {
         <FormInputWithIcon
           control={form.control}
           name="email"
+          type="email"
+          autoComplete="email"
+          spellCheck={false}
           placeholder="Enter your email"
           className="rounded-md py-3"
           icon={<Mail size={16} />}

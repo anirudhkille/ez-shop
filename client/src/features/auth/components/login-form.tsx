@@ -44,6 +44,9 @@ export function LoginForm() {
         <FormInputWithIcon
           control={form.control}
           name="email"
+          type="email"
+          autoComplete="email"
+          spellCheck={false}
           placeholder="Enter your email"
           className="rounded-md py-3"
           icon={<Mail size={16} />}
@@ -65,6 +68,7 @@ export function LoginForm() {
           control={form.control}
           type="password"
           name="password"
+          autoComplete="current-password"
           placeholder="Enter your password"
           className="rounded-md py-3"
           icon={<Lock size={16} />}

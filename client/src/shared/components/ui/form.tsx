@@ -61,6 +61,7 @@ function FormInput<T extends FieldValues>({
           <Input
             id={name}
             aria-invalid={fieldState.invalid}
+            aria-describedby={fieldState.invalid ? `${name}-error` : undefined}
             placeholder={placeholder}
             {...field}
             {...props}
@@ -71,7 +72,9 @@ function FormInput<T extends FieldValues>({
             }
           />
 
-          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          {fieldState.invalid && (
+            <FieldError id={`${name}-error`} errors={[fieldState.error]} />
+          )}
         </Field>
       )}
     />
@@ -100,11 +103,14 @@ function FormTextarea<T extends FieldValues>({
           <Textarea
             id={name}
             aria-invalid={fieldState.invalid}
+            aria-describedby={fieldState.invalid ? `${name}-error` : undefined}
             placeholder={placeholder}
             {...field}
           />
 
-          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          {fieldState.invalid && (
+            <FieldError id={`${name}-error`} errors={[fieldState.error]} />
+          )}
         </Field>
       )}
     />
@@ -143,8 +149,12 @@ function FormSelect<T extends FieldValues>({
           >
             <SelectTrigger
               id={name}
+              aria-invalid={fieldState.invalid}
+              aria-describedby={
+                fieldState.invalid ? `${name}-error` : undefined
+              }
               className={cn(
-                "border-brand-border bg-background text-foreground font-body focus:border-brand-orange h-auto w-full rounded-xl px-4 py-4 text-sm shadow-none focus-visible:ring-0 data-[size=default]:h-auto",
+                "border-brand-border bg-background text-foreground font-body focus:border-brand-orange aria-invalid:border-destructive aria-invalid:ring-destructive/20 focus-visible:ring-brand-orange/40 h-auto w-full rounded-xl px-4 py-4 text-sm shadow-none focus-visible:ring-2 data-[size=default]:h-auto",
                 className
               )}
             >
@@ -160,7 +170,9 @@ function FormSelect<T extends FieldValues>({
             </SelectContent>
           </Select>
 
-          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          {fieldState.invalid && (
+            <FieldError id={`${name}-error`} errors={[fieldState.error]} />
+          )}
         </Field>
       )}
     />
@@ -172,22 +184,41 @@ function FormInputWithIcon<T extends FieldValues>({
   control,
   icon,
   position = "left",
+  label,
+  optional,
+  sanitize,
+  placeholder,
   ...props
 }: {
   name: Path<T>;
   control: Control<T>;
+  label?: string;
   placeholder?: string;
+  optional?: boolean;
+  sanitize?: (value: string) => string;
   icon: ReactNode;
   position?: "left" | "right";
-} & React.ComponentProps<typeof FormInput<T>>) {
+} & React.ComponentProps<typeof Input>) {
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
+          {label && (
+            <FieldLabel htmlFor={name}>
+              {label}
+              {optional && (
+                <span className="text-muted-foreground text-xs font-normal">
+                  optional
+                </span>
+              )}
+            </FieldLabel>
+          )}
+
           <div className="relative">
             <div
+              aria-hidden="true"
               className={cn(
                 "text-muted-foreground absolute top-1/2 -translate-y-1/2",
                 position === "left" ? "left-4" : "right-4"
@@ -197,15 +228,28 @@ function FormInputWithIcon<T extends FieldValues>({
             </div>
 
             <Input
+              placeholder={placeholder}
               {...field}
               {...props}
+              id={name}
+              aria-invalid={fieldState.invalid}
+              aria-describedby={
+                fieldState.invalid ? `${name}-error` : undefined
+              }
+              onChange={(event) =>
+                field.onChange(
+                  sanitize ? sanitize(event.target.value) : event.target.value
+                )
+              }
               className={cn(
                 position === "left" ? "pr-5 pl-11" : "pr-11",
                 props.className
               )}
             />
           </div>
-          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          {fieldState.invalid && (
+            <FieldError id={`${name}-error`} errors={[fieldState.error]} />
+          )}
         </Field>
       )}
     />

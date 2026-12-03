@@ -45,7 +45,7 @@ export function ReviewForm({
         <div className="mt-2 flex items-center gap-3">
           <StarInput value={rating} onChange={setRating} />
           {showRatingError && (
-            <span className="font-body text-destructive text-xs">
+            <span role="alert" className="font-body text-destructive text-xs">
               Pick a rating
             </span>
           )}
@@ -69,7 +69,7 @@ export function ReviewForm({
           rows={4}
           maxLength={1000}
           placeholder="How was the fit, quality, delivery?"
-          className="border-brand-border bg-background text-foreground placeholder:text-muted-foreground focus:border-brand-orange mt-2 w-full resize-y rounded-xl border px-4 py-3 text-sm focus:outline-none"
+          className="border-brand-border bg-background text-foreground placeholder:text-muted-foreground focus:border-brand-orange focus-visible:ring-brand-orange/40 mt-2 w-full resize-y rounded-xl border px-4 py-3 text-sm focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:outline-none"
         />
         <span className="font-body text-muted-foreground mt-1 block text-right text-xs">
           {comment.length}/1000
@@ -80,10 +80,10 @@ export function ReviewForm({
         <button
           type="submit"
           disabled={submitting}
-          className="bg-brand-orange text-primary-foreground font-body rounded-xl px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-opacity duration-200 disabled:opacity-50"
+          className="bg-brand-orange text-primary-foreground font-body focus-visible:outline-brand-orange rounded-xl px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
         >
           {submitting
-            ? "Submitting..."
+            ? "Submitting…"
             : isExisting
               ? "Update review"
               : "Publish review"}

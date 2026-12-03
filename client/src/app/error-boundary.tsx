@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
-import { Sentry, sentryEnabled } from "./sentry";
+import { captureException } from "./sentry";
 
 interface Props {
   children: ReactNode;
@@ -20,13 +20,11 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    if (sentryEnabled) {
-      Sentry.captureException(error, {
-        contexts: {
-          react: { componentStack: errorInfo.componentStack ?? undefined },
-        },
-      });
-    }
+    captureException(error, {
+      contexts: {
+        react: { componentStack: errorInfo.componentStack ?? undefined },
+      },
+    });
 
     console.error("ErrorBoundary caught an error:", error, errorInfo);
   }

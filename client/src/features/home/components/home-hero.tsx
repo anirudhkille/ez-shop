@@ -1,28 +1,4 @@
-import { motion, type Variants } from "motion/react";
-
 import { Zap } from "lucide-react";
-
-const container: Variants = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.05,
-    },
-  },
-};
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.45,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-};
 
 const HERO_STATS = [
   { value: "200+", label: "Styles" },
@@ -32,9 +8,9 @@ const HERO_STATS = [
 
 function HeroStats() {
   return (
-    <motion.div
-      className="mt-8 flex gap-8 sm:mt-10 sm:gap-10 lg:mt-14"
-      variants={item}
+    <div
+      className="hero-rise mt-8 flex gap-8 sm:mt-10 sm:gap-10 lg:mt-14"
+      style={{ animationDelay: "0.37s" }}
     >
       {HERO_STATS.map((stat) => (
         <div key={stat.label}>
@@ -46,7 +22,7 @@ function HeroStats() {
           </div>
         </div>
       ))}
-    </motion.div>
+    </div>
   );
 }
 
@@ -54,30 +30,25 @@ export function HeroSection() {
   return (
     <section className="bg-background relative flex min-h-0 items-center overflow-hidden lg:min-h-screen">
       <div className="mx-auto grid w-full max-w-350 grid-cols-1 items-center gap-8 px-6 pt-20 pb-10 sm:gap-10 sm:pt-24 sm:pb-16 lg:grid-cols-2 lg:gap-12 lg:px-10">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="relative z-10 order-2 lg:order-1"
-        >
-          <motion.div variants={item}>
+        <div className="relative z-10 order-2 lg:order-1">
+          <div className="hero-rise" style={{ animationDelay: "0.05s" }}>
             <span className="border-brand-border text-brand-orange font-body mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold tracking-widest uppercase sm:mb-6">
               New Collection 2026
             </span>
-          </motion.div>
+          </div>
 
-          <motion.h1
-            className="font-display text-foreground text-[clamp(64px,10vw,130px)] leading-[0.9] font-black tracking-tight uppercase"
-            variants={item}
+          <h1
+            className="hero-rise font-display text-foreground text-[clamp(64px,10vw,130px)] leading-[0.9] font-black tracking-tight uppercase"
+            style={{ animationDelay: "0.13s" }}
           >
             RUN THE
             <br />
             <span className="text-gradient-orange">FUTURE</span>
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            className="font-body text-muted-foreground mt-4 max-w-md text-base leading-relaxed sm:mt-6 lg:text-lg"
-            variants={item}
+          <p
+            className="hero-rise font-body text-muted-foreground mt-4 max-w-md text-base leading-relaxed sm:mt-6 lg:text-lg"
+            style={{ animationDelay: "0.21s" }}
           >
             Engineered for those who never stop. The new EZ Shop Pro series
             combines{" "}
@@ -85,11 +56,11 @@ export function HeroSection() {
               quantum-foam cushioning
             </span>{" "}
             with ultra-light carbon fiber plates — built for every step forward.
-          </motion.p>
+          </p>
 
-          <motion.div
-            className="mt-8 flex flex-col gap-4 sm:mt-10 sm:flex-row"
-            variants={item}
+          <div
+            className="hero-rise mt-8 flex flex-col gap-4 sm:mt-10 sm:flex-row"
+            style={{ animationDelay: "0.29s" }}
           >
             <a
               href="#featured"
@@ -103,21 +74,15 @@ export function HeroSection() {
             >
               Explore Collection
             </a>
-          </motion.div>
+          </div>
 
           <HeroStats />
-        </motion.div>
+        </div>
 
         <div className="relative order-1 flex items-center justify-center lg:order-2">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.45,
-              delay: 0.15,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="relative z-10 w-full max-w-145 select-none"
+          <div
+            className="hero-rise relative z-10 w-full max-w-145 select-none"
+            style={{ animationDelay: "0.15s" }}
           >
             <picture>
               <source
@@ -136,7 +101,7 @@ export function HeroSection() {
                 draggable={false}
               />
             </picture>
-          </motion.div>
+          </div>
 
           <div className="bg-card border-brand-border absolute bottom-4 left-2 flex items-center gap-3 rounded-2xl border px-3 py-2 shadow-none sm:bottom-8 sm:left-4 sm:px-4 sm:py-3 lg:-left-4">
             <div className="bg-brand-orange/15 flex h-8 w-8 items-center justify-center rounded-xl sm:h-10 sm:w-10">

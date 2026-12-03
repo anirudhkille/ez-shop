@@ -96,6 +96,7 @@ function PasswordField({
         onClick={() => setVisible((v) => !v)}
         className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
         aria-label={visible ? "Hide password" : "Show password"}
+        aria-pressed={visible}
       >
         {visible ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>
@@ -164,7 +165,7 @@ export function UpdatePasswordForm() {
         />
 
         {newPassword ? (
-          <div className="pt-2">
+          <div className="pt-2" aria-live="polite">
             <div className="flex items-center gap-1.5" aria-hidden>
               {requirements.map((rule, index) => (
                 <span

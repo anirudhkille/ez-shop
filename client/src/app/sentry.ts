@@ -1,27 +1,50 @@
-import * as Sentry from "@sentry/react";
+import type * as Sentry from "@sentry/react";
+import type { CaptureContext } from "@sentry/react";
+
+type SentryModule = typeof Sentry;
 
 const dsn = import.meta.env.VITE_SENTRY_DSN;
 const sampleRate = Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? 0);
 
 export const sentryEnabled = import.meta.env.PROD && Boolean(dsn);
 
-if (sentryEnabled) {
-  Sentry.init({
-    dsn,
-    environment:
-      import.meta.env.VITE_SENTRY_ENVIRONMENT ?? import.meta.env.MODE,
-    release: import.meta.env.VITE_SENTRY_RELEASE,
-    tracesSampleRate: Number.isFinite(sampleRate) ? sampleRate : 0,
-    integrations: [
-      ...(sampleRate > 0 ? [Sentry.browserTracingIntegration()] : []),
-    ],
-  });
-}
+let sentryPromise: Promise<SentryModule> | null = null;
 
-export { Sentry };
+export function loadSentry(): Promise<SentryModule> {
+  if (!sentryPromise) {
+    sentryPromise = import("@sentry/react").then((sdk) => {
+      if (sentryEnabled) {
+        sdk.init({
+          dsn,
+          environment:
+            import.meta.env.VITE_SENTRY_ENVIRONMENT ?? import.meta.env.MODE,
+          release: import.meta.env.VITE_SENTRY_RELEASE,
+          tracesSampleRate: Number.isFinite(sampleRate) ? sampleRate : 0,
+          integrations: [
+            ...(sampleRate > 0 ? [sdk.browserTracingIntegration()] : []),
+          ],
+        });
+      }
+
+      return sdk;
+    });
+  }
+
+  return sentryPromise;
+}
 
 export const setSentryUser = (user: { id: string } | null) => {
   if (!sentryEnabled) return;
 
-  Sentry.setUser(user);
+  void loadSentry()
+    .then((sdk) => sdk.setUser(user))
+    .catch(() => {});
 };
+
+export function captureException(error: unknown, context?: CaptureContext) {
+  if (!sentryEnabled) return;
+
+  void loadSentry()
+    .then((sdk) => sdk.captureException(error, context))
+    .catch(() => {});
+}
