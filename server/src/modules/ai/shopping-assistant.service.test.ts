@@ -250,6 +250,60 @@ describe("shopping assistant streaming", () => {
       (error: { statusCode?: number }) => error.statusCode === 503,
     );
   });
+
+  it("explains an invalid provider API key", async () => {
+    await assert.rejects(
+      () =>
+        streamAssistantReply({
+          messages: [{ role: "user", content: "I need shoes" }],
+          products: [],
+          onToken: () => {},
+          config,
+          fetchImpl: (() =>
+            Promise.resolve(
+              new Response(
+                JSON.stringify({
+                  error: { message: "Please pass a valid API key" },
+                }),
+                { status: 400 },
+              ),
+            )) as typeof fetch,
+        }),
+      (error: { statusCode?: number; message?: string }) => {
+        assert.equal(error.statusCode, 502);
+        assert.match(error.message ?? "", /AI_API_KEY/);
+
+        return true;
+      },
+    );
+  });
+
+  it("explains a missing provider model", async () => {
+    await assert.rejects(
+      () =>
+        streamAssistantReply({
+          messages: [{ role: "user", content: "I need shoes" }],
+          products: [],
+          onToken: () => {},
+          config,
+          fetchImpl: (() =>
+            Promise.resolve(
+              new Response(
+                JSON.stringify({
+                  error: { message: "model is not specified" },
+                }),
+                { status: 400 },
+              ),
+            )) as typeof fetch,
+        }),
+      (error: { statusCode?: number; message?: string }) => {
+        assert.equal(error.statusCode, 502);
+        assert.match(error.message ?? "", /AI_MODEL/);
+
+        return true;
+      },
+    );
+  });
 });
 
 describe("shopping assistant retrieval", () => {

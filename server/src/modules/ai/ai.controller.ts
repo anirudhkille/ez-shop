@@ -51,10 +51,18 @@ const toSseError = (error: unknown) => {
 };
 
 export const postShoppingAssistant = async (req: Request, res: Response) => {
-  if (!env.AI_API_KEY.trim()) {
-    return sendResponse(res, 503, "The shopping assistant is not configured.", {
-      code: "AI_NOT_CONFIGURED",
-    });
+  const missingConfig = [
+    !env.AI_API_KEY.trim() && "AI_API_KEY",
+    !env.AI_MODEL.trim() && "AI_MODEL",
+  ].filter(Boolean);
+
+  if (missingConfig.length > 0) {
+    return sendResponse(
+      res,
+      503,
+      `The shopping assistant is not configured. Set ${missingConfig.join(" and ")} on the server.`,
+      { code: "AI_NOT_CONFIGURED" },
+    );
   }
 
   const { messages } = req.body as ShoppingAssistantInput;
