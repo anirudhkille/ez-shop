@@ -71,7 +71,6 @@ export const useToggleWishlist = () => {
       if (context?.prev) {
         queryClient.setQueryData(["wishlist"], context.prev);
       }
-      console.error(_err);
       toast.error("Something went wrong");
     },
 

@@ -9,7 +9,7 @@ import {
   type FilteredProductsQuery,
 } from "@/modules/product/product-filter.service";
 
-export interface ProductQuery {
+interface ProductQuery {
   publish?: string;
   isFeatured?: string;
   isNewArrival?: string;

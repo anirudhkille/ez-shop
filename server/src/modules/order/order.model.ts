@@ -9,9 +9,9 @@ export interface IOrderProduct {
 }
 
 export type DeliveryMethod = "standard" | "express" | "same-day";
-export type PaymentStatus = "pending" | "paid" | "failed";
-export type PaymentType = "cod" | "card";
-export type OrderStatus = "processing" | "shipped" | "delivered";
+type PaymentStatus = "pending" | "paid" | "failed";
+type PaymentType = "cod" | "card";
+type OrderStatus = "processing" | "shipped" | "delivered";
 
 export interface IOrder {
   user?: mongoose.Types.ObjectId | string | null;

@@ -64,7 +64,7 @@ export interface AssistantProduct {
   sizes: string[];
 }
 
-export interface AssistantProductContext {
+interface AssistantProductContext {
   id: string;
   name: string;
   slug: string;
@@ -581,12 +581,12 @@ export const retrieveAssistantProducts = async (
   };
 };
 
-export interface AssistantProviderMessage {
+interface AssistantProviderMessage {
   role: "system" | "user" | "assistant";
   content: string;
 }
 
-export const buildAssistantMessages = (
+const buildAssistantMessages = (
   messages: AssistantMessage[],
   products: AssistantProductContext[],
 ): AssistantProviderMessage[] => {
@@ -605,7 +605,7 @@ export interface ProviderStreamParser {
 
 const FRAME_SEPARATOR = /\r?\n\r?\n/;
 
-export const parseProviderSseBuffer = (buffer: string) => {
+const parseProviderSseBuffer = (buffer: string) => {
   const frames: string[] = [];
   let rest = buffer;
   let match = FRAME_SEPARATOR.exec(rest);

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export type StripeEventStatus = "processing" | "processed" | "failed";
+type StripeEventStatus = "processing" | "processed" | "failed";
 
 export interface IStripeEvent {
   eventId: string;

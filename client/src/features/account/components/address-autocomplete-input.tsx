@@ -12,8 +12,6 @@ import {
   type TResolvedAddressFields,
 } from "./address-autocomplete-combobox";
 
-export type { TResolvedAddressFields };
-
 type AddressAutocompleteInputProps<T extends FieldValues> = {
   name: Path<T>;
   control: Control<T>;

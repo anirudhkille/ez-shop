@@ -7,7 +7,6 @@ import * as productRepository from "@/modules/product/product.repository";
 
 export { getProductFacets, resolveSort } from "./product-facets.service";
 export { getFilteredProducts, getProducts } from "./product-query.service";
-export type { ProductQuery } from "./product-query.service";
 
 interface VariantImageMap {
   variantIndex: number;

@@ -61,12 +61,12 @@ const IMAGE_DETECTORS: Array<
  * Trust the bytes, not the client-provided MIME type. This keeps SVG (and any
  * other executable/active content) out of the public bucket.
  */
-export const detectImageType = (buffer: Buffer): ImageType | null => {
+const detectImageType = (buffer: Buffer): ImageType | null => {
   const match = IMAGE_DETECTORS.find(([check]) => check(buffer));
   return match ? match[1] : null;
 };
 
-export const normalizeFolder = (folder: string) => {
+const normalizeFolder = (folder: string) => {
   const normalized = folder
     .replace(/\\/g, "/")
     .replace(/^\/+|\/+$/g, "")

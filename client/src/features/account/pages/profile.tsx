@@ -14,7 +14,7 @@ import { useProfile, useUserStore } from "@/features/auth";
 import { useMyOrders } from "@/features/order";
 import { useWishlistDetails } from "@/features/wishlist";
 
-import { useAddresss } from "../hooks/use-address";
+import { useAddresses } from "../hooks/use-address";
 import { type ProfileView, profileViewPath } from "../types";
 
 type NavItem = {
@@ -195,7 +195,7 @@ export default function Profile() {
   const { data: profile } = useProfile();
   const { data: ordersData } = useMyOrders();
   const { data: wishlistData } = useWishlistDetails();
-  const { data: addressResponse } = useAddresss();
+  const { data: addressResponse } = useAddresses();
 
   const { addresses, wishlistCount, orderCount } = profileCountsFor(
     addressResponse,

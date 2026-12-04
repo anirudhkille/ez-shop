@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useAddresss } from "@/features/account";
+import { useAddresses } from "@/features/account";
 import type { TAddress } from "@/features/account";
 import { useUserStore } from "@/features/auth";
 import { useCart, useCartStore } from "@/features/cart";
@@ -176,7 +176,7 @@ const advanceContact = (
 export function useCheckout() {
   const { token, name, email } = useUserStore();
   const { data: cart, isLoading: cartLoading } = useCart();
-  const { data: addressResponse, isLoading: addressLoading } = useAddresss();
+  const { data: addressResponse, isLoading: addressLoading } = useAddresses();
   const { mutate: startStripeCheckout, isPending: isStripePending } =
     usePayment();
   const { mutate: placeCodOrder, isPending: isCodPending } = usePlaceCodOrder();
@@ -205,10 +205,7 @@ export function useCheckout() {
     setShowGuestErrors,
   } = useCheckoutFields();
 
-  const addresses = useMemo(
-    () => (addressResponse?.data ?? []) as TAddress[],
-    [addressResponse]
-  );
+  const addresses = (addressResponse?.data ?? []) as TAddress[];
 
   const cartItems = useMemo<CheckoutCartItem[]>(
     () => cartItemsFor(token, cart, guestCartItems),
@@ -217,9 +214,8 @@ export function useCheckout() {
 
   useAddressSync(addresses, selectedAddressId, setSelectedAddressId);
 
-  const selectedAddress = useMemo(
-    () => addresses.find((address) => address._id === selectedAddressId),
-    [addresses, selectedAddressId]
+  const selectedAddress = addresses.find(
+    (address) => address._id === selectedAddressId
   );
 
   const { deliveryCharge, subtotal, discount, couponDiscount, total } =

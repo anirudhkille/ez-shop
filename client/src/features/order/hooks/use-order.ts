@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 
 import { toast } from "sonner";
@@ -86,10 +84,7 @@ export const useMyOrders = () => {
 export const useMyOrdersList = () => {
   const query = useMyOrders();
 
-  const orders = useMemo(
-    () => query.data?.pages.flatMap((page) => page.data) ?? [],
-    [query.data]
-  );
+  const orders = query.data?.pages.flatMap((page) => page.data) ?? [];
 
   return { ...query, orders };
 };

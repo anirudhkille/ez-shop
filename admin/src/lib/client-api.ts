@@ -2,7 +2,7 @@ import { deleteCookie, getCookie, setCookie } from "cookies-next";
 
 const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
-export function getAuthToken(): string | null {
+function getAuthToken(): string | null {
   return (getCookie("admin_token") as string | undefined) ?? null;
 }
 
