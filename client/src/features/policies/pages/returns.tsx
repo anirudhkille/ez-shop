@@ -5,6 +5,7 @@ export default function ReturnsPage() {
     <PolicyPage
       title="Returns & Exchanges"
       subtitle="Hassle-free returns within 30 days of purchase."
+      description="Read the EZ Shop returns policy: 30-day returns, item condition requirements, and refunds to the original payment method."
     >
       <PolicySection title="Return Policy">
         <p>

@@ -1,6 +1,6 @@
 export function ProductDetailSkeleton() {
   return (
-    <main className="pt-20">
+    <div className="pt-20">
       <div className="mx-auto grid max-w-350 grid-cols-1 gap-12 px-6 pb-20 lg:grid-cols-2 lg:gap-20 lg:px-10">
         <div className="flex flex-col gap-4">
           <div className="bg-brand-surface-raised aspect-square animate-pulse rounded-3xl" />
@@ -43,6 +43,6 @@ export function ProductDetailSkeleton() {
           <div className="bg-brand-surface-raised mt-4 h-12 w-full animate-pulse rounded-xl" />
         </div>
       </div>
-    </main>
+    </div>
   );
 }

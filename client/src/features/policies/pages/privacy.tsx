@@ -2,7 +2,10 @@ import { PolicyPage, PolicySection } from "@/shared/components/policy-page";
 
 export default function PrivacyPolicyPage() {
   return (
-    <PolicyPage title="Privacy Policy">
+    <PolicyPage
+      title="Privacy Policy"
+      description="How EZ Shop collects, uses, and protects your personal information."
+    >
       <PolicySection title="1. Information We Collect">
         <p className="mb-4">
           We collect information you provide directly to us, such as when you

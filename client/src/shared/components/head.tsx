@@ -12,22 +12,21 @@ type HeadProps = {
 };
 
 const DEFAULT_HEAD = {
-  title: "EZ Shop",
+  title: "EZ Shop | Everyday Apparel, Footwear & Accessories",
   description:
-    "EZ Shop - Your one-stop online store for a seamless shopping experience. Discover a wide range of products, exclusive deals, and fast shipping. Created by Anirudh Kille, this e-commerce platform offers convenience at your fingertips.",
-  keywords:
-    "EZ Shop, E Commerce, Anirudh Kille, anirudhkille, kille, mern stack",
+    "Shop everyday apparel, footwear, and accessories at EZ Shop. Discover new arrivals, best sellers, and exclusive offers with fast delivery.",
+  keywords: "EZ Shop, clothing, footwear, accessories, online store",
   ogImage: "/og.png",
   ogType: "website",
   twitterCard: "summary_large_image",
   noIndex: false,
 };
 
-const currentUrlFor = (canonicalUrl?: string) =>
-  canonicalUrl ||
-  (typeof window !== "undefined"
-    ? `${window.location.origin}${window.location.pathname}`
-    : "");
+const absoluteUrl = (url: string, origin: string) => {
+  if (/^https?:\/\//i.test(url)) return url;
+
+  return `${origin}${url.startsWith("/") ? "" : "/"}${url}`;
+};
 
 export function Head(props: HeadProps) {
   const {
@@ -43,42 +42,38 @@ export function Head(props: HeadProps) {
     noIndex,
   } = { ...DEFAULT_HEAD, ...props };
 
-  // avoid window.location in SSR; exclude query/hash from canonical URLs
-  const currentUrl = currentUrlFor(canonicalUrl);
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const currentUrl =
+    canonicalUrl ||
+    (typeof window === "undefined"
+      ? ""
+      : `${window.location.origin}${window.location.pathname}`);
+  const socialTitle = ogTitle || title;
+  const socialDescription = ogDescription || description;
+  const socialImage = absoluteUrl(ogImage, origin);
 
   return (
-    <article>
+    <>
       <title>{title}</title>
       <meta name="description" content={description} />
       {keywords && <meta name="keywords" content={keywords} />}
-
-      {currentUrl && <link rel="canonical" href={currentUrl} />}
-
       <meta
         name="robots"
         content={noIndex ? "noindex, nofollow" : "index, follow"}
       />
+      {currentUrl && <link rel="canonical" href={currentUrl} />}
 
-      {/* Open Graph */}
-      <meta property="og:title" content={ogTitle || title} />
-      <meta property="og:description" content={ogDescription || description} />
-      <meta property="og:image" content={ogImage} />
+      <meta property="og:site_name" content="EZ Shop" />
+      <meta property="og:title" content={socialTitle} />
+      <meta property="og:description" content={socialDescription} />
+      <meta property="og:image" content={socialImage} />
       {currentUrl && <meta property="og:url" content={currentUrl} />}
       <meta property="og:type" content={ogType} />
-      <meta property="og:site_name" content="EZ Shop" />
 
-      {/* Twitter Card */}
       <meta name="twitter:card" content={twitterCard} />
-      <meta name="twitter:title" content={ogTitle || title} />
-      <meta name="twitter:description" content={ogDescription || description} />
-      <meta name="twitter:image" content={ogImage} />
-
-      {/* Viewport */}
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-      {/* Additional Meta */}
-      <meta name="author" content="Anirudh Kille" />
-      <meta name="language" content="en-GB" />
-    </article>
+      <meta name="twitter:title" content={socialTitle} />
+      <meta name="twitter:description" content={socialDescription} />
+      <meta name="twitter:image" content={socialImage} />
+    </>
   );
 }

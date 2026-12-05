@@ -26,10 +26,17 @@ export default function OrderDetail() {
 
   if (isLoading) {
     return (
-      <Container className="mt-10 max-w-4xl px-5 py-16 sm:px-8 md:px-10">
-        <div className="bg-muted-foreground/20 h-6 w-32 animate-pulse rounded" />
-        <div className="bg-card border-brand-border mt-6 h-40 animate-pulse rounded-2xl border" />
-      </Container>
+      <>
+        <Head
+          title="Loading Order | EZ Shop"
+          description="Loading order details from EZ Shop."
+          noIndex
+        />
+        <Container className="mt-10 max-w-4xl px-5 py-16 sm:px-8 md:px-10">
+          <div className="bg-muted-foreground/20 h-6 w-32 animate-pulse rounded" />
+          <div className="bg-card border-brand-border mt-6 h-40 animate-pulse rounded-2xl border" />
+        </Container>
+      </>
     );
   }
 

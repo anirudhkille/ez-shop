@@ -38,7 +38,7 @@ export default function Products() {
   };
 
   return (
-    <main className="mx-auto mt-16 max-w-360 border px-4 py-10 sm:px-6 lg:px-10">
+    <div className="mx-auto mt-16 max-w-360 border px-4 py-10 sm:px-6 lg:px-10">
       <ProductToolbar
         heading={selectedCategoryLabel}
         total={total}
@@ -96,6 +96,6 @@ export default function Products() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

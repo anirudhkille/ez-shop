@@ -23,7 +23,7 @@ export function AuthLayout({
   flush = false,
 }: AuthLayoutProps) {
   return (
-    <div className="flex h-screen items-center justify-center px-3">
+    <main className="flex h-screen items-center justify-center px-3">
       <div className="bg-card w-full max-w-md rounded-2xl border p-8">
         <div className="text-center">
           <h1 className="font-display text-foreground text-4xl font-black uppercase">
@@ -57,6 +57,6 @@ export function AuthLayout({
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

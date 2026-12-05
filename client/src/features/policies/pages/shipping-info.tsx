@@ -5,6 +5,7 @@ export default function ShippingInfoPage() {
     <PolicyPage
       title="Shipping Information"
       subtitle="Everything you need to know about our shipping policies."
+      description="Delivery times, order processing, and shipping information for EZ Shop orders."
     >
       <PolicySection title="Delivery Times">
         <p className="mb-4">

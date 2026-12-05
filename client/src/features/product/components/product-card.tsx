@@ -29,7 +29,10 @@ function WishlistButton({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
+      aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
+      aria-pressed={liked}
       className="bg-background hover:bg-muted absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-95"
     >
       <Heart

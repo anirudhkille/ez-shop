@@ -2,7 +2,10 @@ import { PolicyPage, PolicySection } from "@/shared/components/policy-page";
 
 export default function CookiePolicyPage() {
   return (
-    <PolicyPage title="Cookie Policy">
+    <PolicyPage
+      title="Cookie Policy"
+      description="Learn how EZ Shop uses cookies and how you can manage them."
+    >
       <PolicySection title="1. What Are Cookies?">
         <p>
           Cookies are small text files that are stored on your computer or

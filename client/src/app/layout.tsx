@@ -4,6 +4,7 @@ import { Outlet } from "react-router";
 
 import { Footer } from "./footer";
 import { Header } from "./header";
+import { RouteHead } from "./route-head";
 
 const ShoppingAssistant = lazy(async () => {
   const { ShoppingAssistant: Assistant } = await import("@/features/assistant");
@@ -20,6 +21,7 @@ export function Layout() {
       >
         Skip to content
       </a>
+      <RouteHead />
       <Header />
       <main id="main-content" className="min-h-dvh">
         <Outlet />

@@ -80,7 +80,9 @@ export function FilterDrawer({
             Filters
           </span>
           <button
+            type="button"
             onClick={() => setOpen(false)}
+            aria-label="Close filters"
             className="bg-muted text-muted-foreground hover:text-foreground flex h-8 w-8 items-center justify-center rounded-full transition-colors"
           >
             <X size={16} />

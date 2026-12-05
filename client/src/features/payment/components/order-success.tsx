@@ -300,7 +300,7 @@ export function OrderSuccess({
     order.paymentType === "card" && order.paymentStatus === "pending";
 
   return (
-    <main className="mx-auto max-w-6xl px-6 pt-24 pb-20 lg:px-10">
+    <div className="mx-auto max-w-6xl px-6 pt-24 pb-20 lg:px-10">
       <StatusSection
         awaitingPayment={awaitingPayment}
         maskedEmail={maskedEmail}
@@ -316,6 +316,6 @@ export function OrderSuccess({
           paymentTail={paymentTail}
         />
       </div>
-    </main>
+    </div>
   );
 }
