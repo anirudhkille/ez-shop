@@ -2,15 +2,17 @@ import type * as Sentry from "@sentry/react";
 import type { CaptureContext } from "@sentry/react";
 
 type SentryModule = typeof Sentry;
+type SentryUser = { id: string } | null;
 
 const dsn = import.meta.env.VITE_SENTRY_DSN;
 const sampleRate = Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? 0);
 
-export const sentryEnabled = import.meta.env.PROD && Boolean(dsn);
+const sentryEnabled = import.meta.env.PROD && Boolean(dsn);
 
 let sentryPromise: Promise<SentryModule> | null = null;
+let pendingUser: SentryUser = null;
 
-export function loadSentry(): Promise<SentryModule> {
+function loadSentry(): Promise<SentryModule> {
   if (!sentryPromise) {
     sentryPromise = import("@sentry/react").then((sdk) => {
       if (sentryEnabled) {
@@ -24,6 +26,7 @@ export function loadSentry(): Promise<SentryModule> {
             ...(sampleRate > 0 ? [sdk.browserTracingIntegration()] : []),
           ],
         });
+        sdk.setUser(pendingUser);
       }
 
       return sdk;
@@ -33,12 +36,14 @@ export function loadSentry(): Promise<SentryModule> {
   return sentryPromise;
 }
 
-export const setSentryUser = (user: { id: string } | null) => {
+export const setSentryUser = (user: SentryUser) => {
   if (!sentryEnabled) return;
 
-  void loadSentry()
-    .then((sdk) => sdk.setUser(user))
-    .catch(() => {});
+  pendingUser = user;
+
+  if (!sentryPromise) return;
+
+  void sentryPromise.then((sdk) => sdk.setUser(user)).catch(() => {});
 };
 
 export function captureException(error: unknown, context?: CaptureContext) {

@@ -98,11 +98,18 @@ export default function ReturnDetail() {
 
   if (isLoading) {
     return (
-      <Container className="mt-10 max-w-4xl px-5 py-16 sm:px-8 md:px-10">
-        <div className="bg-muted-foreground/20 h-6 w-40 animate-pulse rounded" />
-        <div className="bg-card border-brand-border mt-6 h-48 animate-pulse rounded-2xl border" />
-        <div className="bg-card border-brand-border mt-6 h-64 animate-pulse rounded-2xl border" />
-      </Container>
+      <>
+        <Head
+          title="Loading Return | EZ Shop"
+          description="Loading return details from EZ Shop."
+          noIndex
+        />
+        <Container className="mt-10 max-w-4xl px-5 py-16 sm:px-8 md:px-10">
+          <div className="bg-muted-foreground/20 h-6 w-40 animate-pulse rounded" />
+          <div className="bg-card border-brand-border mt-6 h-48 animate-pulse rounded-2xl border" />
+          <div className="bg-card border-brand-border mt-6 h-64 animate-pulse rounded-2xl border" />
+        </Container>
+      </>
     );
   }
 

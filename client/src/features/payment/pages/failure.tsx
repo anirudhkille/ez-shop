@@ -4,7 +4,7 @@ import { ArrowLeft, CreditCard, ShieldAlert } from "lucide-react";
 
 export default function ErrorPage() {
   return (
-    <main className="pt-24 pb-20">
+    <div className="pt-24 pb-20">
       <div className="mx-auto max-w-3xl px-6 lg:px-10">
         <div className="bg-card border-brand-border rounded-4xl border p-8 text-center lg:p-12">
           <div className="bg-destructive/10 mx-auto flex h-18 w-18 items-center justify-center rounded-full">
@@ -36,6 +36,6 @@ export default function ErrorPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

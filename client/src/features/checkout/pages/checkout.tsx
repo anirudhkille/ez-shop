@@ -16,28 +16,28 @@ export default function Checkout() {
 
   if (checkout.isBusy) {
     return (
-      <main className="pt-24 pb-20">
+      <div className="pt-24 pb-20">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <CheckoutHero />
           <CheckoutSkeleton />
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!checkout.cartItems.length) {
     return (
-      <main className="pt-24 pb-20">
+      <div className="pt-24 pb-20">
         <div className="mx-auto max-w-5xl px-6 lg:px-10">
           <CheckoutHero />
           <CheckoutEmpty showBackToCart={isSignedIn} />
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="pt-24 pb-20">
+    <div className="pt-24 pb-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <CheckoutHero />
         <CheckoutSteps step={checkout.step} onStepChange={checkout.setStep} />
@@ -107,6 +107,6 @@ export default function Checkout() {
         onClose={() => checkout.setIsAddressModalOpen(false)}
         address={null}
       />
-    </main>
+    </div>
   );
 }

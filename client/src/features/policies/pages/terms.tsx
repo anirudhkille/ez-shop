@@ -2,7 +2,10 @@ import { PolicyPage, PolicySection } from "@/shared/components/policy-page";
 
 export default function TermsPage() {
   return (
-    <PolicyPage title="Terms of Use">
+    <PolicyPage
+      title="Terms of Use"
+      description="The terms and conditions for using the EZ Shop website and services."
+    >
       <PolicySection title="1. Acceptance of Terms">
         <p>
           By accessing and using EZ Shop, you accept and agree to be bound by

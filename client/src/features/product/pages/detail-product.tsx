@@ -28,19 +28,22 @@ import { useProductSelection } from "../hooks/use-product-selection";
 
 function NotFound() {
   return (
-    <div className="bg-background flex min-h-screen items-center justify-center">
-      <div className="text-center">
-        <p className="font-display text-muted-foreground text-4xl uppercase">
-          Product not found
-        </p>
-        <Link
-          to="/products"
-          className="font-body text-brand-orange mt-4 inline-block hover:underline"
-        >
-          Back to products
-        </Link>
+    <>
+      <Head title="Product Not Found | EZ Shop" noIndex />
+      <div className="bg-background flex min-h-screen items-center justify-center">
+        <div className="text-center">
+          <p className="font-display text-muted-foreground text-4xl uppercase">
+            Product not found
+          </p>
+          <Link
+            to="/products"
+            className="font-body text-brand-orange mt-4 inline-block hover:underline"
+          >
+            Back to products
+          </Link>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -176,7 +179,18 @@ export default function ProductDetail() {
     addProductToCart(addToCart, product, selection);
   };
 
-  if (isLoading) return <ProductDetailSkeleton />;
+  if (isLoading) {
+    return (
+      <>
+        <Head
+          title="Loading Product | EZ Shop"
+          description="Loading product details from EZ Shop."
+          noIndex
+        />
+        <ProductDetailSkeleton />
+      </>
+    );
+  }
   if (!product) return <NotFound />;
 
   const actionProps = {
@@ -197,7 +211,7 @@ export default function ProductDetail() {
         ogImage={product.image}
         ogType="product"
       />
-      <main className="pt-20">
+      <div className="pt-20">
         <div className="mx-auto grid max-w-350 grid-cols-1 gap-12 px-6 pb-20 lg:grid-cols-2 lg:gap-20 lg:px-10">
           <ProductGallery
             product={product}
@@ -225,7 +239,7 @@ export default function ProductDetail() {
         />
 
         <RelatedProducts products={related ?? []} />
-      </main>
+      </div>
     </>
   );
 }
