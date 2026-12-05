@@ -1,5 +1,6 @@
 import { uploadToR2 } from "@/utils/upload-to-r2";
 import { AppError } from "@/utils/app-error";
+import { logger } from "@/config/logger";
 import slugify from "slugify";
 import type { Types } from "mongoose";
 import type { IProduct, IVariant } from "@/modules/product/product.model";
@@ -7,7 +8,6 @@ import * as productRepository from "@/modules/product/product.repository";
 
 export { getProductFacets, resolveSort } from "./product-facets.service";
 export { getFilteredProducts, getProducts } from "./product-query.service";
-export type { ProductQuery } from "./product-query.service";
 
 interface VariantImageMap {
   variantIndex: number;
@@ -67,6 +67,138 @@ export const decrementStock = async (
       await productRepository.decrementStock(item.product, item.quantity);
     }
   }
+};
+
+export interface StockIncrementItem {
+  product: string | Types.ObjectId;
+  variantId?: string;
+  size?: string;
+  color?: string;
+  sku?: string;
+  quantity: number;
+}
+
+export type StockTarget =
+  { kind: "variant"; variantId: string; size: string } | { kind: "product" };
+
+interface StockProduct {
+  variants?: {
+    _id?: unknown;
+    color?: string;
+    sizes?: { size: string; sku?: string; stock?: number }[];
+  }[];
+}
+
+/**
+ * Mirrors the sale path: variant+size, then the SKU snapshot, then colour+size,
+ * and finally the product-level stock. A product edit can regenerate variant
+ * ids, which is why the snapshot fallbacks exist.
+ */
+export const resolveStockTarget = (
+  product: StockProduct,
+  item: Pick<StockIncrementItem, "variantId" | "size" | "color" | "sku">,
+): StockTarget => {
+  const variants = product.variants ?? [];
+
+  if (item.variantId && item.size) {
+    const variant = variants.find(
+      (candidate) => String(candidate._id) === item.variantId,
+    );
+    const sizeObj = variant?.sizes?.find((entry) => entry.size === item.size);
+
+    if (sizeObj) {
+      return {
+        kind: "variant",
+        variantId: String(variant!._id),
+        size: item.size,
+      };
+    }
+  }
+
+  if (item.sku) {
+    const matches = variants.flatMap((variant) =>
+      (variant.sizes ?? [])
+        .filter((sizeObj) => sizeObj.sku === item.sku)
+        .map((sizeObj) => ({ variant, size: sizeObj.size })),
+    );
+
+    if (matches.length > 0) {
+      const preferred = item.color
+        ? matches.find((match) => match.variant.color === item.color)
+        : undefined;
+
+      if (matches.length > 1 && !preferred) {
+        logger.warn(
+          { sku: item.sku },
+          "Duplicate SKU found while restocking; using the first match",
+        );
+      }
+
+      const chosen = preferred ?? matches[0];
+      return {
+        kind: "variant",
+        variantId: String(chosen.variant._id),
+        size: chosen.size,
+      };
+    }
+  }
+
+  if (item.color && item.size) {
+    const variant = variants.find(
+      (candidate) => candidate.color === item.color,
+    );
+    const sizeObj = variant?.sizes?.find((entry) => entry.size === item.size);
+
+    if (sizeObj) {
+      return {
+        kind: "variant",
+        variantId: String(variant!._id),
+        size: item.size,
+      };
+    }
+  }
+
+  return { kind: "product" };
+};
+
+export interface StockIncrementResult {
+  item: StockIncrementItem;
+  productFound: boolean;
+  target?: StockTarget;
+}
+
+export const incrementStock = async (
+  items: StockIncrementItem[],
+): Promise<StockIncrementResult[]> => {
+  const results: StockIncrementResult[] = [];
+
+  for (const item of items) {
+    if (!item.quantity || item.quantity <= 0) continue;
+
+    const product = await productRepository.findById(item.product);
+
+    if (!product) {
+      results.push({ item, productFound: false });
+      continue;
+    }
+
+    const target = resolveStockTarget(product, item);
+
+    if (target.kind === "variant") {
+      await productRepository.incrementSizeStock(
+        product._id,
+        target.variantId,
+        target.size,
+        item.quantity,
+      );
+    } else {
+      await productRepository.incrementStock(product._id, item.quantity);
+    }
+
+    results.push({ item, productFound: true, target });
+  }
+
+  return results;
 };
 
 const stockErrorForItem = (

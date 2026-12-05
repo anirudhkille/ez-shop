@@ -61,6 +61,7 @@ export function CouponField({ subtotal, className }: CouponFieldProps) {
           )}
           <Input
             value={code}
+            aria-label="Promo code"
             onChange={(event) => setCode(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") {

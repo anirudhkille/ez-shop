@@ -27,7 +27,9 @@ export const errorHandler = (
 
   if (err instanceof AppError) {
     return sendResponse(res, err.statusCode, err.message, {
-      code: err.statusCode >= 500 ? "INTERNAL_SERVER_ERROR" : "API_ERROR",
+      code:
+        err.code ??
+        (err.statusCode >= 500 ? "INTERNAL_SERVER_ERROR" : "API_ERROR"),
     });
   }
 

@@ -5,6 +5,7 @@ import {
   LogOut,
   type LucideIcon,
   Package,
+  RotateCcw,
   Settings,
   User,
 } from "lucide-react";
@@ -14,7 +15,7 @@ import { useProfile, useUserStore } from "@/features/auth";
 import { useMyOrders } from "@/features/order";
 import { useWishlistDetails } from "@/features/wishlist";
 
-import { useAddresss } from "../hooks/use-address";
+import { useAddresses } from "../hooks/use-address";
 import { type ProfileView, profileViewPath } from "../types";
 
 type NavItem = {
@@ -26,6 +27,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   { view: "overview", label: "Overview", icon: User },
   { view: "orders", label: "Orders", icon: Package },
+  { view: "returns", label: "Returns", icon: RotateCcw },
   { view: "saved", label: "Wishlist", icon: Heart },
   { view: "settings", label: "Settings", icon: Settings },
 ];
@@ -195,7 +197,7 @@ export default function Profile() {
   const { data: profile } = useProfile();
   const { data: ordersData } = useMyOrders();
   const { data: wishlistData } = useWishlistDetails();
-  const { data: addressResponse } = useAddresss();
+  const { data: addressResponse } = useAddresses();
 
   const { addresses, wishlistCount, orderCount } = profileCountsFor(
     addressResponse,

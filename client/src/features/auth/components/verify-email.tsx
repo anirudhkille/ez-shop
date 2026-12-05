@@ -117,6 +117,13 @@ export function VerifyEmailForm() {
             }}
             type="text"
             inputMode="numeric"
+            autoComplete={i === 0 ? "one-time-code" : "off"}
+            spellCheck={false}
+            aria-label={`Digit ${i + 1} of 6`}
+            aria-invalid={Boolean(form.formState.errors.otp)}
+            aria-describedby={
+              form.formState.errors.otp ? "otp-error" : undefined
+            }
             maxLength={1}
             value={digit}
             onChange={(e) => handleChange(i, e.target.value)}
@@ -131,7 +138,11 @@ export function VerifyEmailForm() {
       </div>
 
       {form.formState.errors.otp && (
-        <p className="text-destructive text-center text-sm">
+        <p
+          id="otp-error"
+          role="alert"
+          className="text-destructive text-center text-sm"
+        >
           {form.formState.errors.otp.message}
         </p>
       )}

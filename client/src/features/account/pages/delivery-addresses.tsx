@@ -11,7 +11,7 @@ import { Button } from "@/shared/components/ui/button";
 
 import { AddressModal } from "../components/address-modal";
 import {
-  useAddresss,
+  useAddresses,
   useDeleteAddress,
   useUpdateAddress,
 } from "../hooks/use-address";
@@ -90,7 +90,7 @@ function AddressCard({
 }
 
 export default function DeliveryAddresses() {
-  const { data } = useAddresss();
+  const { data } = useAddresses();
   const { mutate: deleteAddress } = useDeleteAddress();
   const { mutate: updateAddress } = useUpdateAddress();
 

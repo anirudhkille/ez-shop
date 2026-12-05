@@ -1,5 +1,6 @@
 import type { IOrder } from "@/modules/order/order.model";
 import Order from "@/modules/order/order.model";
+import { escapeRegex } from "@/validation/common.schema";
 import type { QueryFilter } from "mongoose";
 import { Types } from "mongoose";
 
@@ -96,12 +97,14 @@ export const revenueByStatus = async () => {
   const rows = await Order.aggregate<{
     _id: string;
     total: number;
+    refunded: number;
     count: number;
   }>([
     {
       $group: {
         _id: "$paymentStatus",
         total: { $sum: "$totalAmount" },
+        refunded: { $sum: { $ifNull: ["$refundedAmount", 0] } },
         count: { $sum: 1 },
       },
     },
@@ -111,11 +114,12 @@ export const revenueByStatus = async () => {
     (acc, row) => {
       acc[row._id ?? "pending"] = {
         revenue: row.total ?? 0,
+        refunded: row.refunded ?? 0,
         count: row.count,
       };
       return acc;
     },
-    {} as Record<string, { revenue: number; count: number }>,
+    {} as Record<string, { revenue: number; refunded: number; count: number }>,
   );
 };
 
@@ -234,6 +238,64 @@ export const findOnePopulated = async (filter: QueryFilter<IOrder>) => {
   return await Order.findOne(filter).populate(
     "products.product",
     "name image price slug",
+  );
+};
+
+/** Return creation needs variant colour and size SKUs on the product snapshot. */
+export const findByIdForReturn = async (id: string) => {
+  return await Order.findById(id)
+    .populate(
+      "products.product",
+      "name image price slug variants._id variants.color variants.sizes.size variants.sizes.sku",
+    )
+    .populate("user", BUYER_FIELDS);
+};
+
+export const findIdsByBuyerSearch = async (search: string, limit = 200) => {
+  const pattern = new RegExp(escapeRegex(search), "i");
+  const orders = await Order.find({
+    $or: [{ name: pattern }, { email: pattern }, { phone: pattern }],
+  })
+    .select("_id")
+    .limit(limit)
+    .lean();
+
+  return orders.map((order) => String(order._id));
+};
+
+export const incrementRefundedAmount = async (
+  orderId: string,
+  amount: number,
+) => {
+  return await Order.updateOne(
+    { _id: orderId },
+    { $inc: { refundedAmount: Math.round(amount * 100) / 100 } },
+  );
+};
+
+export const acquireReturnLock = async (
+  orderId: string,
+  lease: Date,
+  now = new Date(),
+) => {
+  return await Order.findOneAndUpdate(
+    {
+      _id: orderId,
+      $or: [
+        { returnLockAt: { $exists: false } },
+        { returnLockAt: null },
+        { returnLockAt: { $lt: now } },
+      ],
+    },
+    { $set: { returnLockAt: lease } },
+    { new: true },
+  );
+};
+
+export const releaseReturnLock = async (orderId: string, lease: Date) => {
+  return await Order.updateOne(
+    { _id: orderId, returnLockAt: lease },
+    { $unset: { returnLockAt: 1 } },
   );
 };
 

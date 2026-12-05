@@ -12,6 +12,7 @@ import {
   LogOut,
   Mail,
   Package,
+  RotateCcw,
   ShoppingCart,
   Tags,
   TicketPercent,
@@ -78,6 +79,11 @@ const navMain = [
     title: "Orders",
     url: "/dashboard/orders",
     icon: ShoppingCart,
+  },
+  {
+    title: "Returns",
+    url: "/dashboard/returns",
+    icon: RotateCcw,
   },
   {
     title: "Users",

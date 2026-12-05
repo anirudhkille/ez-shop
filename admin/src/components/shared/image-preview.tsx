@@ -34,10 +34,10 @@ export function ImagePreview({
         alt="Preview"
         height={120}
         width={120}
-        className="size-24 rounded-lg border bg-muted object-contain"
+        className="size-24 rounded-none border bg-muted object-contain"
       />
       {busy ? (
-        <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-background/70">
+        <div className="absolute inset-0 flex items-center justify-center rounded-none bg-background/70">
           <Loader2 className="size-5 animate-spin text-muted-foreground" />
         </div>
       ) : null}

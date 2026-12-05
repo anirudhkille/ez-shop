@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router";
 
 import { ArrowLeft, Package } from "lucide-react";
 
+import { ReturnItemsAction } from "@/features/returns";
 import { Container } from "@/shared/components/container";
 import { Head } from "@/shared/components/head";
 
@@ -87,6 +88,7 @@ export default function OrderDetail() {
           orderId={fullOrderId}
           downloading={downloading}
           onDownload={downloadInvoice}
+          returnAction={<ReturnItemsAction order={order} />}
         />
 
         <div className="space-y-6">

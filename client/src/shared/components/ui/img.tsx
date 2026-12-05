@@ -13,6 +13,7 @@ export function Image({
   src,
   alt,
   loading = "lazy",
+  decoding = "async",
   className,
   ...props
 }: ImageProps) {
@@ -22,6 +23,7 @@ export function Image({
       src={src}
       alt={alt}
       loading={loading}
+      decoding={decoding}
       className={cn("h-full w-full object-cover", className)}
     />
   );

@@ -105,6 +105,7 @@ function NewsletterForm() {
           <FormInputWithIcon
             control={form.control}
             name="email"
+            aria-label="Email address"
             placeholder="Enter your email"
             icon={<Mail size={16} />}
           />

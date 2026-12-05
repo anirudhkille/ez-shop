@@ -18,7 +18,7 @@ import {
   updateAddress,
 } from "../api/address";
 
-export const useAddresss = () => {
+export const useAddresses = () => {
   const { token } = useUserStore();
   return useQuery({
     queryFn: getAddresses,

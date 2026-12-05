@@ -42,7 +42,7 @@ export function WishlistCard({ wishlist }: { wishlist: Detail["wishlist"] }) {
             {wishlist.map((item) => (
               <li
                 key={item._id}
-                className="flex items-center gap-3 rounded-md border p-2"
+                className="flex items-center gap-3 rounded-none border p-2"
               >
                 {item.image ? (
                   <Image
@@ -50,10 +50,10 @@ export function WishlistCard({ wishlist }: { wishlist: Detail["wishlist"] }) {
                     width={48}
                     src={item.image}
                     alt={item.name}
-                    className="h-12 w-12 rounded-md object-cover"
+                    className="h-12 w-12 rounded-none object-cover"
                   />
                 ) : (
-                  <div className="h-12 w-12 rounded-md bg-muted" />
+                  <div className="h-12 w-12 rounded-none bg-muted" />
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{item.name}</p>
@@ -103,7 +103,7 @@ export function AddressesCard({
         ) : (
           <ul className="space-y-3">
             {addresses.map((address) => (
-              <li key={address._id} className="rounded-md border p-3">
+              <li key={address._id} className="rounded-none border p-3">
                 <p className="font-medium">{address.name}</p>
                 <p className="text-sm text-muted-foreground">
                   {address.addressLine1}

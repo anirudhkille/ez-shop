@@ -33,11 +33,11 @@ function Label({
   );
 }
 
-function FieldError({ message }: { message?: string }) {
+function FieldError({ id, message }: { id?: string; message?: string }) {
   if (!message) return null;
 
   return (
-    <p role="alert" className="text-destructive mt-1.5 text-xs">
+    <p id={id} role="alert" className="text-destructive mt-1.5 text-xs">
       {message}
     </p>
   );
@@ -82,10 +82,11 @@ function IconInput({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
           className={`${inputClass} pr-4 pl-9`}
         />
       </div>
-      <FieldError message={error} />
+      <FieldError id={`${id}-error`} message={error} />
     </div>
   );
 }
@@ -125,9 +126,10 @@ function GuestAddressFields({
             onSelectAddress={onSelectAddress}
             placeholder="123 Main Street"
             invalid={Boolean(errors.addressLine1)}
+            describedBy={errors.addressLine1 ? "guest-line1-error" : undefined}
             className="rounded-xl py-3"
           />
-          <FieldError message={errors.addressLine1} />
+          <FieldError id="guest-line1-error" message={errors.addressLine1} />
         </div>
 
         <div>
@@ -152,9 +154,10 @@ function GuestAddressFields({
               onChange={(e) => onChange("city", e.target.value)}
               placeholder="Mumbai"
               aria-invalid={Boolean(errors.city)}
+              aria-describedby={errors.city ? "guest-city-error" : undefined}
               className={`${inputClass} px-4`}
             />
-            <FieldError message={errors.city} />
+            <FieldError id="guest-city-error" message={errors.city} />
           </div>
           <div>
             <Label htmlFor="guest-state" required>
@@ -166,9 +169,10 @@ function GuestAddressFields({
               onChange={(e) => onChange("state", e.target.value)}
               placeholder="Maharashtra"
               aria-invalid={Boolean(errors.state)}
+              aria-describedby={errors.state ? "guest-state-error" : undefined}
               className={`${inputClass} px-4`}
             />
-            <FieldError message={errors.state} />
+            <FieldError id="guest-state-error" message={errors.state} />
           </div>
         </div>
 
@@ -183,9 +187,10 @@ function GuestAddressFields({
               onChange={(e) => onChange("zipCode", e.target.value)}
               placeholder="400001"
               aria-invalid={Boolean(errors.zipCode)}
+              aria-describedby={errors.zipCode ? "guest-zip-error" : undefined}
               className={`${inputClass} px-4`}
             />
-            <FieldError message={errors.zipCode} />
+            <FieldError id="guest-zip-error" message={errors.zipCode} />
           </div>
           <div>
             <Label htmlFor="guest-country" required>
@@ -197,9 +202,12 @@ function GuestAddressFields({
               onChange={(e) => onChange("country", e.target.value)}
               placeholder="India"
               aria-invalid={Boolean(errors.country)}
+              aria-describedby={
+                errors.country ? "guest-country-error" : undefined
+              }
               className={`${inputClass} px-4`}
             />
-            <FieldError message={errors.country} />
+            <FieldError id="guest-country-error" message={errors.country} />
           </div>
         </div>
       </div>

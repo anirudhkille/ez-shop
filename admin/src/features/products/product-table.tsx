@@ -3,16 +3,21 @@
 import { DataTable } from "@/components/shared/data-table";
 import { TableToolbar } from "@/components/shared/table-toolbar";
 
-import type { IPagination, IProduct } from "@/types";
+import type { ICategory, IPagination, IProduct } from "@/types";
 
 import { columns } from "./product-column";
 
 interface ProductTableProps {
   data: IProduct[];
   pagination?: IPagination;
+  categories: ICategory[];
 }
 
-export function ProductTable({ data, pagination }: ProductTableProps) {
+export function ProductTable({
+  data,
+  pagination,
+  categories,
+}: ProductTableProps) {
   return (
     <DataTable
       columns={columns}
@@ -22,6 +27,15 @@ export function ProductTable({ data, pagination }: ProductTableProps) {
         <TableToolbar
           searchPlaceholder="Search product name, slug or tag"
           filters={[
+            {
+              key: "category",
+              label: "Category",
+              allLabel: "All categories",
+              options: categories.map((category) => ({
+                label: category.name,
+                value: category._id,
+              })),
+            },
             {
               key: "publish",
               label: "Published",

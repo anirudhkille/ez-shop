@@ -41,7 +41,7 @@ function UploadDropzone({
   return (
     <div
       {...getRootProps()}
-      className="cursor-pointer rounded-lg border-2 border-dashed p-6 text-center"
+      className="cursor-pointer rounded-none border-2 border-dashed p-6 text-center"
     >
       <input {...getInputProps()} />
       {isDragActive ? (

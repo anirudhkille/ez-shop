@@ -17,7 +17,7 @@ import type { TAddress } from "@/features/account";
 import { useProfile, useUserStore } from "@/features/auth";
 import { PanelHeader } from "@/shared/components/panel-header";
 
-import { useAddresss } from "../hooks/use-address";
+import { useAddresses } from "../hooks/use-address";
 
 const SettingsGroup: FC<{ title: string; children: ReactNode }> = ({
   title,
@@ -102,7 +102,7 @@ export default function SettingsPanel() {
   const { name, email, logout } = useUserStore();
   const navigate = useNavigate();
   const { data: profile } = useProfile();
-  const { data: addressResponse } = useAddresss();
+  const { data: addressResponse } = useAddresses();
 
   const addresses = (addressResponse?.data ?? []) as TAddress[];
 

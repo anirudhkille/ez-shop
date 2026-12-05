@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 export interface IOrderProduct {
+  _id?: mongoose.Types.ObjectId | string;
   product: mongoose.Types.ObjectId | string;
   quantity: number;
   price: number;
@@ -9,9 +10,9 @@ export interface IOrderProduct {
 }
 
 export type DeliveryMethod = "standard" | "express" | "same-day";
-export type PaymentStatus = "pending" | "paid" | "failed";
-export type PaymentType = "cod" | "card";
-export type OrderStatus = "processing" | "shipped" | "delivered";
+type PaymentStatus = "pending" | "paid" | "failed";
+type PaymentType = "cod" | "card";
+type OrderStatus = "processing" | "shipped" | "delivered";
 
 export interface IOrder {
   user?: mongoose.Types.ObjectId | string | null;
@@ -44,6 +45,12 @@ export interface IOrder {
   paymentIntentId?: string;
   sessionId?: string;
   orderStatus?: OrderStatus;
+  /** Set once the order first becomes delivered; never cleared afterwards. */
+  deliveredAt?: Date;
+  /** Sum of succeeded return refunds, for net revenue reporting. */
+  refundedAmount?: number;
+  /** Short internal lease that serializes return creation for this order. */
+  returnLockAt?: Date;
   /** Set once the sale is confirmed, so a webhook retry cannot decrement twice. */
   stockClaimed?: boolean;
   /** Set once the confirmation mail has gone out. */
@@ -116,10 +123,15 @@ const orderSchema = new mongoose.Schema<IOrder>(
       enum: ["processing", "shipped", "delivered"],
       default: "processing",
     },
+    deliveredAt: Date,
+    refundedAmount: { type: Number, default: 0, min: 0 },
+    returnLockAt: Date,
     stockClaimed: { type: Boolean, default: false },
     confirmationSent: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
+
+orderSchema.index({ user: 1, orderStatus: 1, deliveredAt: -1 });
 
 export default mongoose.model<IOrder>("Order", orderSchema);

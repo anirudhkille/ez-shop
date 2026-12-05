@@ -50,7 +50,7 @@ export function ImageCropDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="relative h-80 w-full overflow-hidden rounded-md bg-black">
+        <div className="relative h-80 w-full overflow-hidden rounded-none bg-black">
           <Cropper
             image={image}
             crop={crop}

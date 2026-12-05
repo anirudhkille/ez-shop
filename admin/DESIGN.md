@@ -1,9 +1,8 @@
 ---
 version: alpha
-name: brand-design-analysis
+name: ez-shop-admin-design-system
 description: |
-  A photography-first commerce system built on extreme typographic contrast — towering uppercase Futura display lockups burned into editorial campaign imagery, sitting above a dense, neutral, near-monochrome retail chrome of pill-shaped black CTAs, gray search and tag pills, and tight 8px-grid product cards. The brand's voice is athletic, kinetic, and absolute: pure black, pure white, a single soft surface gray, and a deliberately small set of semantic accents (sale red, success green, restrained category tints) — every chromatic moment is reserved for editorial photography or pricing signal, never decorative chrome.
-
+  A dense operational interface for managing the EZ Shop storefront. The admin shares the storefront's monochrome palette and flat surfaces but uses a tighter radius scale: square containers for tables, cards, and media; 6px menu rows; 12px form controls; 16px dialogs. Typography is Jost for display and Inter for interface text. Color is reserved for status, sale, success, and informational feedback.
 colors:
   primary: "#111111"
   on-primary: "#ffffff"
@@ -14,630 +13,519 @@ colors:
   ash: "#4b4b4d"
   mute: "#707072"
   stone: "#9e9ea0"
-  hairline: "#cacacb"
-  hairline-soft: "#e5e5e5"
+  hairline: "#e5e5e5"
+  hairline-strong: "#cacacb"
   sale: "#d30005"
-  sale-deep: "#780700"
   success: "#007d48"
-  success-bright: "#1eaa52"
+  warning: "#db7706"
   info: "#1151ff"
-  info-deep: "#0034e3"
-  accent-pink: "#ed1aa0"
-  accent-pink-soft: "#ffb0dd"
-  accent-purple-soft: "#beaffd"
-  accent-purple-pale: "#d6d1ff"
-  accent-teal: "#0a7281"
-  accent-pink-deep: "#4c012d"
-
 typography:
-  display-campaign:
-    fontFamily: the proprietary display face
-    fontSize: 96px
-    fontWeight: 500
-    lineHeight: 0.9
+  display-xl:
+    fontFamily: "Jost"
+    fontSize: 40px
+    fontWeight: 600
+    lineHeight: 1.1
     letterSpacing: 0
-    textTransform: uppercase
-  heading-xl:
-    fontFamily: Helvetica Now Display Medium
+  display-lg:
+    fontFamily: "Jost"
     fontSize: 32px
-    fontWeight: 500
-    lineHeight: 1.2
+    fontWeight: 600
+    lineHeight: 1.15
     letterSpacing: 0
-  heading-lg:
-    fontFamily: Helvetica Now Display Medium
+  display-md:
+    fontFamily: "Jost"
     fontSize: 24px
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.2
     letterSpacing: 0
   heading-md:
-    fontFamily: Helvetica Now Display Medium
-    fontSize: 16px
-    fontWeight: 500
-    lineHeight: 1.75
+    fontFamily: "Jost"
+    fontSize: 18px
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: 0
+  stat-value:
+    fontFamily: "Jost"
+    fontSize: 36px
+    fontWeight: 600
+    lineHeight: 1
     letterSpacing: 0
   body-md:
-    fontFamily: Helvetica Now Text
-    fontSize: 16px
+    fontFamily: "Inter"
+    fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: 0
   body-strong:
-    fontFamily: Helvetica Now Text Medium
-    fontSize: 16px
+    fontFamily: "Inter"
+    fontSize: 14px
     fontWeight: 500
     lineHeight: 1.5
     letterSpacing: 0
-  button-lg:
-    fontFamily: Helvetica Now Display Medium
-    fontSize: 24px
+  label-md:
+    fontFamily: "Inter"
+    fontSize: 13px
     fontWeight: 500
-    lineHeight: 1.2
+    lineHeight: 1.4
     letterSpacing: 0
   button-md:
-    fontFamily: Helvetica Now Text Medium
-    fontSize: 16px
+    fontFamily: "Inter"
+    fontSize: 14px
     fontWeight: 500
     lineHeight: 1.5
     letterSpacing: 0
   button-sm:
-    fontFamily: Helvetica Now Text Medium
-    fontSize: 14px
-    fontWeight: 500
-    lineHeight: 1.5
-    letterSpacing: 0
-  link-md:
-    fontFamily: Helvetica Now Text
-    fontSize: 16px
-    fontWeight: 500
-    lineHeight: 1.75
-    letterSpacing: 0
-    textDecoration: underline
-  caption-md:
-    fontFamily: Helvetica Now Text Medium
-    fontSize: 14px
-    fontWeight: 500
-    lineHeight: 1.5
-    letterSpacing: 0
-  caption-sm:
-    fontFamily: Helvetica Now Text Medium
+    fontFamily: "Inter"
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.5
     letterSpacing: 0
-  utility-xs:
-    fontFamily: Helvetica Neue
-    fontSize: 9px
+  table-header:
+    fontFamily: "Inter"
+    fontSize: 12px
     fontWeight: 500
-    lineHeight: 1.75
+    lineHeight: 1.5
+    letterSpacing: "0.05em"
+  caption-md:
+    fontFamily: "Inter"
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 1.5
     letterSpacing: 0
-
+  utility-xs:
+    fontFamily: "Inter"
+    fontSize: 11px
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: 0
 rounded:
   none: 0px
-  sm: 18px
-  md: 24px
-  lg: 30px
+  sm: 6px
+  md: 12px
+  lg: 16px
   full: 9999px
-
 spacing:
   xxs: 2px
   xs: 4px
   sm: 8px
   md: 12px
-  lg: 18px
+  lg: 16px
   xl: 24px
-  xxl: 30px
-  section: 48px
-
+  xxl: 32px
+  section-mobile: 24px
+  section-tablet: 32px
+  section: 64px
 components:
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.on-primary}"
     typography: "{typography.button-md}"
     rounded: "{rounded.full}"
-    padding: 16px 32px
-    height: 48px
-  button-primary-active:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.button-md}"
-    rounded: "{rounded.full}"
+    padding: 8px 24px
+    height: 40px
   button-secondary:
     backgroundColor: "{colors.soft-cloud}"
     textColor: "{colors.ink}"
     typography: "{typography.button-md}"
     rounded: "{rounded.full}"
-    padding: 16px 32px
-    height: 48px
-  button-outline-on-image:
+    padding: 8px 24px
+    height: 40px
+  button-outline:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
     typography: "{typography.button-md}"
     rounded: "{rounded.full}"
-    padding: 12px 24px
-  button-icon-circular:
-    backgroundColor: "{colors.soft-cloud}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    size: 40px
-  search-pill:
-    backgroundColor: "{colors.soft-cloud}"
+    padding: 8px 24px
+    height: 40px
+  input:
+    backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
     typography: "{typography.body-md}"
     rounded: "{rounded.md}"
-    padding: 8px 16px
-    height: 40px
-  search-pill-focused:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-  filter-chip:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.button-md}"
-    rounded: "{rounded.full}"
-    padding: 8px 16px
-  filter-chip-active:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.button-md}"
-    rounded: "{rounded.full}"
-  badge-promo:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption-sm}"
-    rounded: "{rounded.full}"
-    padding: 4px 12px
-  badge-sale-text:
-    textColor: "{colors.sale}"
-    typography: "{typography.caption-md}"
-  product-card:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-strong}"
-    rounded: "{rounded.none}"
-    padding: 0px
-  product-card-image:
-    backgroundColor: "{colors.soft-cloud}"
-    rounded: "{rounded.none}"
-  swatch-dot:
-    backgroundColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    size: 12px
-  swatch-dot-active:
-    backgroundColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    size: 12px
-  campaign-tile:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.display-campaign}"
-    rounded: "{rounded.none}"
-  category-icon-card:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption-md}"
-    rounded: "{rounded.none}"
-  member-benefit-card:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.heading-lg}"
-    rounded: "{rounded.none}"
-  faq-row:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.heading-md}"
-    rounded: "{rounded.none}"
-    padding: 24px 0px
-  pdp-disclosure-row:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-strong}"
-    rounded: "{rounded.none}"
-    padding: 24px 0px
-  utility-bar:
-    backgroundColor: "{colors.soft-cloud}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption-sm}"
-    rounded: "{rounded.none}"
+    padding: 8px 12px
     height: 36px
-  primary-nav:
+  data-table:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    typography: "{typography.body-strong}"
+    typography: "{typography.body-md}"
     rounded: "{rounded.none}"
-    height: 56px
-  filter-sidebar:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-strong}"
-    rounded: "{rounded.none}"
-  footer:
+  table-header:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.mute}"
-    typography: "{typography.caption-md}"
+    typography: "{typography.table-header}"
     rounded: "{rounded.none}"
+  dialog:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.lg}"
+    padding: 24px
+  status-badge:
+    backgroundColor: "{colors.soft-cloud}"
+    textColor: "{colors.mute}"
+    typography: "{typography.caption-md}"
+    rounded: "{rounded.full}"
+    padding: 2px 10px
+  stat-card:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    typography: "{typography.stat-value}"
+    rounded: "{rounded.none}"
+    padding: 20px
+  sidebar-item:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.md}"
+    padding: 8px
+  toast:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.none}"
+  text-body:
+    textColor: "{colors.charcoal}"
+    typography: "{typography.body-md}"
+  text-subtle:
+    textColor: "{colors.ash}"
+    typography: "{typography.caption-md}"
+  text-disabled:
+    textColor: "{colors.stone}"
+    typography: "{typography.body-md}"
+  divider:
+    backgroundColor: "{colors.hairline}"
+  divider-strong:
+    backgroundColor: "{colors.hairline-strong}"
+  status-sale:
+    textColor: "{colors.sale}"
+    typography: "{typography.caption-md}"
+  status-success:
+    textColor: "{colors.success}"
+    typography: "{typography.caption-md}"
+  status-warning:
+    textColor: "{colors.warning}"
+    typography: "{typography.caption-md}"
+  status-info:
+    textColor: "{colors.info}"
+    typography: "{typography.caption-md}"
 ---
 
 ## Overview
 
-The brand's commerce system is built on a single, almost violently simple idea: photography speaks, the chrome doesn't. Every page reads as an athletic editorial — towering uppercase Futura display lockups (`{typography.display-campaign}`) burned into full-bleed campaign imagery, with everything else (nav, filters, buttons, cards, footer) reduced to neutral typography and pill geometry on `{colors.canvas}` and `{colors.soft-cloud}`. There is no decorative gradient, no soft shadow nostalgia, no accent color used for "tone" — the system saves all chromatic energy for product photography and the small handful of moments that actually need to signal (sale price `{colors.sale}`, success `{colors.success}`, swatch dots).
+The EZ Shop admin is a working surface, not a marketing page. It favors density, predictable alignment, and fast scanning. Pages are built from square-edged containers, hairline dividers, compact forms, and data tables. The same monochrome palette as the storefront keeps the product imagery and status colors visually dominant.
 
-The result is a layout that feels physical — campaign hero, product grid, sport tile, footer — stacked like a printed catalog rather than animated like a typical SaaS landing page. Density is high but never crowded, because the system relies on three relentless devices: square or near-square 1:1 product imagery on `{colors.soft-cloud}`, pill-shaped black CTAs (`{rounded.full}`) anchoring every actionable surface, and a tight 8px-base spacing scale that keeps cards and filters mathematically aligned across PLP, PDP, and editorial pages.
+The admin deliberately uses a tighter shape language than the storefront. Tables, cards, stat panels, image containers, and media wells are square. Form controls use a 12px radius, dialogs use 16px, and buttons stay pills. This keeps the interface crisp without making dense screens feel soft or toy-like.
 
-Across `/men`, the trail-running listing, the Zegama PDP, `/membership`, and partner collections, the same chrome appears in identical proportions — only the photography and copy change. That is the system's signature: maximum editorial expression in the imagery, maximum mechanical restraint everywhere else.
+**Key characteristics:**
 
-**Key Characteristics:**
-- Editorial campaign hero with `{typography.display-campaign}` (the proprietary display face, 96px, line-height 0.9, uppercase) burned directly into full-bleed photography
-- Pure black/white/single-gray UI palette: `{colors.ink}`, `{colors.canvas}`, and `{colors.soft-cloud}` carry ~95% of the chrome surface area
-- Pill geometry everywhere: every CTA, search field, filter chip, and badge uses `{rounded.full}` (30px) or `{rounded.md}` (24px) — there are no sharp-cornered buttons in the system
-- Product cards have zero radius, zero shadow, sit directly on `{colors.soft-cloud}` swatch backgrounds — the photograph is the card
-- Two-tone CTA hierarchy: `{component.button-primary}` (black on anything light) versus `{component.button-secondary}` (`{colors.soft-cloud}` on anything bright) — never both at once on the same surface
-- 8px spacing system with section rhythm at `{spacing.section}` (48px) creating consistent vertical breathing across PLP, PDP, and editorial pages
-- Sale signaling is the only place a non-neutral color appears in retail chrome: `{colors.sale}` price + strike-through original price, no badge background
+- Jost display type for page titles, section titles, and stat numbers; Inter for all interface copy
+- Square containers for tables, cards, stat panels, and media
+- 12px controls, 16px dialogs, 6px menu rows, full-pill buttons and badges
+- 1px hairlines instead of shadows or elevation
+- Semantic color only: sale, success, warning, info, and neutral status
+- Tables and forms prioritize scanning and keyboard use over decoration
 
 ## Colors
 
-> **Source pages:** `/men` (primary), `/w/mens-acg-trail-running-shoes-…`, `/t/acg-zegama-…`, `/membership`, `/w/partner-golf-…`. The chrome palette is identical across all five — only photography varies.
+### Core and surface
 
-### Brand & Accent
-- **Ink Black** (`{colors.ink}` — `#111111`): The brand's only "color." It is the primary CTA, the swatch dot, the active filter chip, the campaign overlay, the headline color, and the body text. When the brand wants to assert anything, it goes black.
-- **Pure White** (`{colors.on-primary}`, `{colors.canvas}` — `#ffffff`): Equal partner to black. Carries every page background, the on-image CTA, and the inverse text on `{colors.ink}` surfaces.
-
-### Surface
-- **Soft Cloud** (`{colors.soft-cloud}` — `#f5f5f5`): The most-used non-white surface in the entire system. Product card image backgrounds, search pill, secondary CTA, utility bar, sport-category swatch tiles. It is the "color" of every product photograph's stage.
-- **Hairline** (`{colors.hairline}` — `#cacacb`): 1px dividers between filter rows, footer columns, and PDP disclosure rows.
-- **Hairline Soft** (`{colors.hairline-soft}` — `#e5e5e5`): Inset 1px shadow under sticky bars and tab strips, the only "shadow" the system uses.
+- **Ink** (`{colors.ink}` — `#111111`): Primary text, active navigation, primary buttons, and chart anchors.
+- **Canvas** (`{colors.canvas}` — `#ffffff`): Page, card, table, dialog, and sidebar background.
+- **Soft Cloud** (`{colors.soft-cloud}` — `#f5f5f5`): Hover rows, muted fills, secondary buttons, skeleton blocks, and icon tiles.
+- **Hairline** (`{colors.hairline}` — `#e5e5e5`): Default 1px border for tables, cards, inputs, and dividers.
+- **Hairline Strong** (`{colors.hairline-strong}` — `#cacacb`): Group separators and stronger outline controls.
 
 ### Text
-- **Ink** (`{colors.ink}` — `#111111`): Primary text on light surfaces — headlines, product names, prices, nav.
-- **Charcoal** (`{colors.charcoal}` — `#39393b`): Slightly softer body where ink is too heavy.
-- **Ash** (`{colors.ash}` — `#4b4b4d`): Disabled secondary border on dark surfaces and very low-emphasis utility text.
-- **Mute** (`{colors.mute}` — `#707072`): Product category subtitles ("Men's Trail Running Shoes"), footer link text, secondary metadata.
-- **Stone** (`{colors.stone}` — `#9e9ea0`): Inverse secondary text on dark surfaces and lowest-emphasis utility text.
+
+- **Ink**: Headings, values, table cell text, and active nav.
+- **Charcoal** (`{colors.charcoal}`): Body copy on long-form admin pages.
+- **Mute** (`{colors.mute}`): Table headers, labels, helper text, breadcrumbs, inactive nav, and metadata.
+- **Stone** (`{colors.stone}`): Disabled text and lowest-emphasis metadata.
 
 ### Semantic
-- **Sale** (`{colors.sale}` — `#d30005`): Discounted price color and "% off" copy — the only red in the entire retail chrome.
-- **Sale Deep** (`{colors.sale-deep}` — `#780700`): Sale price hover/pressed and dark-mode sale anchor.
-- **Success** (`{colors.success}` — `#007d48`): Confirmation messages, in-stock indicators, eligibility ticks.
-- **Success Bright** (`{colors.success-bright}` — `#1eaa52`): Inverse success on dark surfaces.
-- **Info** (`{colors.info}` — `#1151ff`): Informational link/badge accent in member-experience callouts.
-- **Info Deep** (`{colors.info-deep}` — `#0034e3`): Pressed state for info accent.
 
-### Category Accents (sport / collection chips)
-These appear sparingly — almost exclusively as small chip backgrounds, swatch dots, or category illustrations in editorial tiles. They are never used as text or primary CTA color.
-- **Accent Pink** (`{colors.accent-pink}` — `#ed1aa0`): women's collection moments.
-- **Accent Pink Soft** (`{colors.accent-pink-soft}` — `#ffb0dd`): Soft tinting on member-experience tiles.
-- **Accent Purple Soft** (`{colors.accent-purple-soft}` — `#beaffd`): Editorial swatch dot, soft category chip.
-- **Accent Purple Pale** (`{colors.accent-purple-pale}` — `#d6d1ff`): Lightest soft-tile fill.
-- **Accent Teal** (`{colors.accent-teal}` — `#0a7281`): Trail / outdoor / ACG editorial accent in lockups.
-- **Accent Pink Deep** (`{colors.accent-pink-deep}` — `#4c012d`): Deepest editorial overlay tint, used as wash on heritage / partner tiles.
+- **Sale** (`{colors.sale}` — `#d30005`): Destructive actions, failed states, refunds, and negative values.
+- **Success** (`{colors.success}` — `#007d48`): Paid, delivered, approved, active, and positive deltas.
+- **Warning** (`{colors.warning}` — `#db7706`): Pending, processing, low stock, and attention states.
+- **Info** (`{colors.info}` — `#1151ff`): Informational notices and neutral links.
+
+Semantic colors are applied to text, icons, and thin borders. Status badges use a soft-cloud fill with semantic text; never a solid red or green pill.
 
 ## Typography
 
-### Font Family
-- **the proprietary display face** (display campaign only) — proprietary geometric sans for the towering uppercase headlines burned into campaign hero photography. Falls back to Helvetica Now Text Medium → Helvetica → Arial.
-- **Helvetica Now Display Medium** (headings 16–32px) — modern Helvetica cut tuned for display sizes; carries every section title, PDP product name, and dialog headline.
-- **Helvetica Now Text Medium** (UI 12–16px) — buttons, captions, swatch labels, badge text. The system's UI workhorse.
-- **Helvetica Now Text** (body and links) — long-form body and underlined inline links.
-- **Neue Frutiger Arabic** — RTL pairing for Arabic locales at `{typography.heading-lg}` and caption sizes.
-- **Helvetica Neue 9px** — legal-fine-print utility row only (`{typography.utility-xs}`).
+### Font families
 
-When substituting on systems without the proprietary brand fonts: pair **Inter** (Display 700 for body chrome, Display 500 for buttons) with **Bebas Neue** or **Anton** at 96px/0.9 line-height for the campaign headline tier. Tighten letter-spacing slightly (-0.5%) on the substitute to approximate Futura ND's optical weight.
+- **Jost** — display and numeric voice. Page titles, section titles, stat values, and dialog headlines.
+- **Inter** — interface and body voice. Navigation, tables, forms, buttons, labels, helper text, and paragraphs.
+
+Both are open-source Google Fonts.
 
 ### Hierarchy
 
-| Token | Size | Weight | Line Height | Letter Spacing | Use |
-|---|---|---|---|---|---|
-| `{typography.display-campaign}` | 96px | 500 | 0.9 | 0 | Editorial campaign headline burned into hero photography (uppercase) |
-| `{typography.heading-xl}` | 32px | 500 | 1.2 | 0 | Section headers — "FEATURED FOOTWEAR", "LATEST IN CLOTHING", PDP product title block |
-| `{typography.heading-lg}` | 24px | 500 | 1.2 | 0 | Subsection / member-benefit card title, large CTA label, PDP price |
-| `{typography.heading-md}` | 16px | 500 | 1.75 | 0 | Card title, FAQ row label, filter group header |
-| `{typography.body-md}` | 16px | 400 | 1.5 | 0 | Body copy, search-pill placeholder, product description |
-| `{typography.body-strong}` | 16px | 500 | 1.5 | 0 | Product card name, filter row label, primary nav link |
-| `{typography.button-lg}` | 24px | 500 | 1.2 | 0 | Pressed-letter campaign CTA inside hero blocks |
-| `{typography.button-md}` | 16px | 500 | 1.5 | 0 | Standard pill CTAs across the system |
-| `{typography.button-sm}` | 14px | 500 | 1.5 | 0 | Compact pill CTA, badge label, geo-selector button |
-| `{typography.link-md}` | 16px | 500 | 1.75 | 0 | Underlined inline link, "View Product Details" |
-| `{typography.caption-md}` | 14px | 500 | 1.5 | 0 | Product subtitle ("Men's Trail Running Shoes"), filter count, footer link |
-| `{typography.caption-sm}` | 12px | 500 | 1.5 | 0 | Filter chip label, badge text, color count |
-| `{typography.utility-xs}` | 9px | 500 | 1.75 | 0 | Legal copyright / fine-print row at the very bottom |
+| Token                       | Size | Weight | Use                                      |
+| --------------------------- | ---- | ------ | ---------------------------------------- |
+| `{typography.display-xl}`   | 40px | 600    | Dashboard hero title                     |
+| `{typography.display-lg}`   | 32px | 600    | Page title                               |
+| `{typography.display-md}`   | 24px | 600    | Section title, dialog headline           |
+| `{typography.heading-md}`   | 18px | 600    | Card title, panel heading                |
+| `{typography.stat-value}`   | 36px | 600    | Metric numbers                           |
+| `{typography.body-md}`      | 14px | 400    | Table cells, body copy, inputs           |
+| `{typography.body-strong}`  | 14px | 500    | Nav items, emphasized values, row titles |
+| `{typography.label-md}`     | 13px | 500    | Form labels and field headings           |
+| `{typography.button-md}`    | 14px | 500    | Standard buttons                         |
+| `{typography.button-sm}`    | 12px | 500    | Compact buttons and toolbar actions      |
+| `{typography.table-header}` | 12px | 500    | Column headers, uppercase, tracked       |
+| `{typography.caption-md}`   | 12px | 400    | Helper text, badges, timestamps          |
+| `{typography.utility-xs}`   | 11px | 400    | Fine print and secondary metadata        |
 
 ### Principles
-The system runs on extreme typographic contrast: a single 96px uppercase display tier reserved for editorial campaign moments, and a quiet 12–16px Helvetica Now Text/Medium tier carrying everything else. There is almost no middle ground — the jump from `{typography.heading-xl}` (32px) directly to `{typography.body-strong}` (16px) is intentional and creates the "billboard above, catalog below" effect across every page. Letter-spacing is left at 0 (Futura ND and Helvetica Now are both cut for tight optical fit at scale).
 
-### Note on Font Substitutes
-The closest open-source path to the brand's display tier is **Bebas Neue** (free, geometric condensed) at 96px / 0.9 / uppercase / 500. For UI text, **Inter** is the safest substitute — match weights 400/500 and the system reads almost identically at button and caption sizes.
+Use Jost only for display moments: page titles, section titles, dialog titles, and large numbers. Everything else uses Inter. Table headers are uppercase and tracked; table cells are sentence case. Do not use display type inside table cells, form labels, or buttons.
+
+Numbers in stat cards and tables use tabular figures where alignment matters.
 
 ## Layout
 
-### Spacing System
-- **Base unit:** 8px
-- **Tokens (front matter):** `{spacing.xxs}` (2px) · `{spacing.xs}` (4px) · `{spacing.sm}` (8px) · `{spacing.md}` (12px) · `{spacing.lg}` (18px) · `{spacing.xl}` (24px) · `{spacing.xxl}` (30px) · `{spacing.section}` (48px+)
-- **Universal rhythm:** every page in the set uses `{spacing.section}` (48px) as the vertical gap between major content blocks (campaign hero → trending row → featured row → shop-by-sport → latest-in-clothing → footer). PLP card grids use `{spacing.sm}` (8px) gutters. PDP disclosure rows are stacked at `{spacing.xl}` (24px) vertical padding.
-- **Card internal padding:** product cards use 0px internal padding — image is full-bleed; metadata rows sit directly below with `{spacing.sm}` (8px) gap between name, subtitle, and price.
+### Spacing system
 
-### Grid & Container
-- **Max width:** ~1440px content area with edge gutters that grow to ~80px at 1920px (the system lets very wide viewports breathe rather than stretch).
-- **Column patterns:** PLP listing uses 3-up at desktop, collapsing to 2-up at 1023px and 1-up at 599px. The men's home `/men` mixes a 2-up campaign hero row, a 3- or 4-up "Trending Now" row, a horizontal-scroll "Shop by Sport" rail, and a 4-up "Latest in Clothing" thumbnail grid.
-- **Filter sidebar:** ~220px fixed-width left rail on PLP at desktop, collapsing into a `Hide Filters` toggle button at narrow widths.
+- Base unit: 4px.
+- Tokens: `{spacing.xxs}` 2px, `{spacing.xs}` 4px, `{spacing.sm}` 8px, `{spacing.md}` 12px, `{spacing.lg}` 16px, `{spacing.xl}` 24px, `{spacing.xxl}` 32px.
+- Section rhythm: `{spacing.section-mobile}` 24px, `{spacing.section-tablet}` 32px, `{spacing.section}` 64px.
+- Page padding: 24px on mobile, 32px on tablet, 40px on desktop.
+- Card and panel padding: 20–24px.
+- Table cell padding: 12–16px horizontal, 12px vertical.
+- Form field gaps: 16px between fields, 8px between label and input.
 
-### Whitespace Philosophy
-Whitespace is a tool for separation, not for breath. Sections butt directly against each other vertically with `{spacing.section}` rhythm, and product photos tile edge-to-edge inside their grid — there is no padding wrapped around the product image itself. The "air" comes from the `{colors.soft-cloud}` background of the photograph, not from layout margin. Headlines do not have decorative whitespace above them; they sit immediately under the section divider line.
+### Grid and container
 
-## Elevation & Depth
+- The shell is a fixed sidebar plus a fluid main column.
+- Main content max width is fluid; dashboards use a 4-column stat grid on desktop, 2-column on tablet, and 1-column on mobile.
+- Tables and detail panels take the full main width.
+- Side-by-side detail columns collapse to a single column below 1024px.
 
-| Level | Treatment | Use |
-|---|---|---|
-| 0 — Flat | No shadow, no border | Default for cards, buttons, sections — the dominant treatment |
-| 1 — Hairline divider | 1px solid `{colors.hairline}` | Filter row separators, footer column borders, PDP disclosure-row separators |
-| 2 — Inset bottom-line | `box-shadow: inset 0 -1px 0 {colors.hairline-soft}` | Sticky utility/sub-nav bar bottom edge, tab strip underline |
+### Whitespace
 
-The system has no drop-shadow elevation in its retail chrome at all. Cards do not lift on the page. The only depth cue is the 1px inset hairline on sticky strips and the contrast between full-bleed photography and `{colors.soft-cloud}` product backdrops.
+Density is intentional. Use whitespace to separate groups, not to create large decorative gaps. Prefer hairline dividers and section labels over large empty bands. A page should fit its primary task in one viewport where possible.
 
-### Decorative Depth
-Depth in the brand's system comes entirely from photography, not from CSS effects:
-- **Editorial campaign tiles** create depth via cinematic perspective — a runner on a trail, a model in a courtyard — with the Futura display headline overlaid in white or `{colors.ink}` directly on the image.
-- **Product card photography** is shot on flat `{colors.soft-cloud}` to remove any background depth, so the product itself is the only thing with form on the page.
-- **Sport-category tiles** on the home page are full-bleed cinematic photography with a small `{component.button-outline-on-image}` pill anchored at the bottom-left, giving a moment of crisp white pill against atmospheric image.
+## Elevation and depth
+
+| Level               | Treatment                            | Use                                  |
+| ------------------- | ------------------------------------ | ------------------------------------ |
+| 0 — Flat            | No shadow, no border                 | Page background and grouped sections |
+| 1 — Hairline        | 1px solid `{colors.hairline}`        | Tables, cards, inputs, dialogs       |
+| 2 — Strong hairline | 1px solid `{colors.hairline-strong}` | Group separators and sticky headers  |
+
+There are no shadows, glows, or blurred overlays. Dialogs and drawers separate from the page with a 40% ink overlay and a hairline border.
 
 ## Shapes
 
-### Border Radius Scale
+### Radius scale
 
-| Token | Value | Use |
-|---|---|---|
-| `{rounded.none}` | 0px | Cards, campaign tiles, product imagery, navigation, footer — every container in the system |
-| `{rounded.sm}` | 18px | Avatar / icon container in member-benefit lockups |
-| `{rounded.md}` | 24px | Search pill, search submit, filter input |
-| `{rounded.lg}` | 30px | Every CTA pill — primary, secondary, on-image, filter chip, geo-selector, "Notify Me" |
-| `{rounded.full}` | 9999px | Color swatch dots and circular icon buttons (back, share, favorite, carousel paddle) |
+| Token            | Value  | Use                                                                    |
+| ---------------- | ------ | ---------------------------------------------------------------------- |
+| `{rounded.none}` | 0px    | Tables, cards, stat panels, media, image containers, skeletons, toasts |
+| `{rounded.sm}`   | 6px    | Dropdown items, menu rows, small list rows                             |
+| `{rounded.md}`   | 12px   | Inputs, selects, textareas, sidebar navigation rows                    |
+| `{rounded.lg}`   | 16px   | Dialogs and upload surfaces on tablet and desktop                      |
+| `{rounded.full}` | 9999px | Buttons, badges, chips, avatars, icon controls                         |
 
-### Photography Geometry
-- **Product cards:** consistent 1:1 square or near-square (~4:5 portrait on tall product crops), full-bleed within the card with no padding, sitting on `{colors.soft-cloud}` backdrop.
-- **Editorial campaign hero:** ~16:9 or wider cinematic crop, full-bleed across the content max-width, with the Futura display headline burned into the lower-left or upper-left third.
-- **Sport-category rail:** 4:5 portrait full-bleed thumbnails with a small CTA pill anchored bottom-left.
-- **PDP main image:** square primary image with vertical thumbnail rail to its left (~5–7 thumbnails stacked at small size), enabling rapid color/angle browsing without leaving the page.
-- **Avatar / category icon cards:** centered illustrated icon at ~80–96px on `{colors.canvas}` with `{typography.caption-md}` label below.
+Tables and cards are square. Do not add a radius to a table container, stat card, or image well. Dialogs are square on mobile and 16px on tablet and desktop.
+
+### Media geometry
+
+- Product thumbnails are square and unrounded inside table rows.
+- Image upload previews are square with a hairline border.
+- Cropping surfaces are square.
+- User avatars are circular.
+- Charts sit on square panels; gridlines use hairline-soft.
 
 ## Components
 
-> **No hover states documented** per system policy. Each spec covers Default and Active/Pressed only; variants live as separate `components:` entries in the front matter.
-
 ### Buttons
 
-**`button-primary`** — the universal brand CTA
-- Background `{colors.ink}`, text `{colors.on-primary}`, type `{typography.button-md}`, padding `16px 32px`, height `{spacing.section}` (48px), rounded `{rounded.lg}` (30px pill).
-- Used on every primary action in the system: "Sign Up", "Notify Me", "Buy", "Türkiye" geo-confirm, "Shop" overlay on sport tiles, "Continue".
-- Pressed state lives in `button-primary-active` — the bg stays `{colors.ink}` while the surface shrinks to `scale(0.5)` with `opacity: 0.5` (the brand's signature "tap collapse" feedback that's extracted across all five pages).
+**Primary** — `{component.button-primary}`
 
-**`button-secondary`** — soft alternative on light surfaces
-- Background `{colors.soft-cloud}`, text `{colors.ink}`, type `{typography.button-md}`, padding `16px 32px`, rounded `{rounded.lg}`.
-- Used as the lower-emphasis alternate when a primary CTA already exists, e.g., "United States" geo-decline next to the black "Türkiye" confirm; "Cancel" or "Discover More" on light cards.
+- Ink background, white text, `{typography.button-md}`, 8px 24px padding, 40px height, `{rounded.full}`.
+- Used for Save, Create, Publish, Update status, and Refund.
+- Hover: ink at 90%. Focus: 1px ink ring. Disabled: 50% opacity.
 
-**`button-outline-on-image`** — overlay CTA on photography
-- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.button-md}`, padding `12px 24px`, rounded `{rounded.lg}`.
-- The crisp white pill that anchors the bottom-left of every full-bleed sport-category and editorial campaign tile.
+**Secondary** — `{component.button-secondary}`
 
-**`button-icon-circular`** — chrome icon controls
-- Background `{colors.soft-cloud}` or transparent, icon `{colors.ink}`, rounded `{rounded.full}`, size 40px.
-- Used for back-arrow, carousel paddle (left/right), wishlist heart, share, and "Hide Filters" toggle.
+- Soft-cloud background, ink text, full pill. Used for Cancel and non-destructive alternatives.
 
-**`filter-chip`** + **`filter-chip-active`**
-- Default: background `{colors.canvas}`, text `{colors.ink}`, 1px hairline `{colors.hairline}`, type `{typography.button-md}`, rounded `{rounded.lg}`, padding `8px 16px`.
-- Active: background `{colors.ink}`, text `{colors.on-primary}` — the chip flips fully inverted when selected. No middle state.
+**Outline** — `{component.button-outline}`
 
-### Inputs & Forms
+- Canvas background, 1px hairline, ink text, full pill. Used for toolbar actions and filters.
 
-**`search-pill`** + **`search-pill-focused`**
-- Default: background `{colors.soft-cloud}`, text `{colors.ink}`, type `{typography.body-md}`, rounded `{rounded.md}` (24px), padding `8px 16px`, height `40px`. Anchored to the right of the primary nav with a small magnifier icon.
-- Focused: background `{colors.canvas}`, 2px solid border `{colors.ink}`, with a 12px outer halo of `{colors.soft-cloud}` (the system's only "focus ring" effect). The pill shape stays `{rounded.md}` so the halo reads as a soft glove, not a hard outline.
+**Icon button**
 
-### Cards & Containers
+- 40px circle with a 44px hit area. Used for row actions, close, menu, and table controls.
+- Every icon-only control needs an `aria-label`.
 
-**`product-card`**
-- Container: background `{colors.canvas}`, rounded `{rounded.none}`, padding 0, no shadow.
-- Image area: `{component.product-card-image}` — full-bleed product photo on `{colors.soft-cloud}` square.
-- Below image (in this order with `{spacing.sm}` between): swatch dot row (3–6 dots at 12px circular), promo badge if applicable (`{component.badge-promo}` "Just In", "Coming Soon", "Recycled Materials"), product name `{typography.body-strong}` `{colors.ink}`, category subtitle `{typography.caption-md}` `{colors.mute}`, price row.
-- Price row: regular price `{typography.body-strong}` `{colors.ink}`. If on sale: discounted price `{colors.sale}` followed by strike-through original `{colors.mute}` followed by "% off" in `{colors.sale}`.
-
-**`campaign-tile`** — the brand's signature editorial unit
-- Full-bleed photography with `{typography.display-campaign}` headline burned in (uppercase, 96px, line-height 0.9).
-- Headline color is whichever of `{colors.canvas}` or `{colors.ink}` reads against the underlying image — not parameterized; chosen per-asset.
-- A single `{component.button-outline-on-image}` pill anchored bottom-left of the tile carries the call-to-action.
-
-**`category-icon-card`**
-- Container: background `{colors.canvas}`, rounded `{rounded.none}`.
-- Centered category illustration (~80px) + label `{typography.caption-md}` `{colors.ink}` directly below. Used in the "Latest in Clothing" 4–8-up icon strip on `/men`.
-
-**`member-benefit-card`**
-- Full-bleed photographic card on a dark image background; copy slot at the bottom-left with `{typography.heading-lg}` headline `{colors.on-primary}` and a `{component.button-outline-on-image}` "Explore" pill below.
-- Used in the `/membership` "Member Benefits" 3-up grid.
-
-**`swatch-dot`** + **`swatch-dot-active`**
-- 12px circle, rounded `{rounded.full}`, no border in default state. Renders the colorway options on every product card and PDP color picker.
-- Default: filled with the colorway's actual product color (extracted at runtime from the product image), 1px subtle outer ring in `{colors.hairline}` for white/light colorways so they remain visible on `{colors.canvas}`.
-- Active: identical fill with a 2px `{colors.ink}` outer ring and 2px white interior gap, creating the brand's signature concentric-ring "selected" state. No size change between default and active.
-
-**`badge-promo`**
-- Background `{colors.canvas}` with 1px hairline `{colors.hairline}`, text `{colors.ink}`, type `{typography.caption-sm}`, rounded `{rounded.lg}`, padding `4px 12px`.
-- Sits on top of product imagery (top-left of card) with copy like "Just In", "Coming Soon", "Recycled Materials", "Member Exclusive".
-
-**`badge-sale-text`**
-- Inline price-row text in `{colors.sale}` with no background — the only "badge" in the system that has no container.
-
-### Navigation
-
-**`utility-bar`** — top utility strip
-- Background `{colors.soft-cloud}`, text `{colors.ink}`, type `{typography.caption-sm}`, height ~36px, rounded `{rounded.none}`.
-- Right-aligned cluster: "Find a Store · Help · Join Us · Sign In". Always present; never collapses.
-
-**`primary-nav`** — main navigation
-- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body-strong}` for nav links, height 56–64px, rounded `{rounded.none}`.
-- Layout: the brand mark at left (32×32), centered nav row ("New & Featured · Men · Women · Kids · Collaborations · Sport"), right cluster (search pill, wishlist heart icon, bag icon).
-- The active section gets a 2px-bottom underline in `{colors.ink}` — no background fill.
-
-**Sub-nav strip** (PLP) — appears under primary nav with breadcrumb + sort + hide-filters controls.
-- Same `{colors.canvas}` background with a 1px inset hairline-soft bottom edge.
-- Left: breadcrumb in `{typography.caption-md}` `{colors.mute}` separated by " / ".
-- Right: "Hide Filters" toggle + "Sort By: …" dropdown — both in `{typography.button-md}` with chevron icons.
-
-**Top Nav (Mobile)**
-- Hamburger menu icon (left), the brand mark (center), search + bag icons (right).
-- Search pill collapses into an icon-only button at narrow widths; tapping expands a full-width overlay search pill with `{rounded.md}`.
-- Primary nav collapses into a full-height drawer that slides in from the left, listing nav rows top-down with `{spacing.xl}` vertical padding.
-
-### Signature Components
-
-**`pdp-disclosure-row`** — PDP information accordion rows
-- Stacked rows for "View Product Details", "Shipping & Returns", "Reviews (n)" with `{spacing.xl}` vertical padding and a 1px `{colors.hairline}` divider below each.
-- Label `{typography.body-strong}` `{colors.ink}` left-aligned; chevron `{colors.ink}` right-aligned.
-
-**`faq-row`** — `/membership` FAQ accordion
-- Identical pattern to `pdp-disclosure-row` but with `{typography.heading-md}` label weight; 1px `{colors.hairline}` divider below each.
-
-**`filter-sidebar`** — PLP left rail
-- Container `{colors.canvas}`, rounded `{rounded.none}`.
-- Section headers `{typography.body-strong}` `{colors.ink}` with `{spacing.lg}` (18px) vertical gap between groups.
-- Active filters get a 1px ink underline; counts in parentheses use `{colors.mute}`.
-
-**`footer`**
-- Background `{colors.canvas}` with a single 1px `{colors.hairline}` top divider.
-- Four columns: Resources / Help / Company / Promotions & Discounts, each with column header `{typography.body-strong}` `{colors.ink}` and link list `{typography.caption-md}` `{colors.mute}`.
-- Below the columns: a horizontal rule, then a fine-print row with `{typography.utility-xs}` `{colors.mute}` (copyright, locale switcher, terms, privacy, supply-chain act).
-
-## Do's and Don'ts
-
-### Do
-- Reserve `{typography.display-campaign}` exclusively for editorial campaign hero lockups — never use 96px Futura for section headers or product titles.
-- Use `{component.button-primary}` (`{colors.ink}` pill) as the single primary action per viewport. Pair it at most with `{component.button-secondary}` (`{colors.soft-cloud}` pill) for a soft alternative.
-- Stage every product photograph on `{colors.soft-cloud}` — the gray is the system's "studio."
-- Keep all CTAs pill-shaped at `{rounded.lg}` (30px). Never introduce a square or `{rounded.sm}` button.
-- Use `{colors.sale}` only on price rows — never on backgrounds, badges, or chrome.
-- Stack content sections at `{spacing.section}` (48px) rhythm with no decorative dividers between them; the photography's bleed-edge is the divider.
-- Anchor on-image CTAs with `{component.button-outline-on-image}` (white pill) at bottom-left — the system's universal "shop this image" position.
-
-### Don't
-- Don't introduce drop shadows or card elevation. Cards sit flat on the page; the only depth cue is the 1px inset hairline on sticky bars.
-- Don't use any of the category accent colors (`{colors.accent-pink}`, `{colors.accent-purple-soft}`, `{colors.accent-teal}`) for primary chrome — they belong to swatch dots, soft tile fills, and editorial moments only.
-- Don't replace `{colors.ink}` with a near-black gray like `{colors.charcoal}` for a CTA — the brand's primary pill is true `#111111`.
-- Don't pad inside product cards. The image is full-bleed; metadata sits directly below with `{spacing.sm}` (8px) between rows.
-- Don't put two campaign-tile lockups in the same row at the same scale — the brand alternates a single full-bleed editorial tile with a 2-up or 4-up product/category grid.
-- Don't underline anything other than `{typography.link-md}` inline links and the active primary-nav indicator. Buttons, headings, and prices stay un-underlined.
-- Don't introduce a third button shape. Pill or icon-circular — that's the entire button shape vocabulary.
-
-## Responsive Behavior
-
-### Breakpoints
-
-| Name | Width | Key Changes |
-|---|---|---|
-| ultrawide | 1920px+ | Content max-width holds at ~1440px; outer gutters grow to ~80px on each side |
-| desktop-large | 1440px | Default desktop layout — 3-up product grid, 4-up clothing strip, full primary nav |
-| desktop | 1200px | Same as large with slightly narrower outer gutters |
-| desktop-small | 1024px | Filter sidebar starts compressing; sport rail shows ~3 visible tiles |
-| tablet | 1023–961px | 3-up PLP collapses to 2-up; "Hide Filters" becomes a default toggle |
-| tablet-narrow | 960–640px | Primary nav center cluster collapses to a hamburger drawer; search pill becomes icon-only |
-| mobile-landscape | 639–600px | 2-up PLP collapses to 1-up; product cards become full-width with image and metadata stacking |
-| mobile | 599–320px | Single-column everything; campaign tiles render at full screen width with shorter Futura sizes (~64px) |
-
-### Touch Targets
-All interactive elements meet WCAG AAA (44×44px minimum). Pills (`{component.button-primary}`, `{component.button-secondary}`) sit at 48px height with 32px horizontal padding. Icon-circular buttons (`{component.button-icon-circular}`) sit at 40px — the brand's PDP carousel paddle and wishlist heart sit just under AAA but above AA at 40×40, with hit-target padding extending the tappable area to 48px+. Filter-chip pills are 40px height with 16px padding.
-
-### Collapsing Strategy
-- **Primary nav:** desktop center cluster → mobile drawer triggered by hamburger at left of the brand mark.
-- **PLP grid:** 3-up → 2-up → 1-up at 1023, 599, and below; gutters drop from `{spacing.sm}` to `{spacing.xs}` on mobile.
-- **Filter sidebar:** 220px fixed → "Hide Filters" toggle → off-canvas full-screen filter drawer at mobile.
-- **Sport rail:** desktop horizontal scroll with ~5 visible → mobile horizontal scroll with ~1.5 visible (peek-next-card pattern).
-- **Section spacing:** `{spacing.section}` 48px desktop → 32px tablet → 24px mobile to keep editorial rhythm tight on small screens.
-- **Editorial campaign headline:** desktop 96px → tablet 64px → mobile 48px, line-height stays at 0.9 across all sizes.
-
-### Image Behavior
-- Product imagery is responsive at the same 1:1 ratio across all breakpoints — the image scales, the ratio doesn't.
-- Editorial campaign tiles use art-direction crops: a 16:9 wide hero on desktop swaps to a 4:5 portrait on mobile so the figure stays centered and the headline still has burn-in space.
-- All non-critical product imagery is lazy-loaded as the user scrolls into the next grid row.
-
-## Iteration Guide
-
-1. Focus on ONE component at a time. Pull its YAML entry from the front matter and verify every property resolves.
-2. Reference component names and tokens directly (`{colors.ink}`, `{component.button-primary-active}`, `{rounded.lg}`) — do not paraphrase color names or radii in prose.
-3. Run `npx @google/design.md lint DESIGN.md` after edits — `broken-ref`, `contrast-ratio`, and `orphaned-tokens` warnings flag issues automatically.
-4. Add new variants as separate component entries (`-active`, `-disabled`, `-focused`) — do not bury them inside prose. the brand's pressed state (`scale(0.5) opacity 0.5`) is intentional and must be its own entry, not a hover stand-in.
-5. Default body to `{typography.body-md}`; reach for `{typography.body-strong}` for product names and primary nav links; reserve `{typography.display-campaign}` strictly for hero campaign lockups.
-6. Keep `{colors.ink}` scarce per viewport — if more than one solid-black pill or block appears in the same fold, neutralize one to `{component.button-secondary}` or `{component.button-outline-on-image}`.
-7. When introducing a new component, ask whether it can be expressed with the existing pill + flat-card + photography-on-`{colors.soft-cloud}` vocabulary before adding new tokens. The system's strength is that it almost never needs new ones.
-
-## Known Gaps
-
-- **Mobile screenshots not captured** — responsive behavior described above synthesizes the brand's known mobile pattern (hamburger drawer, 1-up grid, headline downscale) from desktop evidence and the breakpoint list extracted from tokens.
-- **Hover states not documented** by system policy — the brand's CSS uses `--pds-color-element-hover` and `--pds-color-text-hover` tokens but these are not included here.
-- **Dialog / modal styling** beyond the geo-selector and the country-confirmation pill pair could not be confirmed from the captured surfaces; bag, wishlist, and login overlays are not documented.
-- **Form field styling** for checkout, sign-up, and address forms is not present in the captured surfaces — only the search pill is documented.
-- **Bag and wishlist** icon-state variants (filled count badges) not visible in the captured pages.
-
-## Admin additions
-
-The base DESIGN.md documents storefront patterns only. The following admin-specific patterns extend it in the same flat, monochrome style. No decorative color; semantic color only for sale/success/info.
-
-### Data tables
-- Hairline row dividers: 1px solid {colors.hairline-soft} between rows; no vertical rules.
-- Sticky header row on {colors.canvas} with a bottom hairline.
-- Column headers: 12px, uppercase, {colors.mute}, font-weight 500, letter-spacing 0.05em.
-- Row hover: {colors.soft-cloud} surface; selected row: {colors.soft-cloud}.
-- Tables scroll horizontally on small screens; container has overflow-auto.
+Buttons may carry a single meaningful icon when it improves recognition, but do not put decorative icons in text buttons. Destructive actions use the sale-filled variant only after confirmation.
 
 ### Forms
-- Visible labels above fields in {typography.caption-md} {colors.ink}; never placeholder-only.
-- Inputs: 1px {colors.hairline} border, {colors.canvas} background, {rounded.md} radius, 40px height.
-- Focus: 2px solid {colors.ink} border (black focus ring); no colored glow.
-- Inline error text below field in {colors.sale}, {typography.caption-sm}; helper text in {colors.mute}.
-- Submit as {component.button-primary} pill; cancel as {component.button-secondary}.
 
-### Modals and drawers
-- Overlay: {colors.ink} at 40% opacity, no blur.
-- Panel: {colors.canvas}, 0 radius (or {rounded.md} for small dialogs), 1px {colors.hairline} border, no shadow.
-- Header title {typography.heading-lg}; body {typography.body-md}; footer actions right-aligned.
-- Drawers slide from right, full height, {colors.canvas}, hairline left border.
+**Input** — `{component.input}`
 
-### Confirm dialogs
-- Destructive actions require a confirm dialog: title, consequence text, cancel (secondary) + confirm (destructive) pills.
+- Canvas background, 1px hairline, 12px radius, 8px 12px padding, 36px height.
+- Focus: 1px ink border and 1px ink ring. No colored glow.
+- Error: sale border and sale helper text below the field, linked with `aria-describedby`.
+- Disabled: 50% opacity with a not-allowed cursor.
 
-### Toasts
-- Bottom-right, {colors.canvas} panel, 1px {colors.hairline} border, 0 radius, no shadow.
-- Semantic left border (4px) in {colors.success}/{colors.sale}/{colors.info} for status; text {colors.ink}.
+**Labels and help**
+
+- Labels sit above fields in `{typography.label-md}` ink. Required fields use an ink asterisk or the word “required”; do not rely on color alone.
+- Helper text uses `{typography.caption-md}` mute.
+- Placeholder text is supplementary; every field still needs a label.
+
+**Selects and textareas**
+
+- Selects use the same 36px height, 12px radius, and 1px hairline as inputs.
+- Textareas use 12px radius with a 20px minimum height and 8px 12px padding.
+- Long forms group related fields under a `{typography.heading-md}` section title with a hairline divider.
+
+### Data tables
+
+- Container: square, 1px hairline, canvas background, horizontal overflow on small screens.
+- Header: canvas background, 1px bottom hairline, `{typography.table-header}` mute, uppercase.
+- Rows: 1px `{colors.hairline}` dividers, no vertical rules.
+- Row hover: soft-cloud. Selected row: soft-cloud with an ink left bar if bulk actions are available.
+- Cells: `{typography.body-md}`; numeric and currency values align right and use tabular figures.
+- Empty state sits inside the table body with a centered message and one primary action.
+- Pagination sits below the table, right-aligned on desktop.
+- Row actions are icon buttons or a dropdown menu, not a crowded row of text links.
+
+### Cards and panels
+
+- Square, canvas background, 1px hairline, 20–24px padding, no shadow.
+- Title `{typography.heading-md}`; supporting text `{typography.caption-md}` mute.
+- Use cards for detail groups and stat summaries, not for every field.
+- Do not nest cards inside cards. Use hairline-separated sections inside a card instead.
+
+### Dialogs and drawers
+
+**Dialog** — `{component.dialog}`
+
+- Overlay: ink at 40% opacity, no blur.
+- Panel: canvas, 16px radius at tablet and desktop, square and full-screen on mobile, 1px hairline, 24px padding.
+- Title `{typography.display-md}`; body `{typography.body-md}`; footer actions right-aligned.
+- Focus moves into the dialog on open, is trapped while open, and returns to the trigger on close.
+- Destructive dialogs require a title, consequence text, Cancel, and a sale-filled Confirm action.
+
+**Drawer**
+
+- Slides from the right, full height, canvas background, 1px left hairline.
+- Used for filters, quick edits, and mobile navigation.
+- Same focus behavior as a dialog.
 
 ### Status badges
-- Pills ({rounded.full}) with tinted gray background ({colors.soft-cloud}) and semantic text color.
-- Sale: {colors.sale} text; success: {colors.success}; info: {colors.info}; neutral: {colors.mute}.
-- No solid colored backgrounds; tinted gray only.
+
+- Full pill, soft-cloud background, semantic text, `{typography.caption-md}`.
+- Success: success text. Sale: sale text. Warning: warning text. Info: info text. Neutral: mute text.
+- Never use a solid semantic fill. Never use color alone; include a label.
 
 ### Stat cards
-- Flat, 0 radius, 1px {colors.hairline} border, no shadow.
-- Large condensed number {typography.heading-xl} {colors.ink}; small gray label {typography.caption-sm} {colors.mute} above.
-- Icon in {colors.soft-cloud} tile, {colors.ink} glyph.
 
-### Sidebar nav
-- White ({colors.canvas}) background, 1px right hairline border.
-- Nav item: {colors.ink} text, {typography.body-strong}; hover surface {colors.soft-cloud}.
-- Active: {colors.ink} text + 2px left bar in {colors.ink}; soft gray background.
-- Collapses to drawer on mobile; touch targets at least 40px.
+- Square, canvas, 1px hairline, 20px padding.
+- Label above in `{typography.caption-md}` mute; value below in `{typography.stat-value}` ink.
+- Optional delta uses success or sale text with an arrow glyph and a sign.
+- Icon sits in a soft-cloud square tile with an ink glyph.
 
-### Top bar
-- {colors.canvas} background, 1px bottom hairline, 56px height.
-- Breadcrumbs {typography.caption-md} {colors.mute}; account menu + theme toggle right.
+### Sidebar and top bar
 
-### Empty / loading / error states
-- Gray skeletons ({colors.soft-cloud}) with animate-pulse; no spinners where avoidable.
-- Empty state: centered icon in {colors.mute}, title {typography.heading-md}, body {typography.body-md} {colors.mute}, primary CTA pill.
-- Error state: {colors.sale} icon + message, retry pill.
+**Sidebar**
 
-### Responsive
-- Sidebar becomes a drawer below tablet; tables scroll horizontally; touch targets at least 40px.
-- Section spacing {spacing.section} desktop, 32px tablet, 24px mobile.
+- Canvas background, 1px right hairline, fixed on desktop.
+- Nav rows use `{component.sidebar-item}` with a 12px radius, 8px padding, 14px Inter text.
+- Hover: soft-cloud. Active: soft-cloud with a 2px ink left bar and 600 weight.
+- Collapses to a drawer below 1024px. Icon-only collapse keeps 40px targets and tooltips.
 
-## Admin font substitution (proprietary display fonts)
+**Top bar**
 
-The proprietary display fonts (Futura ND / Helvetica Now) are not used. Substitutes:
-- Display headlines (uppercase, tight line-height): Jost (free, Google Fonts; geometric sans based on Futura) at the same sizes/weights.
-- UI text: Inter (free, Google Fonts) at weights 400/500/600/700.
+- Canvas background, 1px bottom hairline, 56px height.
+- Breadcrumbs in `{typography.caption-md}` mute, separated by slashes.
+- Account menu and theme control sit on the right.
+- Mobile shows the sidebar trigger, page title, and account menu; hide breadcrumbs when space is tight.
 
-Documented here per project requirement. No other font changes.
+### Feedback and states
+
+- Toasts: square canvas panel, 1px hairline, no shadow; semantic left border or icon. Bottom-right on desktop, bottom-center on mobile.
+- Loading: soft-cloud skeletons with `animate-pulse`. Use spinners only for short inline actions.
+- Empty: centered mute icon, `{typography.heading-md}` title, `{typography.body-md}` mute body, one primary pill.
+- Error: sale icon and message, ink retry pill, and a secondary support link if available.
+
+### Charts
+
+- Monochrome series with sale and success accents only.
+- Gridlines use `{colors.hairline}`. Axis labels use `{typography.caption-md}` mute.
+- Tooltips use canvas, 1px hairline, 12px radius, no shadow.
+- Always show units and a legend when more than one series is present.
+
+## Do's and don'ts
+
+### Do
+
+- Use square containers for tables, cards, media, and stats.
+- Use pills for buttons, badges, and chips only.
+- Keep table headers uppercase and tracked; keep cell text sentence case.
+- Use semantic color for status and feedback, not decoration.
+- Align numeric values right and use tabular figures.
+- Keep forms labeled, keyboard accessible, and explicit about errors.
+- Use 40px controls and 44px hit areas for touch-capable layouts.
+
+### Don't
+
+- Don't add shadows, gradients, glows, or blurred overlays.
+- Don't round table containers, cards, stat panels, or image wells.
+- Don't fill status badges with solid semantic colors.
+- Don't put decorative icons inside text buttons.
+- Don't use display type for table cells, labels, or body copy.
+- Don't hide labels behind placeholders.
+- Don't create nested cards or decorative empty space.
+
+## Responsive behavior
+
+| Name         | Width       | Key changes                                                                   |
+| ------------ | ----------- | ----------------------------------------------------------------------------- |
+| Mobile       | < 640px     | Single-column stats, full-screen dialogs, horizontal table scroll, drawer nav |
+| Small tablet | 640–767px   | 2-column stats, stacked detail panels, drawer nav                             |
+| Tablet       | 768–1023px  | 2-column stats, visible secondary columns, drawer nav below 1024px            |
+| Desktop      | 1024–1399px | Fixed sidebar, 4-column stats, full tables                                    |
+| Wide         | 1400px+     | Main content grows; tables keep comfortable column widths                     |
+
+Collapsing rules:
+
+- Sidebar becomes a drawer below 1024px.
+- Stat grids step 4 → 2 → 1.
+- Detail columns stack below 1024px.
+- Tables scroll horizontally instead of hiding columns; keep the primary identifier column sticky when possible.
+- Dialogs become full-screen sheets on mobile.
+- Toolbars wrap actions and move secondary actions into a menu.
+
+## Iteration guide
+
+1. Start from the page's primary task: list, inspect, edit, or act.
+2. Use an existing table, card, form, dialog, or status pattern before adding a new one.
+3. Keep containers square and controls on the 0/6/12/16/full radius scale.
+4. Use Jost for display and Inter for everything operational.
+5. Check the empty, loading, error, and permission-denied states.
+6. Verify keyboard order, focus return, labels, error associations, and table scrolling.
+7. Run the design-doc lint after editing tokens or component references.
+
+## Known gaps
+
+- This document covers the admin shell and shared patterns. Individual feature pages may add composition rules but should not add new visual primitives.
+- Email templates are a separate inline-styled surface and are not documented here.
+- Dark mode tokens exist in `admin/src/app/globals.css`, but the default product direction is light mode.
+- Chart specifications cover color and framing; chart-type selection is left to the feature.
+
+## Implementation notes
+
+- Tokens live in `admin/src/app/globals.css`. The admin radius scale is `--radius-sm: 0.375rem`, `--radius-md: 0.75rem`, `--radius-lg: 1rem`; `rounded-full` is used directly for pills.
+- `Card` and table containers use `rounded-none`. Do not wrap them in a rounded parent.
+- `Input`, `Select`, and `Textarea` use `rounded-md` (12px) and `h-9` (36px). Buttons use `rounded-full` and `h-10` (40px).
+- `Dialog` uses `sm:rounded-lg` (16px) and is square below the `sm` breakpoint.
+- `DropdownMenu` items use `rounded-sm` (6px); sidebar navigation rows use `rounded-md` (12px).
+- Status badges use `Badge` with `rounded-full`; keep the fill neutral and change only the text color.
+- Admin pages are server components where possible; interactive dialogs and forms are client components. Keep data fetching in server components and mutations in small client actions.

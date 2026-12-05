@@ -1,10 +1,16 @@
-import type { ReactNode } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
-import { motion } from "motion/react";
+type FadeDirection = "up" | "left" | "right";
 
 type FadeProps = {
   children: ReactNode;
-  direction?: "up" | "left" | "right";
+  direction?: FadeDirection;
   delay?: number;
   duration?: number;
   distance?: number;
@@ -13,6 +19,44 @@ type FadeProps = {
   ease?: [number, number, number, number];
   className?: string;
 };
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function getTransform(direction: FadeDirection, distance: number) {
+  if (direction === "left") return `translate3d(-${distance}px, 0, 0)`;
+  if (direction === "right") return `translate3d(${distance}px, 0, 0)`;
+  return `translate3d(0, ${distance}px, 0)`;
+}
+
+function getFadeStyle({
+  visible,
+  reducedMotion,
+  direction,
+  distance,
+  duration,
+  delay,
+  easing,
+}: {
+  visible: boolean;
+  reducedMotion: boolean;
+  direction: FadeDirection;
+  distance: number;
+  duration: number;
+  delay: number;
+  easing: string;
+}): CSSProperties {
+  if (reducedMotion) return { opacity: 1 };
+
+  return {
+    opacity: visible ? 1 : 0,
+    transform: visible
+      ? "translate3d(0, 0, 0)"
+      : getTransform(direction, distance),
+    transition: `opacity ${duration}s ${easing} ${delay}s, transform ${duration}s ${easing} ${delay}s`,
+  };
+}
 
 export function Fade({
   children,
@@ -25,36 +69,66 @@ export function Fade({
   ease = [0.22, 1, 0.36, 1],
   className = "",
 }: FadeProps) {
-  const getInitial = () => {
-    switch (direction) {
-      case "left":
-        return { opacity: 0, x: -distance };
-      case "right":
-        return { opacity: 0, x: distance };
-      default:
-        return { opacity: 0, y: distance };
-    }
-  };
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(prefersReducedMotion);
+  const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
 
-  const getAnimate = () => {
-    return direction === "left" || direction === "right"
-      ? { opacity: 1, x: 0 }
-      : { opacity: 1, y: 0 };
-  };
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const handleChange = (event: MediaQueryListEvent) => {
+      setReducedMotion(event.matches);
+    };
+
+    setReducedMotion(media.matches);
+    media.addEventListener("change", handleChange);
+
+    return () => media.removeEventListener("change", handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setVisible(true);
+      return;
+    }
+
+    const node = ref.current;
+
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          if (once) observer.disconnect();
+        } else if (!once) {
+          setVisible(false);
+        }
+      },
+      { rootMargin: margin }
+    );
+
+    observer.observe(node);
+
+    return () => observer.disconnect();
+  }, [margin, once, reducedMotion]);
+
+  const easing = `cubic-bezier(${ease.join(",")})`;
+  const style = getFadeStyle({
+    visible,
+    reducedMotion,
+    direction,
+    distance,
+    duration,
+    delay,
+    easing,
+  });
 
   return (
-    <motion.div
-      initial={getInitial()}
-      whileInView={getAnimate()}
-      viewport={{ once, margin }}
-      transition={{
-        delay,
-        duration,
-        ease,
-      }}
-      className={className}
-    >
+    <div ref={ref} style={style} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }

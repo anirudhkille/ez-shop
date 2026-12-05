@@ -54,7 +54,7 @@ export const productStudioOutputSchema = z.object({
 export type ProductStudioInput = z.infer<typeof productStudioInputSchema>;
 export type ProductStudioOutput = z.infer<typeof productStudioOutputSchema>;
 
-export const assistantMessageSchema = z.object({
+const assistantMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
   content: z.string().trim().min(1).max(1_000),
 });

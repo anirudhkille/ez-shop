@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { Link } from "react-router";
 
@@ -99,9 +99,8 @@ export function OrderList({
 }: OrderListProps) {
   const [filter, setFilter] = useState<TOrderStatusFilter>("all");
 
-  const visibleOrders = useMemo(
-    () => orders.filter((order) => matchesStatusFilter(order, filter)),
-    [orders, filter]
+  const visibleOrders = orders.filter((order) =>
+    matchesStatusFilter(order, filter)
   );
 
   if (isLoading) {

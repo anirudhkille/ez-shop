@@ -8,7 +8,7 @@ import { PageHeading } from "@/components/shared/page-heading";
 
 import { ProductTable } from "@/features/products/product-table";
 
-import type { IPaginatedResponse, IProduct } from "@/types";
+import type { ICategory, IPaginatedResponse, IProduct } from "@/types";
 
 export const metadata = {
   title: "Products | Dashboard - EZ Shop Admin",
@@ -21,6 +21,7 @@ interface PageProps {
     search?: string;
     publish?: string;
     gender?: string;
+    category?: string;
   }>;
 }
 
@@ -33,14 +34,19 @@ export default async function Page({ searchParams }: PageProps) {
     page: String(page),
     limit: String(limit),
   });
-  for (const key of ["search", "publish", "gender"] as const) {
+  for (const key of ["search", "publish", "gender", "category"] as const) {
     if (sp[key]) query.set(key, sp[key]!);
   }
 
-  const data = await serverFetch(`/api/product?${query.toString()}`, {
-    cache: "no-store",
-  });
+  const [data, categoriesResponse] = await Promise.all([
+    serverFetch(`/api/product?${query.toString()}`, {
+      cache: "no-store",
+    }),
+    serverFetch("/api/category?page=1&limit=100", { cache: "no-store" }),
+  ]);
   const posts: IPaginatedResponse<IProduct> = await data.json();
+  const categories: IPaginatedResponse<ICategory> =
+    await categoriesResponse.json();
 
   return (
     <div className="space-y-5">
@@ -51,7 +57,11 @@ export default async function Page({ searchParams }: PageProps) {
       />
 
       <Separator />
-      <ProductTable data={posts.data || []} pagination={posts.pagination} />
+      <ProductTable
+        data={posts.data || []}
+        pagination={posts.pagination}
+        categories={categories.data || []}
+      />
     </div>
   );
 }

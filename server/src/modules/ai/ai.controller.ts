@@ -26,7 +26,7 @@ export const postProductStudio = asyncHandler(
   },
 );
 
-export const writeSseEvent = (res: Response, event: string, data: unknown) => {
+const writeSseEvent = (res: Response, event: string, data: unknown) => {
   if (res.writableEnded || res.destroyed) return;
 
   res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);

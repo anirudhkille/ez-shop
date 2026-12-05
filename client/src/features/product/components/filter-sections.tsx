@@ -78,6 +78,8 @@ function PriceRangeFilter({ filters, onChange, variant }: SectionProps) {
         </div>
         <input
           type="range"
+          aria-label="Maximum price"
+          aria-valuetext={`₹${filters.priceRange[1]}`}
           min={PRICE_MIN}
           max={priceMax}
           step={PRICE_STEP}

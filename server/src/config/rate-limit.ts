@@ -18,7 +18,7 @@ export interface RateLimiterOptions {
   skip?: (req: Request) => boolean;
 }
 
-export interface RateLimiterLogger {
+interface RateLimiterLogger {
   warn: (payload: Record<string, unknown>, message?: string) => void;
 }
 

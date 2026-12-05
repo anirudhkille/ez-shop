@@ -1,7 +1,7 @@
 import { logger } from "@/config/logger";
 import { redis } from "@/config/redis";
 
-export type RedisHealthStatus = "ok" | "unavailable" | "disabled";
+type RedisHealthStatus = "ok" | "unavailable" | "disabled";
 
 export interface RedisHealthResult {
   status: RedisHealthStatus;

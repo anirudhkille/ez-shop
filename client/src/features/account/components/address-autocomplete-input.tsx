@@ -12,8 +12,6 @@ import {
   type TResolvedAddressFields,
 } from "./address-autocomplete-combobox";
 
-export type { TResolvedAddressFields };
-
 type AddressAutocompleteInputProps<T extends FieldValues> = {
   name: Path<T>;
   control: Control<T>;
@@ -45,12 +43,20 @@ function AddressAutocompleteInput<T extends FieldValues>({
             onChange={field.onChange}
             onBlur={field.onBlur}
             invalid={fieldState.invalid}
+            describedBy={
+              fieldState.invalid ? `${String(name)}-error` : undefined
+            }
             placeholder={placeholder}
             className={className}
             onSelectAddress={onSelectAddress}
           />
 
-          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          {fieldState.invalid && (
+            <FieldError
+              id={`${String(name)}-error`}
+              errors={[fieldState.error]}
+            />
+          )}
         </Field>
       )}
     />
