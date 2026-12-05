@@ -16,6 +16,7 @@ export type TAddress = {
 export const PROFILE_VIEWS = [
   "overview",
   "orders",
+  "returns",
   "saved",
   "settings",
 ] as const;

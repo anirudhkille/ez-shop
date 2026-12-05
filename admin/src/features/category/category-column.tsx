@@ -22,7 +22,7 @@ export const columns: AdminColumnDef<ICategory>[] = [
         width={48}
         src={(row.getValue("image") as string) || ""}
         alt="Category"
-        className="h-12 w-12 rounded-md object-cover"
+        className="h-12 w-12 rounded-none object-cover"
       />
     ),
   },

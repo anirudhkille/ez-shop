@@ -1,6 +1,13 @@
 import React from "react";
 
-import { IndianRupee, Package, ShoppingCart, Users } from "lucide-react";
+import {
+  IndianRupee,
+  Package,
+  RotateCcw,
+  ShoppingCart,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 
 import { MAX_PAGE_SIZE } from "@/lib/pagination";
 import { serverFetch } from "@/lib/server-api";
@@ -25,6 +32,9 @@ const PAGE_SIZE = MAX_PAGE_SIZE;
 type OrderStats = {
   totalOrders: number;
   totalRevenue: number;
+  grossRevenue?: number;
+  refundedRevenue?: number;
+  netRevenue?: number;
   paidOrders: number;
   pendingOrders: number;
   failedOrders: number;
@@ -60,18 +70,37 @@ function pageTotal(page: {
   return page.pagination?.total ?? page.data?.length;
 }
 
+function firstNumber(...values: Array<number | undefined>) {
+  return values.find((value) => typeof value === "number") ?? 0;
+}
+
 function buildStats({ products, orders, users, stats }: DashboardData) {
   const ordersList: IOrder[] = orders.data || [];
   const productsList: IProduct[] = products.data || [];
+
+  // The stats endpoint reports net revenue and breaks it down. Fall back to
+  // totalRevenue when an older server has not shipped the new fields yet.
+  const grossRevenue = firstNumber(
+    stats.data?.grossRevenue,
+    stats.data?.totalRevenue
+  );
+  const refundedRevenue = firstNumber(stats.data?.refundedRevenue);
+  const netRevenue = firstNumber(
+    stats.data?.netRevenue,
+    stats.data?.totalRevenue,
+    grossRevenue - refundedRevenue
+  );
 
   // Counts come from the server aggregates — the list endpoints cap `limit`
   // at 100, so summing a client-side page would under-report. Revenue is
   // aggregated over every paid order, not just the current page.
   return {
-    totalProducts: pageTotal(products) ?? productsList.length,
-    totalOrders: stats.data?.totalOrders ?? pageTotal(orders) ?? 0,
-    totalUsers: pageTotal(users) ?? 0,
-    totalRevenue: stats.data?.totalRevenue ?? 0,
+    totalProducts: firstNumber(pageTotal(products), productsList.length),
+    totalOrders: firstNumber(stats.data?.totalOrders, pageTotal(orders)),
+    totalUsers: firstNumber(pageTotal(users)),
+    grossRevenue,
+    refundedRevenue,
+    netRevenue,
     orders: ordersList,
     products: productsList,
   };
@@ -87,11 +116,17 @@ async function getStats() {
       totalProducts: 0,
       totalOrders: 0,
       totalUsers: 0,
-      totalRevenue: 0,
+      grossRevenue: 0,
+      refundedRevenue: 0,
+      netRevenue: 0,
       orders: [] as IOrder[],
       products: [] as IProduct[],
     };
   }
+}
+
+function formatRevenue(value: number) {
+  return `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 }
 
 export default async function DashboardPage() {
@@ -114,11 +149,19 @@ export default async function DashboardPage() {
       icon: Users,
     },
     {
-      title: "Total Revenue",
-      value: `₹${stats.totalRevenue.toLocaleString("en-IN", {
-        maximumFractionDigits: 0,
-      })}`,
+      title: "Gross Revenue",
+      value: formatRevenue(stats.grossRevenue),
       icon: IndianRupee,
+    },
+    {
+      title: "Refunded",
+      value: formatRevenue(stats.refundedRevenue),
+      icon: RotateCcw,
+    },
+    {
+      title: "Net Revenue",
+      value: formatRevenue(stats.netRevenue),
+      icon: TrendingUp,
       highlight: true,
     },
   ];
@@ -134,14 +177,11 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {cards.map((card) => {
           const Icon = card.icon;
           return (
-            <Card
-              key={card.title}
-              className="border-border"
-            >
+            <Card key={card.title} className="border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="font-body text-xs font-medium tracking-wider text-muted-foreground uppercase">
                   {card.title}

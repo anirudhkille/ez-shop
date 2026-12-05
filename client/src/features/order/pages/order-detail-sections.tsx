@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Link } from "react-router";
 
 import { CreditCard, Download, MapPin, Truck, Wallet } from "lucide-react";
@@ -73,11 +75,13 @@ export function OrderHeader({
   orderId,
   downloading,
   onDownload,
+  returnAction,
 }: {
   order: NonNullable<ReturnType<typeof useOrderDetail>["data"]>["data"];
   orderId: string;
   downloading: boolean;
   onDownload: (id: string) => void;
+  returnAction?: ReactNode;
 }) {
   return (
     <div className="mt-4 mb-8 flex flex-wrap items-start justify-between gap-4">
@@ -100,6 +104,7 @@ export function OrderHeader({
           status={order.orderStatus}
           awaitingPayment={isAwaitingPayment(order)}
         />
+        {returnAction}
         <Link
           to={`/track-order?orderId=${order._id}`}
           className="border-brand-border text-muted-foreground hover:border-brand-orange/50 hover:text-brand-orange font-body inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-colors"

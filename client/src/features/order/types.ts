@@ -7,6 +7,7 @@ export type TOrder = {
 };
 
 export type TOrderProduct = {
+  _id?: string;
   product:
     | string
     | {
@@ -17,6 +18,7 @@ export type TOrderProduct = {
       };
   quantity: number;
   price: number;
+  variantId?: string;
   size?: string;
 };
 
@@ -53,4 +55,10 @@ export type TOrderDetail = TOrderSummary & {
   name?: string;
   email?: string;
   phone?: string;
+  /** Owner id used to gate customer-initiated returns. */
+  user?: string;
+  deliveredAt?: string;
+  updatedAt?: string;
+  refundedAmount?: number;
+  returnedByLine?: Record<string, number>;
 };

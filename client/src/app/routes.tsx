@@ -49,6 +49,10 @@ const DeliveryAddresses = lazy(
 const OrdersPanel = lazy(() => import("@/features/order/pages/orders-panel"));
 const OrderDetail = lazy(() => import("@/features/order/pages/order-detail"));
 const TrackOrder = lazy(() => import("@/features/order/pages/track-order"));
+const ReturnsList = lazy(() => import("@/features/returns/pages/returns-list"));
+const ReturnDetail = lazy(
+  () => import("@/features/returns/pages/return-detail")
+);
 const Returns = lazy(() => import("@/features/policies/pages/returns"));
 const ShippingInfo = lazy(
   () => import("@/features/policies/pages/shipping-info")
@@ -80,10 +84,12 @@ export function AppRoutes() {
           <Route path="/account" element={<Profile />}>
             <Route index element={<OverviewPanel />} />
             <Route path="orders" element={<OrdersPanel />} />
+            <Route path="returns" element={<ReturnsList />} />
             <Route path="saved" element={<SavedPanel />} />
             <Route path="settings" element={<SettingsPanel />} />
           </Route>
           <Route path="/account/orders/:orderId" element={<OrderDetail />} />
+          <Route path="/account/returns/:returnId" element={<ReturnDetail />} />
           <Route path="/account/addresses" element={<DeliveryAddresses />} />
           <Route path="/account/password" element={<UpdatePassword />} />
         </Route>

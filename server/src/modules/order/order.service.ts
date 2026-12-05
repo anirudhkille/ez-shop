@@ -2,6 +2,8 @@ import * as cartRepository from "@/modules/cart/cart.repository";
 import type mongoose from "mongoose";
 import { env } from "@/config/env.config";
 import * as orderRepository from "@/modules/order/order.repository";
+import * as returnRepository from "@/modules/return/return.repository";
+import { blocksOrderDeletion } from "@/modules/return/return.eligibility";
 import {
   claimStock,
   createPricedOrder,
@@ -100,11 +102,28 @@ export const getOrderStats = async () => {
     orderRepository.countDocuments(),
   ]);
 
-  const paid = byStatus.paid ?? { revenue: 0, count: 0 };
+  return computeOrderStats(byStatus, totalOrders);
+};
+
+export const computeOrderStats = (
+  byStatus: Record<
+    string,
+    { revenue: number; refunded?: number; count: number }
+  >,
+  totalOrders: number,
+) => {
+  const paid = byStatus.paid ?? { revenue: 0, refunded: 0, count: 0 };
+  const grossRevenue = paid.revenue;
+  const refundedRevenue = paid.refunded ?? 0;
+  const netRevenue = Math.round((grossRevenue - refundedRevenue) * 100) / 100;
 
   return {
     totalOrders,
-    totalRevenue: paid.revenue,
+    // Kept for existing admin consumers; it now reports net revenue.
+    totalRevenue: netRevenue,
+    grossRevenue,
+    refundedRevenue,
+    netRevenue,
     paidOrders: paid.count,
     pendingOrders: byStatus.pending?.count ?? 0,
     failedOrders: byStatus.failed?.count ?? 0,
@@ -156,7 +175,13 @@ export const getOrderById = async (id: string, user?: Express.User) => {
 
   if (!isOrderAccessible(order, user)) throw new AppError("Access denied", 403);
 
-  return order;
+  const returnedByLine = await returnRepository.getReturnedQuantityByLine(id);
+  const plainOrder =
+    typeof (order as { toObject?: unknown }).toObject === "function"
+      ? (order as { toObject: () => Record<string, unknown> }).toObject()
+      : (order as unknown as Record<string, unknown>);
+
+  return { ...plainOrder, returnedByLine };
 };
 
 export const placeGuestCODOrder = async (body: GuestCheckoutBody) => {
@@ -189,7 +214,21 @@ export const updateOrder = async (
   id: string,
   body: Partial<Pick<IOrder, "orderStatus" | "paymentStatus">>,
 ) => {
-  const order = await orderRepository.findByIdAndUpdate(id, body);
+  const existing = await orderRepository.findById(id);
+
+  if (!existing) {
+    throw new AppError("Order not found", 404);
+  }
+
+  const updates: Partial<IOrder> = { ...body };
+
+  // The first delivery time is an immutable fact; moving the status back to
+  // shipped must not clear it. The client cannot set it.
+  if (body.orderStatus === "delivered" && !existing.deliveredAt) {
+    updates.deliveredAt = new Date();
+  }
+
+  const order = await orderRepository.findByIdAndUpdate(id, updates);
 
   if (!order) {
     throw new AppError("Order not found", 404);
@@ -199,6 +238,16 @@ export const updateOrder = async (
 };
 
 export const deleteOrder = async (id: string) => {
+  const activeReturns = await returnRepository.countActiveByOrder(id);
+
+  if (blocksOrderDeletion(activeReturns)) {
+    throw new AppError(
+      "Order has active returns and cannot be deleted",
+      409,
+      "ORDER_HAS_RETURNS",
+    );
+  }
+
   const order = await orderRepository.deleteById(id);
 
   if (!order) {

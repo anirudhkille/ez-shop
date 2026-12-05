@@ -28,7 +28,7 @@ export const columns: AdminColumnDef<IProduct>[] = [
           width={48}
           src={src}
           alt="Product"
-          className="h-12 w-12 rounded-md object-cover"
+          className="h-12 w-12 rounded-none object-cover"
         />
       ) : null;
     },

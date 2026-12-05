@@ -5,6 +5,10 @@ import {
   markOrderPaid,
   markOrderPaymentFailed,
 } from "@/modules/order/order.payment";
+import {
+  isStripeRefundEventType,
+  reconcileStripeRefundEvent,
+} from "@/modules/return/return.refund";
 import { env } from "@/config/env.config";
 import { Sentry, sentryEnabled } from "@/config/sentry";
 import { processStripeEvent } from "@/webhook/stripe-event.service";
@@ -32,29 +36,92 @@ const orderIdFromEvent = (event: Stripe.Event) => {
       };
       return orderIdFrom(intent.metadata) ?? null;
     }
+    case "refund.created":
+    case "refund.updated":
+    case "refund.failed": {
+      const refund = event.data.object as unknown as {
+        metadata?: Record<string, string>;
+      };
+      return orderIdFrom(refund.metadata) ?? null;
+    }
+    case "charge.refunded": {
+      const charge = event.data.object as unknown as {
+        metadata?: Record<string, string>;
+      };
+      return orderIdFrom(charge.metadata) ?? null;
+    }
     default:
       return null;
   }
 };
 
-const handleStripeEvent = async (event: Stripe.Event, orderId: string) => {
+const handleStripeEvent = async (event: Stripe.Event) => {
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object as unknown as {
         payment_intent?: string | null;
+        metadata?: Record<string, string>;
       };
-      await markOrderPaid(orderId, session.payment_intent);
+      const orderId = orderIdFrom(session.metadata);
+
+      if (orderId) await markOrderPaid(orderId, session.payment_intent);
       break;
     }
     case "payment_intent.succeeded": {
-      const intent = event.data.object as unknown as { id: string };
-      await markOrderPaid(orderId, intent.id);
+      const intent = event.data.object as unknown as {
+        id: string;
+        metadata?: Record<string, string>;
+      };
+      const orderId = orderIdFrom(intent.metadata);
+
+      if (orderId) await markOrderPaid(orderId, intent.id);
       break;
     }
     // Abandoned session and refused card have the same outcome: no money.
     case "checkout.session.expired":
     case "payment_intent.payment_failed": {
-      await markOrderPaymentFailed(orderId);
+      const intent = event.data.object as unknown as {
+        metadata?: Record<string, string>;
+      };
+      const orderId = orderIdFrom(intent.metadata);
+
+      if (orderId) await markOrderPaymentFailed(orderId);
+      break;
+    }
+    case "refund.created":
+    case "refund.updated":
+    case "refund.failed": {
+      await reconcileStripeRefundEvent({
+        eventId: event.id,
+        eventType: event.type,
+        refund: event.data.object as unknown as {
+          id: string;
+          status: string;
+          amount: number;
+          metadata?: Record<string, string> | null;
+        },
+      });
+      break;
+    }
+    case "charge.refunded": {
+      const charge = event.data.object as unknown as {
+        refunds?: {
+          data?: {
+            id: string;
+            status: string;
+            amount: number;
+            metadata?: Record<string, string> | null;
+          }[];
+        };
+      };
+
+      for (const refund of charge.refunds?.data ?? []) {
+        await reconcileStripeRefundEvent({
+          eventId: event.id,
+          eventType: event.type,
+          refund,
+        });
+      }
       break;
     }
     default:
@@ -64,7 +131,7 @@ const handleStripeEvent = async (event: Stripe.Event, orderId: string) => {
 
 const reportWebhookError = (
   event: Stripe.Event,
-  orderId: string,
+  orderId: string | null,
   error: unknown,
 ) => {
   if (!sentryEnabled) return;
@@ -73,7 +140,7 @@ const reportWebhookError = (
     scope.setTag("route", "/webhook");
     scope.setTag("stripeEventId", event.id);
     scope.setTag("stripeEventType", event.type);
-    scope.setTag("orderId", orderId);
+    if (orderId) scope.setTag("orderId", orderId);
     Sentry.captureException(error);
   });
 };
@@ -97,13 +164,14 @@ router.post(
     }
 
     const orderId = orderIdFromEvent(event);
+    const refundEvent = isStripeRefundEventType(event.type);
 
-    if (!orderId) return res.status(200).send("OK");
+    if (!orderId && !refundEvent) return res.status(200).send("OK");
 
     try {
       const result = await processStripeEvent(
-        { id: event.id, type: event.type, orderId },
-        () => handleStripeEvent(event, orderId),
+        { id: event.id, type: event.type, orderId: orderId ?? undefined },
+        () => handleStripeEvent(event),
       );
 
       if (result === "in-progress") {

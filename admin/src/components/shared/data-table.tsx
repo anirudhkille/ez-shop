@@ -31,6 +31,7 @@ interface DataTableProps<TData extends RowData> {
   pagination?: IPagination;
   emptyMessage?: string;
   toolbar?: React.ReactNode;
+  onRowClick?: (row: TData) => void;
 }
 
 export function DataTable<TData extends RowData>({
@@ -39,6 +40,7 @@ export function DataTable<TData extends RowData>({
   pagination,
   emptyMessage = "No results.",
   toolbar,
+  onRowClick,
 }: DataTableProps<TData>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -68,7 +70,7 @@ export function DataTable<TData extends RowData>({
     <div className={toolbar ? "w-full space-y-3" : "w-full"}>
       {toolbar}
 
-      <div className="rounded-md border">
+      <div className="overflow-hidden rounded-none border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -94,6 +96,18 @@ export function DataTable<TData extends RowData>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
+                  className={onRowClick ? "cursor-pointer" : undefined}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onClick={
+                    onRowClick ? () => onRowClick(row.original) : undefined
+                  }
+                  onKeyDown={
+                    onRowClick
+                      ? (event) => {
+                          if (event.key === "Enter") onRowClick(row.original);
+                        }
+                      : undefined
+                  }
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>

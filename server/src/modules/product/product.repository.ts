@@ -97,6 +97,37 @@ export const decrementStock = async (
   return await Product.updateOne({ _id: id }, { $inc: { stock: -quantity } });
 };
 
+/** Atomic product-level restock. The inverse of `decrementStock`. */
+export const incrementStock = async (
+  id: string | Types.ObjectId,
+  quantity: number,
+) => {
+  return await Product.updateOne({ _id: id }, { $inc: { stock: quantity } });
+};
+
+/** Atomic variant-size restock, targeting the exact nested stock field. */
+export const incrementSizeStock = async (
+  id: string | Types.ObjectId,
+  variantId: string,
+  size: string,
+  quantity: number,
+) => {
+  return await Product.updateOne(
+    {
+      _id: id,
+      "variants._id": variantId,
+      "variants.sizes.size": size,
+    },
+    { $inc: { "variants.$[variant].sizes.$[size].stock": quantity } },
+    {
+      arrayFilters: [
+        { "variant._id": new Types.ObjectId(variantId) },
+        { "size.size": size },
+      ],
+    },
+  );
+};
+
 export const findByIdAndUpdate = async (
   id: string | Types.ObjectId,
   data: UpdateQuery<IProduct>,

@@ -5,6 +5,7 @@ import {
   LogOut,
   type LucideIcon,
   Package,
+  RotateCcw,
   Settings,
   User,
 } from "lucide-react";
@@ -26,6 +27,7 @@ type NavItem = {
 const navItems: NavItem[] = [
   { view: "overview", label: "Overview", icon: User },
   { view: "orders", label: "Orders", icon: Package },
+  { view: "returns", label: "Returns", icon: RotateCcw },
   { view: "saved", label: "Wishlist", icon: Heart },
   { view: "settings", label: "Settings", icon: Settings },
 ];

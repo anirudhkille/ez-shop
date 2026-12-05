@@ -42,7 +42,7 @@ export function groupByDate(orders: IOrder[]): TrendPoint[] {
   for (const order of orders) {
     const date = new Date(order.createdAt).toISOString().split("T")[0];
     const current = map.get(date) || { revenue: 0, orders: 0 };
-    current.revenue += order.totalAmount || 0;
+    current.revenue += (order.totalAmount || 0) - (order.refundedAmount || 0);
     current.orders += 1;
     map.set(date, current);
   }

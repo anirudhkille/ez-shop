@@ -33,7 +33,7 @@ function RevenueTrendCard({ data }: { data: TrendPoint[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm font-medium">Revenue Trend</CardTitle>
+        <CardTitle className="text-sm font-medium">Net Revenue Trend</CardTitle>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={240}>
@@ -61,7 +61,10 @@ function RevenueTrendCard({ data }: { data: TrendPoint[] }) {
               width={60}
             />
             <Tooltip
-              formatter={(value) => [formatINR(Number(value) || 0), "Revenue"]}
+              formatter={(value) => [
+                formatINR(Number(value) || 0),
+                "Net revenue",
+              ]}
               labelClassName="font-medium"
               contentStyle={TOOLTIP_STYLE}
             />
