@@ -22,7 +22,7 @@ export default function AuthLayout({
   children,
 }: AuthProps) {
   return (
-    <div className="flex h-screen items-center justify-center px-3">
+    <main className="flex h-screen items-center justify-center px-3">
       <Card className="w-full max-w-sm py-5">
         <CardHeader className="text-center">
           <div className="mb-5 flex w-full items-center justify-center">
@@ -33,6 +33,6 @@ export default function AuthLayout({
         </CardHeader>
         <CardContent>{children}</CardContent>
       </Card>
-    </div>
+    </main>
   );
 }

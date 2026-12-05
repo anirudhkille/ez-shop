@@ -119,6 +119,23 @@
   box-shadow: none;
 }
 
+/* Mobile toasts centre horizontally and stay inside the viewport. */
+@media (width < 640px) {
+  [data-sonner-toaster][data-x-position="right"] {
+    right: auto;
+    left: 50%;
+    width: calc(100% - 2rem);
+    max-width: 356px;
+    transform: translateX(-50%);
+  }
+
+  [data-sonner-toaster][data-x-position="right"] [data-sonner-toast] {
+    right: 0;
+    left: 0;
+    width: 100%;
+  }
+}
+
 /* The leading status icon carries the type colour. */
 [data-sonner-toast][data-type="success"] [data-icon] {
   color: hsl(var(--toast-success));
@@ -178,7 +195,7 @@
   @apply transition-colors duration-200 ease-out;
 
   &:hover {
-    @apply border-brand-border bg-muted/40;
+    @apply border-foreground/30;
   }
 }
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { Link } from "react-router";
 
-import { ArrowLeft, Edit2, MapPin, Plus, Trash2 } from "lucide-react";
+import { Edit2, MapPin, Trash2 } from "lucide-react";
 
 import type { TAddress } from "@/features/account";
 import { Container } from "@/shared/components/container";
@@ -118,9 +118,9 @@ export default function DeliveryAddresses() {
       <Container className="mt-10 max-w-4xl space-y-5 px-5 py-16 sm:px-8 md:space-y-8 md:px-10">
         <Link
           to="/account"
-          className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center gap-1 text-sm transition-colors"
+          className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center text-sm transition-colors"
         >
-          <ArrowLeft size={14} /> Back to Account
+          Back to Account
         </Link>
         <div className="mt-2 flex items-center justify-between">
           <h1 className="font-display text-foreground text-3xl font-black uppercase">
@@ -131,9 +131,9 @@ export default function DeliveryAddresses() {
               setSelectedAddress(null);
               setOpen("new");
             }}
-            className="bg-brand-orange hover:bg-brand-orange/90 gap-2 rounded-xl text-white"
+            className="bg-brand-orange hover:bg-brand-orange/90 rounded-full text-white"
           >
-            <Plus size={16} /> Add New
+            Add New
           </Button>
         </div>
 
@@ -146,9 +146,9 @@ export default function DeliveryAddresses() {
             <Button
               onClick={() => setOpen("new")}
               variant="outline"
-              className="gap-2 rounded-xl"
+              className="rounded-full"
             >
-              <Plus size={16} /> Add Address
+              Add Address
             </Button>
           </div>
         ) : (

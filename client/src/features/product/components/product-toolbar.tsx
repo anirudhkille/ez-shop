@@ -1,4 +1,4 @@
-import { ChevronDown, Settings2 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -50,15 +50,14 @@ export function ProductToolbar({
       <div className="relative hidden gap-5 lg:flex">
         <button
           onClick={onToggleFilter}
-          className="border-brand-border bg-card font-body text-foreground hover:border-brand-orange/40 flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm transition-colors duration-150"
+          className="border-brand-border bg-card font-body text-foreground hover:border-brand-orange/40 flex items-center rounded-full border px-4 py-2.5 text-sm transition-colors duration-150"
         >
           {showFilter ? "Hide" : "Show"} Filters
-          <Settings2 size={20} strokeWidth={1.5} />
         </button>
 
         <button
           onClick={onToggleSort}
-          className="border-brand-border bg-card font-body text-foreground hover:border-brand-orange/40 flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm transition-colors duration-150"
+          className="border-brand-border bg-card font-body text-foreground hover:border-brand-orange/40 flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm transition-colors duration-150"
         >
           <span className="text-muted-foreground hidden sm:inline">Sort: </span>
           <span className="font-semibold">{activeSortLabel}</span>

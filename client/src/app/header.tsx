@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useRef } from "react";
 
 import { Link, useLocation, useNavigate } from "react-router";
 
@@ -22,6 +22,7 @@ export function Header() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { name, email, logout } = useUserStore();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const scrolled = useScrolled(40);
   const {
@@ -66,7 +67,7 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-8 lg:flex">
           {navLinks.map((link) => (
             <Link
               key={link.label}
@@ -82,7 +83,7 @@ export function Header() {
         <div className="flex items-center gap-3">
           <button
             onClick={openSearch}
-            className="text-muted-foreground hover:text-foreground hover:bg-muted hidden h-9 w-9 items-center justify-center rounded-full transition-colors duration-150 md:flex"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted hidden h-9 w-9 items-center justify-center rounded-full transition-colors duration-150 lg:flex"
             aria-label="Open search"
           >
             <Search size={18} />
@@ -101,7 +102,7 @@ export function Header() {
             )}
           </Link>
 
-          <div className="relative hidden md:block">
+          <div className="relative hidden lg:block">
             <ProfileMenu
               name={name}
               email={email}
@@ -113,7 +114,8 @@ export function Header() {
           </div>
 
           <button
-            className="text-muted-foreground hover:text-foreground flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-150 md:hidden"
+            ref={menuButtonRef}
+            className="text-muted-foreground hover:text-foreground flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-150 lg:hidden"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle mobile menu"
             aria-expanded={mobileOpen}
@@ -130,6 +132,7 @@ export function Header() {
         onOpenSearch={openSearch}
         onClose={closeMobile}
         onLogout={handleLogout}
+        returnFocusRef={menuButtonRef}
       />
 
       <Suspense fallback={null}>

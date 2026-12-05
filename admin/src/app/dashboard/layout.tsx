@@ -13,7 +13,7 @@ export default function RootLayout({
       <AppSidebar />
       <SidebarInset>
         <Header />
-        <main className="p-3 sm:p-5 md:px-8">{children}</main>
+        <main className="p-6 sm:p-8 lg:p-10">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -37,10 +37,9 @@ function variantLabel(item: IReturnItem) {
 }
 
 function restockBadgeClass(restock: IReturnItem["restock"]) {
-  if (restock === "done")
-    return "border-transparent bg-success/10 text-success";
+  if (restock === "done") return "border-transparent bg-secondary text-success";
   if (restock === "failed") {
-    return "border-transparent bg-destructive/10 text-destructive";
+    return "border-transparent bg-secondary text-destructive";
   }
   return "border-transparent bg-muted text-muted-foreground";
 }

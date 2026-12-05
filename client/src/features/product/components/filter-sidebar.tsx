@@ -1,5 +1,3 @@
-import { X } from "lucide-react";
-
 import { cn } from "@/shared/lib/utils";
 
 import type { FilterState } from "../lib/filters";
@@ -34,9 +32,9 @@ export function FilterSidebar({
         {activeCount > 0 && (
           <button
             onClick={onClear}
-            className="font-body text-muted-foreground hover:text-brand-orange flex items-center gap-1 text-xs transition-colors"
+            className="font-body text-muted-foreground hover:text-brand-orange text-xs transition-colors"
           >
-            <X size={12} /> Clear all
+            Clear all
           </button>
         )}
       </div>

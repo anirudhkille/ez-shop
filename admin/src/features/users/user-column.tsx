@@ -67,9 +67,9 @@ export const columns: AdminColumnDef<IUser>[] = [
     cell: ({ row }) => (
       <div>
         {row.getValue("isEmailVerified") ? (
-          <span className="text-green-600">Yes</span>
+          <span className="text-success">Yes</span>
         ) : (
-          <span className="text-yellow-600">No</span>
+          <span className="text-warning">No</span>
         )}
       </div>
     ),

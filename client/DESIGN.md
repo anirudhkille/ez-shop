@@ -592,7 +592,7 @@ Collapsing rules:
 3. Keep the display voice for display moments only; default body copy to `{typography.body-md}`.
 4. Check the mobile layout first, then tablet, then desktop.
 5. Verify keyboard focus, labels, error associations, and reduced-motion behavior for every interactive change.
-6. Run the design-doc lint after editing tokens or component references.
+6. Re-check the token and radius tables in this document against `src/index.css` after editing tokens or component references.
 7. When a new pattern is needed, ask whether it can be built from the existing pill, flat card, hairline, and photography vocabulary.
 
 ## Known gaps
@@ -606,6 +606,7 @@ Collapsing rules:
 - Tokens live in `client/src/index.css`. Tailwind aliases map semantic utilities such as `bg-card`, `border-brand-border`, `text-muted-foreground`, and `bg-brand-surface-raised` to the palette above.
 - `--brand-orange` is intentionally aliased to ink. The name is legacy; the value is monochrome.
 - Radii are mapped so `rounded-2xl` and `rounded-xl` resolve to 24px, and `rounded-3xl` resolves to 30px. Use semantic intent, not the utility number, when choosing a radius.
+- `FormInput` and `FormSelect` use pills; `FormTextarea` uses 24px corners because multiline fields read better without a full pill.
 - Product cards use `h-full` and `flex-col` so cards in a grid share height. The rating row uses `mt-auto` to stay pinned to the bottom.
 - Category titles use container queries so long labels scale inside narrow cards instead of clipping.
 - The mobile section rhythm is deliberately tighter than the desktop rhythm; do not reintroduce 96px vertical padding.

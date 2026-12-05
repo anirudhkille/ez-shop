@@ -55,10 +55,10 @@ export const columns: AdminColumnDef<IOrder>[] = [
         <div
           className={`capitalize ${
             status === "paid"
-              ? "text-green-600"
+              ? "text-success"
               : status === "failed"
-                ? "text-red-600"
-                : "text-yellow-600"
+                ? "text-destructive"
+                : "text-warning"
           }`}
         >
           {status}
@@ -83,10 +83,10 @@ export const columns: AdminColumnDef<IOrder>[] = [
         <div
           className={`capitalize ${
             status === "delivered"
-              ? "text-green-600"
+              ? "text-success"
               : status === "shipped"
-                ? "text-blue-600"
-                : "text-yellow-600"
+                ? "text-info"
+                : "text-warning"
           }`}
         >
           {status}

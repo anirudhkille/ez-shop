@@ -1,7 +1,5 @@
 import { useState } from "react";
 
-import { Trash2 } from "lucide-react";
-
 import { StarInput } from "./star-input";
 
 interface ReviewFormProps {
@@ -93,9 +91,8 @@ export function ReviewForm({
           <button
             type="button"
             onClick={onDelete}
-            className="font-body text-muted-foreground hover:text-sale inline-flex items-center gap-1.5 text-sm transition-colors"
+            className="font-body text-muted-foreground hover:text-sale text-sm transition-colors"
           >
-            <Trash2 size={14} />
             Delete
           </button>
         )}

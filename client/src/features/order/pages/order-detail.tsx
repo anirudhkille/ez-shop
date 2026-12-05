@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 
-import { ArrowLeft, Package } from "lucide-react";
+import { Package } from "lucide-react";
 
 import { ReturnItemsAction } from "@/features/returns";
 import { Container } from "@/shared/components/container";
@@ -47,9 +47,9 @@ export default function OrderDetail() {
         <Container className="mt-10 max-w-4xl px-5 py-16 sm:px-8 md:px-10">
           <Link
             to="/account/orders"
-            className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center gap-1 text-sm transition-colors"
+            className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center text-sm transition-colors"
           >
-            <ArrowLeft size={14} /> Back to orders
+            Back to orders
           </Link>
           <div className="bg-card border-brand-border mt-6 rounded-2xl border p-12 text-center">
             <Package
@@ -85,9 +85,9 @@ export default function OrderDetail() {
       <Container className="mt-10 max-w-4xl px-5 py-16 sm:px-8 md:px-10">
         <Link
           to="/account/orders"
-          className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center gap-1 text-sm transition-colors"
+          className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center text-sm transition-colors"
         >
-          <ArrowLeft size={14} /> Back to orders
+          Back to orders
         </Link>
 
         <OrderHeader
