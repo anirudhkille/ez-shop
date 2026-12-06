@@ -97,7 +97,9 @@ function PriceBlock({
 }) {
   return (
     <div className="shrink-0 text-right">
-      <div className="font-display text-brand-orange text-xl font-bold">
+      <div
+        className={`font-display text-xl font-bold ${discountPrice ? "text-sale" : "text-foreground"}`}
+      >
         {formatPrice(discountPrice || price)}
       </div>
       {discountPrice && (

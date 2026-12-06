@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router";
 
 import { toast } from "sonner";
 
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
 import { Container } from "@/shared/components/container";
 import { Head } from "@/shared/components/head";
@@ -120,9 +120,9 @@ export default function ReturnDetail() {
         <Container className="mt-10 max-w-4xl px-5 py-16 sm:px-8 md:px-10">
           <Link
             to="/account/returns"
-            className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center gap-1 text-sm transition-colors"
+            className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center text-sm transition-colors"
           >
-            <ArrowLeft size={14} /> Back to returns
+            Back to returns
           </Link>
           <div className="bg-card border-brand-border mt-6 rounded-2xl border p-12 text-center">
             <RotateCcw
@@ -153,9 +153,9 @@ export default function ReturnDetail() {
       <Container className="mt-10 max-w-4xl px-5 py-16 sm:px-8 md:px-10">
         <Link
           to="/account/returns"
-          className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center gap-1 text-sm transition-colors"
+          className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center text-sm transition-colors"
         >
-          <ArrowLeft size={14} /> Back to returns
+          Back to returns
         </Link>
 
         <div className="mt-4 mb-8 flex flex-wrap items-start justify-between gap-4">

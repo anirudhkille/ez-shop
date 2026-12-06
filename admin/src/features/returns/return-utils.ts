@@ -117,28 +117,28 @@ export function shortId(id?: string) {
 export function returnStatusClass(status: ReturnStatus) {
   switch (status) {
     case "approved":
-      return "border-transparent bg-info/10 text-info";
+      return "border-transparent bg-secondary text-info";
     case "received":
-      return "border-transparent bg-primary/10 text-primary";
+      return "border-transparent bg-secondary text-primary";
     case "refunded":
-      return "border-transparent bg-success/10 text-success";
+      return "border-transparent bg-secondary text-success";
     case "rejected":
-      return "border-transparent bg-destructive/10 text-destructive";
+      return "border-transparent bg-secondary text-destructive";
     case "cancelled":
       return "border-transparent bg-muted text-muted-foreground";
     default:
-      return "border-transparent bg-muted text-foreground";
+      return "border-transparent bg-secondary text-foreground";
   }
 }
 
 export function refundStatusClass(status: RefundStatus) {
   switch (status) {
     case "succeeded":
-      return "border-transparent bg-success/10 text-success";
+      return "border-transparent bg-secondary text-success";
     case "failed":
-      return "border-transparent bg-destructive/10 text-destructive";
+      return "border-transparent bg-secondary text-destructive";
     case "processing":
-      return "border-transparent bg-info/10 text-info";
+      return "border-transparent bg-secondary text-info";
     default:
       return "border-transparent bg-muted text-muted-foreground";
   }
@@ -147,11 +147,11 @@ export function refundStatusClass(status: RefundStatus) {
 export function restockStatusClass(status: ReturnRestockStatus) {
   switch (status) {
     case "done":
-      return "border-transparent bg-success/10 text-success";
+      return "border-transparent bg-secondary text-success";
     case "failed":
-      return "border-transparent bg-destructive/10 text-destructive";
+      return "border-transparent bg-secondary text-destructive";
     case "processing":
-      return "border-transparent bg-info/10 text-info";
+      return "border-transparent bg-secondary text-info";
     default:
       return "border-transparent bg-muted text-muted-foreground";
   }

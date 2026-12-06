@@ -51,6 +51,7 @@
   /* Semantic accents */
   --color-sale: hsl(var(--sale));
   --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
   --color-info: hsl(var(--info));
 
   /* Admin control scale: tighter than the storefront, same shape language.
@@ -107,6 +108,7 @@
     /* Semantic accents */
     --sale: 358 100% 41%;
     --success: 153 100% 24%;
+    --warning: 32 95% 44%;
     --info: 225 100% 53%;
 
     /* Chart palette (monochrome + sale) */
@@ -159,6 +161,7 @@
 
     --sale: 358 100% 60%;
     --success: 153 70% 40%;
+    --warning: 32 95% 60%;
     --info: 225 100% 60%;
 
     --chart-1: 0 0% 96%;
@@ -222,4 +225,28 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Sonner injects unlayered CSS, so these overrides stay unlayered and outrank
+ * its `[data-sonner-toast][data-styled="true"]` panel rules. */
+[data-sonner-toaster] {
+  font-family: var(--font-body);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  border: 1px solid hsl(var(--border));
+  border-radius: 0;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: none;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"]:focus-visible {
+  box-shadow: 0 0 0 1px hsl(var(--ring));
+}
+
+[data-sonner-toaster]
+  [data-sonner-toast][data-styled="true"]
+  [data-description] {
+  color: hsl(var(--muted-foreground));
 }

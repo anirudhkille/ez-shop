@@ -60,8 +60,8 @@ export const columns: AdminColumnDef<ICoupon>[] = [
         <span
           className={
             status === "Active"
-              ? "inline-flex items-center rounded-md border border-green-200 bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700"
-              : "inline-flex items-center rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+              ? "inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-success"
+              : "inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
           }
         >
           {status}

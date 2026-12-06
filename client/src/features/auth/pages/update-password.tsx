@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-import { ArrowLeft, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 
 import { Container } from "@/shared/components/container";
 import { Head } from "@/shared/components/head";
@@ -18,9 +18,9 @@ export default function UpdatePassword() {
       <Container className="mt-10 max-w-2xl px-5 py-16 sm:px-8 md:px-10">
         <Link
           to="/account/settings"
-          className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center gap-1 text-sm transition-colors"
+          className="font-body text-brand-orange hover:text-brand-orange/80 inline-flex items-center text-sm transition-colors"
         >
-          <ArrowLeft size={14} /> Back to settings
+          Back to settings
         </Link>
 
         <div className="mt-4 mb-8 flex items-start gap-4">

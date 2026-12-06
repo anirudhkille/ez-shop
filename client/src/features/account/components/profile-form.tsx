@@ -1,5 +1,3 @@
-import { Check, Pencil, X } from "lucide-react";
-
 import { sanitizePhoneInput } from "@/shared/lib/validation-patterns";
 
 import { useProfileForm } from "../hooks/use-profile-form";
@@ -23,9 +21,9 @@ function ProfileActions({
       <button
         type="button"
         onClick={onEdit}
-        className="font-body text-brand-orange hover:text-brand-orange/80 flex items-center gap-1 text-xs font-semibold"
+        className="font-body text-brand-orange hover:text-brand-orange/80 text-xs font-semibold"
       >
-        <Pencil size={13} /> Edit
+        Edit
       </button>
     );
   }
@@ -35,17 +33,17 @@ function ProfileActions({
       <button
         type="button"
         onClick={onCancel}
-        className="font-body text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs font-semibold"
+        className="font-body text-muted-foreground hover:text-foreground text-xs font-semibold"
       >
-        <X size={13} /> Cancel
+        Cancel
       </button>
       <button
         type="button"
         onClick={onSave}
         disabled={isPending}
-        className="bg-brand-orange text-primary-foreground font-body flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+        className="bg-brand-orange text-primary-foreground font-body rounded-full px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
       >
-        <Check size={13} /> Save
+        Save
       </button>
     </div>
   );

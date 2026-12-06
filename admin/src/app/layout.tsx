@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { Inter, Jost } from "next/font/google";
 
+import { Toaster } from "sonner";
+
 import { ThemeProvider } from "@/context/theme-context";
 
 import "./globals.css";
@@ -49,7 +51,8 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <main>{children}</main>
+          <div>{children}</div>
+          <Toaster position="bottom-right" />
         </ThemeProvider>
       </body>
     </html>

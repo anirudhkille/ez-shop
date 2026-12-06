@@ -8,11 +8,11 @@ export default function NotFound() {
   const router = useRouter();
 
   return (
-    <div className="absolute top-1/2 left-1/2 mb-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center">
-      <span className="bg-linear-to-b from-foreground to-transparent bg-clip-text text-[10rem] leading-none font-extrabold text-transparent">
+    <main className="absolute top-1/2 left-1/2 mb-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-center">
+      <span className="font-display text-[10rem] leading-none font-semibold text-foreground">
         404
       </span>
-      <h2 className="font-heading my-2 text-2xl font-bold">
+      <h2 className="my-2 font-display text-2xl font-bold">
         Something&apos;s missing
       </h2>
       <p>
@@ -31,6 +31,6 @@ export default function NotFound() {
           Back to Home
         </Button>
       </div>
-    </div>
+    </main>
   );
 }

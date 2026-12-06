@@ -511,7 +511,7 @@ Collapsing rules:
 4. Use Jost for display and Inter for everything operational.
 5. Check the empty, loading, error, and permission-denied states.
 6. Verify keyboard order, focus return, labels, error associations, and table scrolling.
-7. Run the design-doc lint after editing tokens or component references.
+7. Re-check the token and radius tables in this document against `src/app/globals.css` after editing tokens or component references.
 
 ## Known gaps
 

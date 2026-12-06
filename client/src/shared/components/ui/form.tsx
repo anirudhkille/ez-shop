@@ -105,6 +105,7 @@ function FormTextarea<T extends FieldValues>({
             aria-invalid={fieldState.invalid}
             aria-describedby={fieldState.invalid ? `${name}-error` : undefined}
             placeholder={placeholder}
+            className="rounded-2xl"
             {...field}
           />
 
@@ -154,7 +155,7 @@ function FormSelect<T extends FieldValues>({
                 fieldState.invalid ? `${name}-error` : undefined
               }
               className={cn(
-                "border-brand-border bg-background text-foreground font-body focus:border-brand-orange aria-invalid:border-destructive aria-invalid:ring-destructive/20 focus-visible:ring-brand-orange/40 h-auto w-full rounded-xl px-4 py-4 text-sm shadow-none focus-visible:ring-2 data-[size=default]:h-auto",
+                "border-brand-border bg-background text-foreground font-body focus:border-brand-orange aria-invalid:border-destructive aria-invalid:ring-destructive/20 focus-visible:ring-brand-orange/40 h-auto w-full rounded-full px-4 py-4 text-sm shadow-none focus-visible:ring-2 data-[size=default]:h-auto",
                 className
               )}
             >

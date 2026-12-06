@@ -59,7 +59,7 @@ export function VariantPicker({
               onClick={() => onSelectSize(s.size)}
               disabled={s.stock === 0}
               aria-pressed={selectedSize === s.size}
-              className={`font-body h-10 w-12 rounded-lg text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
+              className={`font-body h-10 min-w-12 rounded-full px-4 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
                 selectedSize === s.size
                   ? "bg-brand-orange text-primary-foreground"
                   : "border-brand-border text-muted-foreground hover:border-brand-orange/50 hover:text-foreground border"

@@ -200,7 +200,7 @@ export function RecentOrdersCard({
                     <TableCell className="text-right font-medium">
                       {formatPrice(order.totalAmount)}
                       {order.discount ? (
-                        <span className="block text-xs font-normal text-green-600">
+                        <span className="block text-xs font-normal text-success">
                           saved {formatPrice(order.discount)}
                         </span>
                       ) : null}

@@ -132,7 +132,7 @@ export function ReturnRefundDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="overflow-y-auto sm:max-h-[90vh]">
         <DialogHeader>
           <DialogTitle>Refund return</DialogTitle>
           <DialogDescription>

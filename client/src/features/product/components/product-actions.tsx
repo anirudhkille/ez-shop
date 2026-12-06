@@ -19,7 +19,7 @@ export function ProductActions({
 }: ActionProps) {
   return (
     <div className="mt-8 hidden items-center gap-4 lg:flex">
-      <div className="border-brand-border flex items-center overflow-hidden rounded-xl border">
+      <div className="border-brand-border flex items-center overflow-hidden rounded-full border">
         <button
           onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
           aria-label="Decrease quantity"
@@ -42,7 +42,7 @@ export function ProductActions({
       <button
         onClick={onAddToCart}
         disabled={!canAdd}
-        className={`font-body flex h-12 flex-1 items-center justify-center rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors duration-300 ${
+        className={`font-body flex h-12 flex-1 items-center justify-center rounded-full text-sm font-semibold tracking-wider uppercase transition-colors duration-300 ${
           canAdd
             ? "bg-brand-orange text-primary-foreground hover:bg-brand-orange-glow"
             : "bg-muted text-muted-foreground cursor-not-allowed"
@@ -54,7 +54,7 @@ export function ProductActions({
       <button
         aria-label={liked ? "Remove from wishlist" : "Save to wishlist"}
         aria-pressed={liked}
-        className={`flex h-12 w-12 items-center justify-center rounded-xl border transition-colors duration-200 ${liked ? "border-foreground/30 bg-foreground/5" : "border-brand-border hover:border-brand-orange/40"}`}
+        className={`flex h-12 w-12 items-center justify-center rounded-full border transition-colors duration-200 ${liked ? "border-foreground/30 bg-foreground/5" : "border-brand-border hover:border-brand-orange/40"}`}
         onClick={onToggleWishlist}
       >
         <Heart
@@ -72,7 +72,7 @@ export function ProductMobileBar(props: ActionProps) {
   return (
     <div className="bg-background/95 border-brand-border fixed right-0 bottom-0 left-0 z-50 border-t px-4 py-3 lg:hidden">
       <div className="flex items-center gap-3">
-        <div className="border-brand-border flex items-center overflow-hidden rounded-xl border">
+        <div className="border-brand-border flex items-center overflow-hidden rounded-full border">
           <button
             onClick={() =>
               props.onQuantityChange(Math.max(1, props.quantity - 1))
@@ -97,7 +97,7 @@ export function ProductMobileBar(props: ActionProps) {
         <button
           onClick={props.onAddToCart}
           disabled={!props.canAdd}
-          className={`font-body flex h-11 flex-1 items-center justify-center rounded-xl text-sm font-semibold tracking-wider uppercase transition-colors duration-300 ${
+          className={`font-body flex h-11 flex-1 items-center justify-center rounded-full text-sm font-semibold tracking-wider uppercase transition-colors duration-300 ${
             props.canAdd
               ? "bg-brand-orange text-primary-foreground hover:bg-brand-orange-glow"
               : "bg-muted text-muted-foreground cursor-not-allowed"
@@ -109,7 +109,7 @@ export function ProductMobileBar(props: ActionProps) {
         <button
           aria-label={props.liked ? "Remove from wishlist" : "Save to wishlist"}
           aria-pressed={props.liked}
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors duration-200 ${
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-200 ${
             props.liked
               ? "border-foreground/30 bg-foreground/5"
               : "border-brand-border hover:border-brand-orange/40"

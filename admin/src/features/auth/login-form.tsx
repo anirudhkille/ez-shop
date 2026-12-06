@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 
 import { z } from "zod";
 
-import { toast, Toaster } from "sonner";
+import { toast } from "sonner";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -89,47 +89,44 @@ export default function LoginForm() {
   }
 
   return (
-    <>
-      <Toaster position="top-center" />
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input placeholder="your@email.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Password</FormLabel>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input placeholder="your@email.com" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Password</FormLabel>
 
-                <FormControl>
-                  <Input type="password" placeholder="********" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormControl>
+                <Input type="password" placeholder="********" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <Button
-            type="submit"
-            disabled={status === "loading"}
-            className="w-full"
-          >
-            {status === "loading" ? "Logging in..." : "Log in"}
-          </Button>
-        </form>
-      </Form>
-    </>
+        <Button
+          type="submit"
+          disabled={status === "loading"}
+          className="w-full"
+        >
+          {status === "loading" ? "Logging in..." : "Log in"}
+        </Button>
+      </form>
+    </Form>
   );
 }
