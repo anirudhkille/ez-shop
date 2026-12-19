@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 import {
+  Activity,
   BadgeCheck,
   ChevronsUpDown,
   LayoutDashboard,
@@ -13,10 +14,12 @@ import {
   Mail,
   Package,
   RotateCcw,
+  ScrollText,
   ShoppingCart,
   Tags,
   TicketPercent,
   Users,
+  Warehouse,
 } from "lucide-react";
 
 import { removeAuthToken } from "@/lib/client-api";
@@ -56,9 +59,19 @@ const navMain = [
     icon: LayoutDashboard,
   },
   {
+    title: "Operations",
+    url: "/dashboard/operations",
+    icon: Activity,
+  },
+  {
     title: "Products",
     url: "/dashboard/products",
     icon: Package,
+  },
+  {
+    title: "Inventory",
+    url: "/dashboard/inventory",
+    icon: Warehouse,
   },
   {
     title: "Category",
@@ -89,6 +102,11 @@ const navMain = [
     title: "Users",
     url: "/dashboard/users",
     icon: Users,
+  },
+  {
+    title: "Audit",
+    url: "/dashboard/audit",
+    icon: ScrollText,
   },
 ];
 

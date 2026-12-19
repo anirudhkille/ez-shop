@@ -11,6 +11,10 @@ export interface IUser extends Document {
   avatar?: string;
   isEmailVerified: boolean;
   role: string;
+  isActive: boolean;
+  tokenVersion: number;
+  createdAt?: Date;
+  updatedAt?: Date;
   matchPassword(password: string): Promise<boolean>;
 }
 
@@ -24,6 +28,8 @@ const userSchema = new mongoose.Schema<IUser>(
     avatar: { type: String },
     role: { type: String, default: "User" },
     isEmailVerified: { type: Boolean, default: false },
+    isActive: { type: Boolean, default: true },
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

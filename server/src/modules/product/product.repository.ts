@@ -11,6 +11,7 @@ import {
 import type { QueryFilter, PipelineStage, UpdateQuery } from "mongoose";
 import { Types } from "mongoose";
 import { logger } from "@/config/logger";
+import type { TransactionSession } from "@/utils/transaction";
 
 const FILTERED_SELECT =
   "name slug image imageAlt tag price discountPrice rating reviewsCount category variants.colorCode";
@@ -79,8 +80,13 @@ export const countDocuments = async (filter: QueryFilter<IProduct>) => {
   return await Product.countDocuments(filter);
 };
 
-export const findById = async (id: string | Types.ObjectId) => {
-  return await Product.findById(id).populate("category");
+export const findById = async (
+  id: string | Types.ObjectId,
+  session: TransactionSession = null,
+) => {
+  const query = Product.findById(id).populate("category");
+  if (session) query.session(session);
+  return await query;
 };
 
 export const findByIds = async (ids: (string | Types.ObjectId)[]) => {
@@ -89,20 +95,67 @@ export const findByIds = async (ids: (string | Types.ObjectId)[]) => {
   });
 };
 
-/** Atomic decrement, bypassing the update validators. */
+/**
+ * Atomic decrement, bypassing the update validators. The stock guard is part
+ * of the same update, so two concurrent checkouts cannot both pass a read-only
+ * stock check and drive inventory below zero.
+ */
 export const decrementStock = async (
   id: string | Types.ObjectId,
   quantity: number,
+  session: TransactionSession = null,
 ) => {
-  return await Product.updateOne({ _id: id }, { $inc: { stock: -quantity } });
+  return await Product.updateOne(
+    { _id: id, stock: { $gte: quantity } },
+    { $inc: { stock: -quantity } },
+    session ? { session } : {},
+  );
+};
+
+interface SizeStockChange {
+  quantity: number;
+  session?: TransactionSession | null;
+}
+
+/** Atomic variant-size decrement with the same stock guard. */
+export const decrementSizeStock = async (
+  id: string | Types.ObjectId,
+  variantId: string,
+  size: string,
+  { quantity, session = null }: SizeStockChange,
+) => {
+  return await Product.updateOne(
+    {
+      _id: id,
+      variants: {
+        $elemMatch: {
+          _id: new Types.ObjectId(variantId),
+          sizes: { $elemMatch: { size, stock: { $gte: quantity } } },
+        },
+      },
+    },
+    { $inc: { "variants.$[variant].sizes.$[size].stock": -quantity } },
+    {
+      arrayFilters: [
+        { "variant._id": new Types.ObjectId(variantId) },
+        { "size.size": size, "size.stock": { $gte: quantity } },
+      ],
+      ...(session ? { session } : {}),
+    },
+  );
 };
 
 /** Atomic product-level restock. The inverse of `decrementStock`. */
 export const incrementStock = async (
   id: string | Types.ObjectId,
   quantity: number,
+  session: TransactionSession = null,
 ) => {
-  return await Product.updateOne({ _id: id }, { $inc: { stock: quantity } });
+  return await Product.updateOne(
+    { _id: id },
+    { $inc: { stock: quantity } },
+    session ? { session } : {},
+  );
 };
 
 /** Atomic variant-size restock, targeting the exact nested stock field. */
@@ -110,7 +163,7 @@ export const incrementSizeStock = async (
   id: string | Types.ObjectId,
   variantId: string,
   size: string,
-  quantity: number,
+  { quantity, session = null }: SizeStockChange,
 ) => {
   return await Product.updateOne(
     {
@@ -124,17 +177,134 @@ export const incrementSizeStock = async (
         { "variant._id": new Types.ObjectId(variantId) },
         { "size.size": size },
       ],
+      ...(session ? { session } : {}),
     },
   );
+};
+
+export interface StockIncrementOutcome {
+  productFound: boolean;
+  applied: boolean;
+  duplicate: boolean;
+}
+
+/**
+ * Distinguishes "already applied" from "product or target is gone" after an
+ * idempotent update matched nothing. Only runs on the slow path.
+ */
+const incrementOutcome = async (
+  id: string | Types.ObjectId,
+  dedupeKey: string,
+  modifiedCount: number,
+  session: TransactionSession = null,
+): Promise<StockIncrementOutcome> => {
+  if (modifiedCount > 0) {
+    return { productFound: true, applied: true, duplicate: false };
+  }
+
+  const exists = async (filter: Record<string, unknown>) => {
+    const query = Product.exists(filter);
+    if (session) query.session(session);
+    return await query;
+  };
+  const [product, duplicate] = await Promise.all([
+    exists({ _id: id }),
+    exists({ _id: id, restockKeys: dedupeKey }),
+  ]);
+
+  return {
+    productFound: product !== null,
+    applied: false,
+    duplicate: duplicate !== null,
+  };
+};
+
+/** Keeps the idempotency ledger bounded; retries happen within days, not months. */
+const RESTOCK_KEY_LIMIT = 100;
+
+/**
+ * Restocks a product once per dedupe key. The key is stored on the product in
+ * the same atomic write as the increment, so a crash after the update cannot
+ * increment twice when the return is retried.
+ */
+export const incrementStockOnce = async (
+  id: string | Types.ObjectId,
+  quantity: number,
+  dedupeKey: string,
+  session: TransactionSession = null,
+): Promise<StockIncrementOutcome> => {
+  const result = await Product.updateOne(
+    { _id: id, restockKeys: { $ne: dedupeKey } },
+    {
+      $inc: { stock: quantity },
+      $push: {
+        restockKeys: { $each: [dedupeKey], $slice: -RESTOCK_KEY_LIMIT },
+      },
+    },
+    session ? { session } : {},
+  );
+
+  return await incrementOutcome(id, dedupeKey, result.modifiedCount, session);
+};
+
+/**
+ * Both the variant and the size must match on the same variant element. Split
+ * conditions could match a different variant that happens to carry the size.
+ */
+export const sizeRestockFilter = (
+  id: string | Types.ObjectId,
+  variantId: string,
+  size: string,
+  dedupeKey: string,
+) => ({
+  _id: id,
+  restockKeys: { $ne: dedupeKey },
+  variants: {
+    $elemMatch: {
+      _id: new Types.ObjectId(variantId),
+      sizes: { $elemMatch: { size } },
+    },
+  },
+});
+
+/** Variant-size version of `incrementStockOnce`. */
+export const incrementSizeStockOnce = async (
+  id: string | Types.ObjectId,
+  variantId: string,
+  size: string,
+  quantity: number,
+  dedupeKey: string,
+  session: TransactionSession = null,
+): Promise<StockIncrementOutcome> => {
+  const result = await Product.updateOne(
+    sizeRestockFilter(id, variantId, size, dedupeKey),
+    {
+      $inc: { "variants.$[variant].sizes.$[size].stock": quantity },
+      $push: {
+        restockKeys: { $each: [dedupeKey], $slice: -RESTOCK_KEY_LIMIT },
+      },
+    },
+    {
+      arrayFilters: [
+        { "variant._id": new Types.ObjectId(variantId) },
+        { "size.size": size },
+      ],
+      ...(session ? { session } : {}),
+    },
+  );
+
+  return await incrementOutcome(id, dedupeKey, result.modifiedCount, session);
 };
 
 export const findByIdAndUpdate = async (
   id: string | Types.ObjectId,
   data: UpdateQuery<IProduct>,
+  session: TransactionSession = null,
 ) => {
   return await Product.findByIdAndUpdate(id, data, {
     new: true,
     runValidators: true,
+    ...(session ? { session } : {}),
   });
 };
 
@@ -308,6 +478,10 @@ export const findBestSellers = async () => {
     .select("name slug image imageAlt rating price discountPrice")
     .limit(6)
     .lean();
+};
+
+export const countByCategory = async (categoryId: string) => {
+  return await Product.countDocuments({ category: categoryId });
 };
 
 export const findSimilar = async (id: string, categoryId: Types.ObjectId) => {

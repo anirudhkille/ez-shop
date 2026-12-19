@@ -2,6 +2,7 @@ import type { QueryFilter } from "mongoose";
 
 import type { ICoupon } from "@/modules/coupon/coupon.model";
 import Coupon from "@/modules/coupon/coupon.model";
+import type { TransactionSession } from "@/utils/transaction";
 
 export const create = async (data: Partial<ICoupon>) => {
   return await Coupon.create(data);
@@ -35,8 +36,13 @@ export const findById = async (id: string) => {
   return await Coupon.findById(id);
 };
 
-export const findByCode = async (code: string) => {
-  return await Coupon.findOne({ code: code.trim().toUpperCase() });
+export const findByCode = async (
+  code: string,
+  session: TransactionSession = null,
+) => {
+  const query = Coupon.findOne({ code: code.trim().toUpperCase() });
+  if (session) query.session(session);
+  return await query;
 };
 
 export const updateById = async (id: string, data: Partial<ICoupon>) => {
@@ -48,7 +54,10 @@ export const deleteById = async (id: string) => {
 };
 
 /** Atomically claims one use so concurrent checkouts cannot oversell maxUses. */
-export const claimUse = async (id: string) => {
+export const claimUse = async (
+  id: string,
+  session: TransactionSession = null,
+) => {
   return await Coupon.findOneAndUpdate(
     {
       _id: id,
@@ -59,14 +68,17 @@ export const claimUse = async (id: string) => {
       ],
     },
     { $inc: { usedCount: 1 } },
-    { new: true },
+    { new: true, ...(session ? { session } : {}) },
   );
 };
 
-export const releaseUse = async (id: string) => {
+export const releaseUse = async (
+  id: string,
+  session: TransactionSession = null,
+) => {
   return await Coupon.findOneAndUpdate(
     { _id: id, usedCount: { $gt: 0 } },
     { $inc: { usedCount: -1 } },
-    { new: true },
+    { new: true, ...(session ? { session } : {}) },
   );
 };

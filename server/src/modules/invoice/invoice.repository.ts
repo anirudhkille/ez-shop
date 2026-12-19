@@ -1,37 +1,96 @@
 import mongoose from "mongoose";
 
+import InvoiceCounter from "@/modules/invoice/invoice-counter.model";
 import type { IInvoice } from "@/modules/invoice/invoice.model";
 import Invoice from "@/modules/invoice/invoice.model";
+import type { TransactionSession } from "@/utils/transaction";
 
-/** Sequential, human-readable reference, e.g. INV-2026-000042. */
-export const nextInvoiceNumber = async (): Promise<string> => {
+const isDuplicateKey = (error: unknown) =>
+  typeof error === "object" &&
+  error !== null &&
+  "code" in error &&
+  (error as { code?: number }).code === 11000;
+
+/**
+ * Sequential, human-readable reference, e.g. INV-2026-000042.
+ *
+ * The number is allocated from a counter document with an atomic `$inc`, so two
+ * concurrent invoices can never compute the same next value. The counter is
+ * seeded from the highest legacy invoice first, which keeps existing installs
+ * continuing where they left off. The seed is idempotent (`$max`), and the
+ * duplicate-key branch covers two processes creating the counter at once.
+ */
+export const nextInvoiceNumber = async (
+  session: TransactionSession = null,
+): Promise<string> => {
   const year = new Date().getFullYear();
   const prefix = `INV-${year}-`;
+  const counterId = String(year);
 
-  const last = await Invoice.findOne({
+  const lastQuery = Invoice.findOne({
     invoiceNumber: new RegExp(`^${prefix}`),
   })
     .sort({ invoiceNumber: -1 })
-    .select("invoiceNumber")
-    .lean();
+    .select("invoiceNumber");
+  if (session) lastQuery.session(session);
+  const last = await lastQuery.lean();
 
-  const lastSeq = last
+  const parsed = last
     ? Number.parseInt(last.invoiceNumber.slice(prefix.length), 10)
     : 0;
+  const lastSeq = Number.isNaN(parsed) ? 0 : parsed;
 
-  const next = (Number.isNaN(lastSeq) ? 0 : lastSeq) + 1;
+  try {
+    await InvoiceCounter.updateOne(
+      { _id: counterId },
+      { $max: { seq: lastSeq } },
+      { upsert: true, ...(session ? { session } : {}) },
+    );
+  } catch (error) {
+    // Another process created the counter between the read and the upsert.
+    if (!isDuplicateKey(error)) throw error;
+  }
 
-  return `${prefix}${String(next).padStart(6, "0")}`;
+  const counter = await InvoiceCounter.findOneAndUpdate(
+    { _id: counterId },
+    { $inc: { seq: 1 } },
+    { new: true, ...(session ? { session } : {}) },
+  ).lean();
+
+  if (!counter) {
+    throw new Error("Invoice counter could not be allocated");
+  }
+
+  return `${prefix}${String(counter.seq).padStart(6, "0")}`;
 };
 
 /** Returns a plain object so callers can spread it, like every read above. */
-export const create = async (data: Partial<IInvoice>) => {
-  const invoice = await Invoice.create(data);
+export const create = async (
+  data: Partial<IInvoice>,
+  session: TransactionSession = null,
+) => {
+  const invoice = new Invoice(data);
+  await invoice.save(session ? { session } : undefined);
   return invoice.toObject();
 };
 
-export const findByOrder = async (orderId: string) => {
-  return await Invoice.findOne({ order: orderId }).lean();
+export const findByOrder = async (
+  orderId: string,
+  session: TransactionSession = null,
+) => {
+  const query = Invoice.findOne({ order: orderId });
+  if (session) query.session(session);
+  return await query.lean();
+};
+
+export const deleteByOrder = async (
+  orderId: string,
+  session: TransactionSession = null,
+) => {
+  return await Invoice.deleteOne(
+    { order: orderId },
+    session ? { session } : {},
+  );
 };
 
 /**

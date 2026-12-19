@@ -19,6 +19,7 @@ import {
 } from "@/modules/return/return.email";
 import * as orderRepository from "@/modules/order/order.repository";
 import { AppError } from "@/utils/app-error";
+import { runInTransaction, type TransactionSession } from "@/utils/transaction";
 
 const MANUAL_REFUND_METHODS: RefundMethod[] = [
   "cash",
@@ -227,32 +228,127 @@ const refundOrderOf = (
 const appendEvent = async (
   recordId: string,
   event: Parameters<typeof returnRepository.appendRefundEvent>[1],
+  session: TransactionSession = null,
 ) => {
-  await returnRepository.appendRefundEvent(recordId, event);
+  await returnRepository.appendRefundEvent(recordId, event, session);
 };
 
-const afterSuccess = async (
-  updated: ReturnRecord,
-  order: Parameters<typeof sendReturnRefundedEmail>[0],
-  amount: number,
-) => {
-  try {
-    await orderRepository.incrementRefundedAmount(
-      String(updated.order),
-      amount,
-    );
-  } catch (error) {
-    logger.error(
-      {
-        returnId: String(updated._id),
-        orderId: String(updated.order),
-        error: error instanceof Error ? error.message : String(error),
-      },
-      "Failed to increment order refundedAmount",
-    );
+/**
+ * Rebuilds the order's denormalized refunded amount from the return ledger.
+ * The ledger is the source of truth, so a replayed webhook or a retried admin
+ * action converges on the same total instead of double-counting. A failure here
+ * is surfaced: the caller's retry path must be able to finish the bookkeeping.
+ */
+const syncOrderRefundedAmount = async (
+  orderId: string,
+  session: TransactionSession = null,
+): Promise<void> => {
+  const ledgerTotal = await returnRepository.sumSucceededRefundAmount(
+    orderId,
+    session,
+  );
+  await orderRepository.setRefundedAmountAtLeast(orderId, ledgerTotal, session);
+};
+
+type RefundEvent = Parameters<typeof returnRepository.appendRefundEvent>[1];
+type RefundResult = Parameters<typeof returnRepository.markRefundSucceeded>[1];
+
+interface RecordRefundSuccessInput {
+  recordId: string;
+  orderId: string;
+  result: RefundResult;
+  events: RefundEvent[];
+  /** Present for webhook replays that repair the order total without re-emailing. */
+  repairEvent?: RefundEvent;
+  notify?: (updated: ReturnRecord) => Promise<unknown>;
+}
+
+const completeRefundSuccess = async (
+  recordId: string,
+  {
+    updated,
+    events,
+    notify,
+    session,
+  }: {
+    updated: ReturnRecord;
+    events: RefundEvent[];
+    notify?: (updated: ReturnRecord) => Promise<unknown>;
+    session: TransactionSession;
+  },
+): Promise<boolean> => {
+  for (const event of events) {
+    await appendEvent(recordId, event, session);
   }
 
-  await sendReturnRefundedEmail(order, returnEmailRecord(updated));
+  // Standalone has no transaction to roll back the mark, so keep the old
+  // ordering: notify before reconciling in case reconciliation fails.
+  let notified = false;
+  if (!session && notify) {
+    await notify(updated);
+    notified = true;
+  }
+
+  await syncOrderRefundedAmount(String(updated.order), session);
+  return notified;
+};
+
+/**
+ * Marks the return refunded, appends its ledger events and reconciles the
+ * order's refunded amount atomically where transactions are supported. On
+ * standalone MongoDB it runs the same steps without a session, keeping the
+ * existing email-before-sync retry behaviour unchanged.
+ */
+const recordRefundSuccess = async ({
+  recordId,
+  orderId,
+  result,
+  events,
+  repairEvent,
+  notify,
+}: RecordRefundSuccessInput): Promise<{
+  updated: ReturnRecord | null;
+  repaired: boolean;
+}> => {
+  const outcome = await runInTransaction(
+    async (session) => {
+      const updated = await returnRepository.markRefundSucceeded(
+        recordId,
+        result,
+        session,
+      );
+
+      if (updated) {
+        const notified = await completeRefundSuccess(recordId, {
+          updated,
+          events,
+          notify,
+          session,
+        });
+        return { updated, repaired: false, notified };
+      }
+
+      if (!repairEvent) {
+        return { updated: null, repaired: false, notified: false };
+      }
+
+      // The refund itself was already recorded, but a previous attempt may
+      // have crashed before the order total was reconciled. Reconcile and
+      // record the ignored event on every replay.
+      await syncOrderRefundedAmount(orderId, session);
+      await appendEvent(recordId, repairEvent, session);
+      return { updated: null, repaired: true, notified: false };
+    },
+    { label: "recordRefundSuccess" },
+  );
+
+  // Transaction mode defers the email until the commit above succeeds; the
+  // standalone path already sent it inside the callback before reconciliation.
+  if (outcome.updated && !outcome.notified && notify) {
+    await notify(outcome.updated);
+  }
+
+  return { updated: outcome.updated, repaired: outcome.repaired };
 };
 
 const applyStripeRefund = async (
@@ -278,13 +374,25 @@ const applyStripeRefund = async (
   };
 
   if (status === "succeeded") {
-    const updated = await returnRepository.markRefundSucceeded(
-      String(record._id),
-      base,
-    );
-
-    if (!updated) {
-      await appendEvent(String(record._id), {
+    const { updated } = await recordRefundSuccess({
+      recordId: String(record._id),
+      orderId: String(record.order),
+      result: base,
+      notify: (updated) =>
+        sendReturnRefundedEmail(order, returnEmailRecord(updated)),
+      events: [
+        {
+          at: processedAt,
+          source: meta.source,
+          eventId: meta.eventId,
+          type: "refund.succeeded",
+          provider: "stripe",
+          amount,
+          status: "succeeded",
+          reference: stripeRefund.id,
+        },
+      ],
+      repairEvent: {
         at: processedAt,
         source: meta.source,
         eventId: meta.eventId,
@@ -294,22 +402,10 @@ const applyStripeRefund = async (
         status: "succeeded",
         reference: stripeRefund.id,
         note: "Refund was already recorded",
-      });
-      return record;
-    }
-
-    await appendEvent(String(record._id), {
-      at: processedAt,
-      source: meta.source,
-      eventId: meta.eventId,
-      type: "refund.succeeded",
-      provider: "stripe",
-      amount,
-      status: "succeeded",
-      reference: stripeRefund.id,
+      },
     });
 
-    await afterSuccess(updated, order, amount);
+    if (!updated) return record;
 
     return updated;
   }
@@ -390,9 +486,12 @@ const zeroRefund = async (
   adminId: string,
 ): Promise<ReturnRecord> => {
   const processedAt = new Date();
-  const updated = await returnRepository.markRefundSucceeded(
-    String(record._id),
-    {
+  const { updated } = await recordRefundSuccess({
+    recordId: String(record._id),
+    orderId: String(record.order),
+    notify: (updated) =>
+      sendReturnRefundedEmail(order, returnEmailRecord(updated)),
+    result: {
       provider: "manual",
       method: "manual",
       amount: 0,
@@ -403,7 +502,28 @@ const zeroRefund = async (
       shippingReimbursement: record.shippingReimbursement,
       refundTotal: record.refundTotal,
     },
-  );
+    events: [
+      {
+        at: processedAt,
+        source: "admin",
+        type: "refund.requested",
+        provider: "manual",
+        amount: 0,
+        status: "pending",
+        actor: adminId,
+      },
+      {
+        at: processedAt,
+        source: "admin",
+        type: "refund.succeeded",
+        provider: "manual",
+        amount: 0,
+        status: "succeeded",
+        actor: adminId,
+        note: "Zero-value refund",
+      },
+    ],
+  });
 
   if (!updated) {
     throw new AppError(
@@ -412,28 +532,6 @@ const zeroRefund = async (
       "REFUND_ALREADY_PROCESSED",
     );
   }
-
-  await appendEvent(String(record._id), {
-    at: processedAt,
-    source: "admin",
-    type: "refund.requested",
-    provider: "manual",
-    amount: 0,
-    status: "pending",
-    actor: adminId,
-  });
-  await appendEvent(String(record._id), {
-    at: processedAt,
-    source: "admin",
-    type: "refund.succeeded",
-    provider: "manual",
-    amount: 0,
-    status: "succeeded",
-    actor: adminId,
-    note: "Zero-value refund",
-  });
-
-  await afterSuccess(updated, order, 0);
 
   return updated;
 };
@@ -447,9 +545,12 @@ const manualRefund = async (
 ): Promise<ReturnRecord> => {
   const processedAt = new Date();
   const attempt = nextRefundAttempt(record.refund);
-  const updated = await returnRepository.markRefundSucceeded(
-    String(record._id),
-    {
+  const { updated } = await recordRefundSuccess({
+    recordId: String(record._id),
+    orderId: String(record.order),
+    notify: (updated) =>
+      sendReturnRefundedEmail(order, returnEmailRecord(updated)),
+    result: {
       provider: "manual",
       method: body.method!,
       amount: refundTotal,
@@ -461,7 +562,29 @@ const manualRefund = async (
       shippingReimbursement: record.shippingReimbursement,
       refundTotal,
     },
-  );
+    events: [
+      {
+        at: processedAt,
+        source: "admin",
+        type: "refund.requested",
+        provider: "manual",
+        amount: refundTotal,
+        status: "pending",
+        actor: adminId,
+      },
+      {
+        at: processedAt,
+        source: "admin",
+        type: "refund.succeeded",
+        provider: "manual",
+        amount: refundTotal,
+        status: "succeeded",
+        reference: body.reference,
+        actor: adminId,
+        note: body.notes,
+      },
+    ],
+  });
 
   if (!updated) {
     throw new AppError(
@@ -470,29 +593,6 @@ const manualRefund = async (
       "REFUND_ALREADY_PROCESSED",
     );
   }
-
-  await appendEvent(String(record._id), {
-    at: processedAt,
-    source: "admin",
-    type: "refund.requested",
-    provider: "manual",
-    amount: refundTotal,
-    status: "pending",
-    actor: adminId,
-  });
-  await appendEvent(String(record._id), {
-    at: processedAt,
-    source: "admin",
-    type: "refund.succeeded",
-    provider: "manual",
-    amount: refundTotal,
-    status: "succeeded",
-    reference: body.reference,
-    actor: adminId,
-    note: body.notes,
-  });
-
-  await afterSuccess(updated, order, refundTotal);
 
   return updated;
 };
@@ -607,6 +707,13 @@ export const refundReturnRecord = async (
   }
 
   if (record.status === "refunded" || record.refund?.status === "succeeded") {
+    // A previous attempt may have recorded the refund but crashed before the
+    // order total was updated. Retrying reconciles that before reporting 409.
+    await runInTransaction(
+      (session) => syncOrderRefundedAmount(String(record.order), session),
+      { label: "syncOrderRefundedAmount" },
+    );
+
     throw new AppError(
       "This return has already been refunded",
       409,

@@ -3,6 +3,7 @@ import * as orderRepository from "@/modules/order/order.repository";
 import * as invoiceRepository from "@/modules/invoice/invoice.repository";
 import * as productRepository from "@/modules/product/product.repository";
 import type { IInvoiceProduct } from "@/modules/invoice/invoice.model";
+import type { TransactionSession } from "@/utils/transaction";
 
 const isDuplicateKeyError = (error: unknown) =>
   typeof error === "object" &&
@@ -103,10 +104,13 @@ const buildInvoiceData = ({
  * invoice — a later product rename or price change must not alter the record
  * of what was actually sold.
  */
-export const issueInvoiceForOrder = async (order: OrderLike) => {
+export const issueInvoiceForOrder = async (
+  order: OrderLike,
+  session: TransactionSession = null,
+) => {
   const orderId = String(order._id);
 
-  const existing = await invoiceRepository.findByOrder(orderId);
+  const existing = await invoiceRepository.findByOrder(orderId, session);
 
   if (existing) return existing;
 
@@ -123,20 +127,33 @@ export const issueInvoiceForOrder = async (order: OrderLike) => {
     { name?: string; phone?: string } | null | undefined;
 
   try {
-    return await invoiceRepository.create({
-      invoiceNumber: await invoiceRepository.nextInvoiceNumber(),
-      ...buildInvoiceData({
-        order,
-        orderId,
-        products,
-        couponCode,
-        address: snapshotAddress,
-      }),
-    });
+    return await invoiceRepository.create(
+      {
+        invoiceNumber: await invoiceRepository.nextInvoiceNumber(session),
+        ...buildInvoiceData({
+          order,
+          orderId,
+          products,
+          couponCode,
+          address: snapshotAddress,
+        }),
+      },
+      session,
+    );
   } catch (error) {
     if (isDuplicateKeyError(error)) {
-      const concurrent = await invoiceRepository.findByOrder(orderId);
-      if (concurrent) return concurrent;
+      try {
+        const concurrent = await invoiceRepository.findByOrder(
+          orderId,
+          session,
+        );
+        if (concurrent) return concurrent;
+      } catch {
+        // Inside a transaction a duplicate-key conflict can mark the session
+        // aborted, so let the caller retry the transaction rather than masking
+        // the original error with a NoSuchTransaction failure.
+        if (session) throw error;
+      }
     }
 
     throw error;

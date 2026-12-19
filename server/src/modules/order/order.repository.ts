@@ -1,11 +1,21 @@
 import type { IOrder } from "@/modules/order/order.model";
 import Order from "@/modules/order/order.model";
-import { escapeRegex } from "@/validation/common.schema";
-import type { QueryFilter } from "mongoose";
-import { Types } from "mongoose";
+import type { TransactionSession } from "@/utils/transaction";
+import type { QueryFilter, Types } from "mongoose";
 
-export const create = async (data: Partial<IOrder>) => {
-  return await Order.create(data);
+export {
+  findIdsByBuyerSearch,
+  recentByUser,
+  statsByUser,
+} from "@/modules/order/order.stats.repository";
+
+export const create = async (
+  data: Partial<IOrder>,
+  session: TransactionSession = null,
+) => {
+  const order = new Order(data);
+  await order.save(session ? { session } : undefined);
+  return order;
 };
 
 /**
@@ -15,42 +25,105 @@ export const create = async (data: Partial<IOrder>) => {
 const claimOnce = async (
   orderId: string,
   field: "stockClaimed" | "confirmationSent",
+  session: TransactionSession = null,
 ) =>
   await Order.findOneAndUpdate(
     { _id: orderId, [field]: { $ne: true } },
     { $set: { [field]: true } },
-    { new: true },
+    { new: true, ...(session ? { session } : {}) },
   );
 
-export const claimStockFlag = (orderId: string) =>
-  claimOnce(orderId, "stockClaimed");
+export const claimStockFlag = (
+  orderId: string,
+  session: TransactionSession = null,
+) => claimOnce(orderId, "stockClaimed", session);
 
-export const claimConfirmationFlag = (orderId: string) =>
-  claimOnce(orderId, "confirmationSent");
+export const claimConfirmationFlag = (
+  orderId: string,
+  session: TransactionSession = null,
+) => claimOnce(orderId, "confirmationSent", session);
 
-/** A failed event must never overwrite a payment that another event just paid. */
-export const markPaymentFailedIfNotPaid = async (orderId: string) =>
+/**
+ * Releases a claim when its side effect failed. Retries can then run the work
+ * again instead of treating a crashed attempt as a completed one.
+ */
+export const releaseStockFlag = async (
+  orderId: string,
+  session: TransactionSession = null,
+) =>
   await Order.updateOne(
-    { _id: orderId, paymentStatus: { $ne: "paid" } },
-    { $set: { paymentStatus: "failed" } },
+    { _id: orderId },
+    { $set: { stockClaimed: false } },
+    session ? { session } : {},
   );
+
+export const markStockConflict = async (
+  orderId: string,
+  session: TransactionSession = null,
+) =>
+  await Order.updateOne(
+    { _id: orderId },
+    { $set: { stockConflict: true } },
+    session ? { session } : {},
+  );
+
+export const releaseConfirmationFlag = async (
+  orderId: string,
+  session: TransactionSession = null,
+) =>
+  await Order.updateOne(
+    { _id: orderId },
+    { $set: { confirmationSent: false } },
+    session ? { session } : {},
+  );
+
+/**
+ * A failed event must never overwrite a payment that another event just paid.
+ * Only a pending order transitions, and the pre-update document is returned so
+ * the caller can release its coupon exactly once.
+ */
+export const markPaymentFailedIfNotPaid = async (orderId: string) =>
+  await Order.findOneAndUpdate(
+    { _id: orderId, paymentStatus: "pending" },
+    { $set: { paymentStatus: "failed" } },
+    { new: false },
+  )
+    .select("coupon.code")
+    .lean();
 
 /** Sweeps app orders whose sheet was closed without a webhook event. */
 export const failStalePendingCardOrders = async (userId: string) => {
   const cutoff = new Date(Date.now() - 30 * 60 * 1000);
 
-  await Order.updateMany(
-    {
-      user: userId,
-      paymentType: "card",
-      paymentStatus: "pending",
-      // App orders carry a PaymentIntent; web orders carry a Checkout session.
-      paymentIntentId: { $exists: true, $ne: null },
-      sessionId: { $exists: false },
-      createdAt: { $lt: cutoff },
-    },
-    { $set: { paymentStatus: "failed" } },
-  );
+  const stale = await Order.find({
+    user: userId,
+    paymentType: "card",
+    paymentStatus: "pending",
+    // App orders carry a PaymentIntent; web orders carry a Checkout session.
+    paymentIntentId: { $exists: true, $ne: null },
+    sessionId: { $exists: false },
+    createdAt: { $lt: cutoff },
+  })
+    .select("_id")
+    .lean();
+
+  const releasedCouponCodes: string[] = [];
+
+  for (const row of stale) {
+    const failed = await Order.findOneAndUpdate(
+      { _id: row._id, paymentStatus: "pending" },
+      { $set: { paymentStatus: "failed" } },
+      { new: false },
+    )
+      .select("coupon.code")
+      .lean();
+
+    if (failed?.coupon?.code) {
+      releasedCouponCodes.push(failed.coupon.code);
+    }
+  }
+
+  return releasedCouponCodes;
 };
 
 const BUYER_FIELDS = "name email phone";
@@ -168,50 +241,39 @@ export const hasPurchased = async (
   return found !== null;
 };
 
-export const countByUserAndCoupon = async (userId: string, code: string) => {
-  return await Order.countDocuments({
+/**
+ * Order lines snapshot the product's main image URL. Deleting that object would
+ * break the images on historical order pages, so callers check before removal.
+ */
+export const isImageReferencedByOrders = async (url: string) => {
+  const found = await Order.exists({ "products.image": url });
+
+  return found !== null;
+};
+
+export const countByUserAndCoupon = async (
+  userId: string,
+  code: string,
+  session: TransactionSession = null,
+) => {
+  const query = Order.countDocuments({
     user: userId,
     "coupon.code": code,
+    // Failed payments release the coupon, so they must not count against the
+    // customer's per-user redemption limit either.
+    paymentStatus: { $ne: "failed" },
   });
+  if (session) query.session(session);
+  return await query;
 };
 
-/** Lifetime value for a customer, used by the admin user detail view. */
-export const statsByUser = async (userId: string) => {
-  const [row] = await Order.aggregate<{
-    orderCount: number;
-    totalSpent: number;
-    itemCount: number;
-    lastOrderAt: Date | null;
-  }>([
-    { $match: { user: new Types.ObjectId(String(userId)) } },
-    {
-      $group: {
-        _id: null,
-        orderCount: { $sum: 1 },
-        totalSpent: { $sum: "$totalAmount" },
-        itemCount: { $sum: { $sum: "$products.quantity" } },
-        lastOrderAt: { $max: "$createdAt" },
-      },
-    },
-  ]);
-
-  return {
-    orderCount: row?.orderCount ?? 0,
-    totalSpent: Math.round((row?.totalSpent ?? 0) * 100) / 100,
-    itemCount: row?.itemCount ?? 0,
-    lastOrderAt: row?.lastOrderAt ?? null,
-  };
-};
-
-export const recentByUser = async (userId: string, limit = 10) => {
-  return await Order.find({ user: userId })
-    .sort({ createdAt: -1 })
-    .limit(limit)
-    .populate("products.product", "name image price slug");
-};
-
-export const findById = async (id: string) => {
-  return await Order.findById(id);
+export const findById = async (
+  id: string,
+  session: TransactionSession = null,
+) => {
+  const query = Order.findById(id);
+  if (session) query.session(session);
+  return await query;
 };
 
 export const findByIdLean = async (id: string) => {
@@ -251,25 +313,20 @@ export const findByIdForReturn = async (id: string) => {
     .populate("user", BUYER_FIELDS);
 };
 
-export const findIdsByBuyerSearch = async (search: string, limit = 200) => {
-  const pattern = new RegExp(escapeRegex(search), "i");
-  const orders = await Order.find({
-    $or: [{ name: pattern }, { email: pattern }, { phone: pattern }],
-  })
-    .select("_id")
-    .limit(limit)
-    .lean();
-
-  return orders.map((order) => String(order._id));
-};
-
-export const incrementRefundedAmount = async (
+/**
+ * Reconciles the denormalized order total with the refund ledger. `$max` makes
+ * webhook and admin retries idempotent: a replayed refund can never double the
+ * amount, and a stale retry can never lower a total that was already recorded.
+ */
+export const setRefundedAmountAtLeast = async (
   orderId: string,
   amount: number,
+  session: TransactionSession = null,
 ) => {
   return await Order.updateOne(
     { _id: orderId },
-    { $inc: { refundedAmount: Math.round(amount * 100) / 100 } },
+    { $max: { refundedAmount: Math.round(amount * 100) / 100 } },
+    session ? { session } : {},
   );
 };
 
@@ -306,6 +363,11 @@ export const findByIdAndUpdate = async (
   return await Order.findByIdAndUpdate(id, updates, { new: true });
 };
 
-export const deleteById = async (id: string) => {
-  return await Order.findByIdAndDelete(id);
+export const deleteById = async (
+  id: string,
+  session: TransactionSession = null,
+) => {
+  const query = Order.findByIdAndDelete(id);
+  if (session) query.session(session);
+  return await query;
 };

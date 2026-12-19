@@ -2,23 +2,25 @@ import { asyncHandler } from "@/utils/async-handler";
 import { sendResponse } from "@/utils/response";
 import type { Request, Response } from "express";
 import * as adminService from "@/modules/admin/admin.service";
-
-const refreshCookieOptions = {
-  httpOnly: true,
-  secure: true,
-  sameSite: "strict",
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-} as const;
+import {
+  adminRefreshCookieOptions,
+  clearAdminRefreshCookieOptions,
+} from "@/utils/cookies";
+import { requestSecurityContext } from "@/modules/security/security.service";
 
 const setRefreshCookie = (res: Response, token?: string) => {
   if (token) {
-    res.cookie("refreshToken", token, refreshCookieOptions);
+    res.cookie("refreshToken", token, adminRefreshCookieOptions());
   }
 };
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const { email, password } = req.body;
-  const result = await adminService.login(email, password);
+  const result = await adminService.login(
+    email,
+    password,
+    requestSecurityContext(req),
+  );
 
   setRefreshCookie(res, result?.refreshToken);
 
@@ -39,11 +41,28 @@ export const resetPassword = asyncHandler(
     const result = await adminService.resetPassword(
       req.body.token,
       req.body.password,
+      requestSecurityContext(req),
     );
 
     setRefreshCookie(res, result?.refreshToken);
 
     return sendResponse(res, 200, "Password reset successful", result);
+  },
+);
+
+export const updatePassword = asyncHandler(
+  async (req: Request, res: Response) => {
+    const { currentPassword, newPassword } = req.body;
+    const result = await adminService.updatePassword(
+      req.user!._id,
+      currentPassword,
+      newPassword,
+      requestSecurityContext(req),
+    );
+
+    res.clearCookie("refreshToken", clearAdminRefreshCookieOptions());
+
+    return sendResponse(res, 200, "Password updated successfully", result);
   },
 );
 

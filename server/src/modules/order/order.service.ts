@@ -1,22 +1,20 @@
-import * as cartRepository from "@/modules/cart/cart.repository";
 import type mongoose from "mongoose";
 import { env } from "@/config/env.config";
+import { logger } from "@/config/logger";
 import * as orderRepository from "@/modules/order/order.repository";
 import * as returnRepository from "@/modules/return/return.repository";
 import { blocksOrderDeletion } from "@/modules/return/return.eligibility";
 import {
-  claimStock,
-  createPricedOrder,
   priceCart,
   priceGuestLines,
   requireGuestAddress,
   resolveSavedAddress,
   type GuestCheckoutBody,
 } from "@/modules/order/order.intent";
+import { placeCODOrderFlow } from "@/modules/order/order.cod";
 import type { DeliveryMethod, IOrder } from "@/modules/order/order.model";
 import { AppError } from "@/utils/app-error";
-import * as invoiceService from "@/modules/invoice/invoice.service";
-import { sendOrderConfirmation } from "@/modules/order/order.email";
+import * as invoiceRepository from "@/modules/invoice/invoice.repository";
 import { escapeRegex } from "@/validation/common.schema";
 import type { QueryFilter } from "mongoose";
 
@@ -32,19 +30,15 @@ export const placeCODOrder = async (userId: string, body: CODRequestBody) => {
   const lines = await priceCart(userId);
   const address = await resolveSavedAddress(addressId);
 
-  const { order } = await createPricedOrder({
+  const order = await placeCODOrderFlow({
     lines,
     buyer: { kind: "user", userId },
     address,
     deliveryMethod,
     couponCode,
     paymentType: "cod",
+    cartUserId: userId,
   });
-
-  await claimStock(lines);
-  await cartRepository.clearProducts(userId);
-  await invoiceService.issueInvoiceForOrder(order);
-  await sendOrderConfirmation(order._id);
 
   return {
     orderId: order._id,
@@ -191,7 +185,7 @@ export const placeGuestCODOrder = async (body: GuestCheckoutBody) => {
   const shippingAddress = requireGuestAddress(address);
   const lines = await priceGuestLines(products);
 
-  const { order } = await createPricedOrder({
+  const order = await placeCODOrderFlow({
     lines,
     buyer: { kind: "guest", name, email, phone },
     address: shippingAddress,
@@ -199,10 +193,6 @@ export const placeGuestCODOrder = async (body: GuestCheckoutBody) => {
     couponCode,
     paymentType: "cod",
   });
-
-  await claimStock(lines);
-  await invoiceService.issueInvoiceForOrder(order);
-  await sendOrderConfirmation(order._id);
 
   return {
     orderId: order._id,
@@ -238,23 +228,57 @@ export const updateOrder = async (
 };
 
 export const deleteOrder = async (id: string) => {
-  const activeReturns = await returnRepository.countActiveByOrder(id);
+  const now = new Date();
+  const lease = new Date(now.getTime() + 60_000);
+  const locked = await orderRepository.acquireReturnLock(id, lease, now);
 
-  if (blocksOrderDeletion(activeReturns)) {
+  if (!locked) {
+    const exists = await orderRepository.findById(id);
+
+    if (!exists) {
+      throw new AppError("Order not found", 404);
+    }
+
     throw new AppError(
-      "Order has active returns and cannot be deleted",
+      "A return request is being processed for this order",
       409,
-      "ORDER_HAS_RETURNS",
+      "ORDER_BUSY",
     );
   }
 
-  const order = await orderRepository.deleteById(id);
+  try {
+    const activeReturns = await returnRepository.countActiveByOrder(id);
 
-  if (!order) {
-    throw new AppError("Order not found", 404);
+    if (blocksOrderDeletion(activeReturns)) {
+      throw new AppError(
+        "Order has active returns and cannot be deleted",
+        409,
+        "ORDER_HAS_RETURNS",
+      );
+    }
+
+    const order = await orderRepository.deleteById(id);
+
+    if (!order) {
+      throw new AppError("Order not found", 404);
+    }
+
+    // Invoices are derived from the order and have no standalone meaning. The
+    // order is already gone, so a failure here must not report the delete as
+    // failed; the orphaned invoice is logged for reconciliation.
+    try {
+      await invoiceRepository.deleteByOrder(id);
+    } catch (error) {
+      logger.error(
+        { error, orderId: id },
+        "Failed to delete the invoice for a deleted order",
+      );
+    }
+
+    return { deleted: true };
+  } finally {
+    await orderRepository.releaseReturnLock(id, lease);
   }
-
-  return { deleted: true };
 };
 
 export const getOrderBySessionId = async (

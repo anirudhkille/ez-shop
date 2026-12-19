@@ -12,6 +12,15 @@ export const deleteByKey = async (key: string) => {
   return await Session.deleteOne({ key });
 };
 
+/** Removes every token tied to an account: refresh plus any pending signup. */
+export const deleteForUser = async (userId: string, email?: string) => {
+  const keys = [`refresh:${userId}`];
+
+  if (email) keys.push(`signup:${email}`);
+
+  return await Session.deleteMany({ key: { $in: keys } });
+};
+
 /** Insert or replace, for deterministic keys such as `signup:<email>`. */
 export const upsert = async (key: string, value: string, expiresAt: Date) => {
   return await Session.findOneAndUpdate(
@@ -45,4 +54,23 @@ export const rotate = async (
     { value: nextValue, expiresAt },
     { new: true },
   );
+};
+
+/** Active refresh sessions, for the admin security dashboard. */
+export const listActiveRefreshSessions = async (limit = 50) => {
+  return await Session.find({
+    key: { $regex: /^refresh:/ },
+    expiresAt: { $gt: new Date() },
+  })
+    .select("key expiresAt createdAt updatedAt")
+    .sort({ updatedAt: -1 })
+    .limit(limit)
+    .lean();
+};
+
+export const countActiveRefreshSessions = async () => {
+  return await Session.countDocuments({
+    key: { $regex: /^refresh:/ },
+    expiresAt: { $gt: new Date() },
+  });
 };

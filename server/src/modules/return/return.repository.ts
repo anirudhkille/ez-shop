@@ -10,6 +10,7 @@ import type {
   ReturnStatus,
   ReturnRestockStatus,
 } from "@/modules/return/return.model";
+import type { TransactionSession } from "@/utils/transaction";
 
 export type ReturnRecord = IReturnRequest & { _id: Types.ObjectId };
 
@@ -23,8 +24,14 @@ const BUYER_FIELDS = "name email phone";
 export const create = async (data: Partial<IReturnRequest>) =>
   await ReturnRequest.create(data);
 
-export const findById = async (id: string) =>
-  (await ReturnRequest.findById(id).lean()) as ReturnRecord | null;
+export const findById = async (
+  id: string,
+  session: TransactionSession = null,
+) => {
+  const query = ReturnRequest.findById(id);
+  if (session) query.session(session);
+  return (await query.lean()) as ReturnRecord | null;
+};
 
 export const findByIdWithRefs = async (id: string) =>
   (await ReturnRequest.findById(id)
@@ -45,13 +52,16 @@ export const findByRefundReference = async (reference: string) =>
     "refund.reference": reference,
   }).lean()) as ReturnRecord | null;
 
-export const sumSucceededRefundAmount = async (orderId: string) => {
-  const records = await ReturnRequest.find({
+export const sumSucceededRefundAmount = async (
+  orderId: string,
+  session: TransactionSession = null,
+) => {
+  const query = ReturnRequest.find({
     order: orderId,
     "refund.status": "succeeded",
-  })
-    .select("refund.amount")
-    .lean();
+  }).select("refund.amount");
+  if (session) query.session(session);
+  const records = await query.lean();
 
   return records.reduce((sum, record) => sum + (record.refund?.amount ?? 0), 0);
 };
@@ -121,9 +131,11 @@ export const countActiveByOrder = async (orderId: string) =>
 export const updateById = async (
   id: string,
   update: UpdateQuery<IReturnRequest>,
+  session: TransactionSession = null,
 ) =>
   (await ReturnRequest.findByIdAndUpdate(id, update, {
     new: true,
+    ...(session ? { session } : {}),
   }).lean()) as ReturnRecord | null;
 
 export const claimStatus = async (
@@ -262,7 +274,11 @@ export interface RefundClaim {
   notes?: string;
 }
 
-export const claimRefund = async (id: string, claim: RefundClaim) =>
+export const claimRefund = async (
+  id: string,
+  claim: RefundClaim,
+  session: TransactionSession = null,
+) =>
   (await ReturnRequest.findOneAndUpdate(
     {
       _id: id,
@@ -287,7 +303,7 @@ export const claimRefund = async (id: string, claim: RefundClaim) =>
         ...(claim.notes ? { "refund.notes": claim.notes } : {}),
       },
     },
-    { new: true },
+    { new: true, ...(session ? { session } : {}) },
   ).lean()) as ReturnRecord | null;
 
 export interface RefundResultUpdate {
@@ -306,6 +322,7 @@ export interface RefundResultUpdate {
 export const markRefundSucceeded = async (
   id: string,
   result: RefundResultUpdate,
+  session: TransactionSession = null,
 ) =>
   (await ReturnRequest.findOneAndUpdate(
     {
@@ -336,12 +353,13 @@ export const markRefundSucceeded = async (
           : {}),
       },
     },
-    { new: true },
+    { new: true, ...(session ? { session } : {}) },
   ).lean()) as ReturnRecord | null;
 
 export const markRefundProcessing = async (
   id: string,
   result: RefundResultUpdate,
+  session: TransactionSession = null,
 ) =>
   (await ReturnRequest.findOneAndUpdate(
     {
@@ -359,12 +377,13 @@ export const markRefundProcessing = async (
         ...(result.reference ? { "refund.reference": result.reference } : {}),
       },
     },
-    { new: true },
+    { new: true, ...(session ? { session } : {}) },
   ).lean()) as ReturnRecord | null;
 
 export const markRefundFailed = async (
   id: string,
   result: RefundResultUpdate,
+  session: TransactionSession = null,
 ) =>
   (await ReturnRequest.findOneAndUpdate(
     {
@@ -383,11 +402,16 @@ export const markRefundFailed = async (
         ...(result.note ? { "refund.notes": result.note } : {}),
       },
     },
-    { new: true },
+    { new: true, ...(session ? { session } : {}) },
   ).lean()) as ReturnRecord | null;
 
-export const appendRefundEvent = async (id: string, event: IRefundEvent) =>
+export const appendRefundEvent = async (
+  id: string,
+  event: IRefundEvent,
+  session: TransactionSession = null,
+) =>
   await ReturnRequest.updateOne(
     { _id: id },
     { $push: { refundEvents: event } },
+    session ? { session } : {},
   );

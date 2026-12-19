@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { TAddress } from "@/features/account";
 import type { TDeliveryMethod } from "@/features/order";
@@ -26,15 +26,13 @@ export function useCheckoutFields() {
   const [showGuestErrors, setShowGuestErrors] = useState(false);
 
   const updateGuest = (field: keyof GuestDetails, value: string) =>
-    setGuest((previous) => {
-      const next = { ...previous, [field]: value };
+    setGuest((previous) => ({ ...previous, [field]: value }));
 
-      if (shouldClearGuestErrors(showGuestErrors, next)) {
-        setShowGuestErrors(false);
-      }
-
-      return next;
-    });
+  useEffect(() => {
+    if (shouldClearGuestErrors(showGuestErrors, guest)) {
+      setShowGuestErrors(false);
+    }
+  }, [guest, showGuestErrors]);
 
   return {
     step,
@@ -59,14 +57,11 @@ export function useAddressSync(
   selectedAddressId: string,
   setSelectedAddressId: (id: string) => void
 ) {
-  const [lastAddresses, setLastAddresses] = useState(addresses);
+  useEffect(() => {
+    if (selectedAddressId) return;
 
-  if (addresses !== lastAddresses) {
-    setLastAddresses(addresses);
-    if (!selectedAddressId) {
-      const preferred =
-        addresses.find((address) => address.isDefault) ?? addresses[0];
-      if (preferred?._id) setSelectedAddressId(preferred._id);
-    }
-  }
+    const preferred =
+      addresses.find((address) => address.isDefault) ?? addresses[0];
+    if (preferred?._id) setSelectedAddressId(preferred._id);
+  }, [addresses, selectedAddressId, setSelectedAddressId]);
 }

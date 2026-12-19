@@ -27,3 +27,7 @@ export const findByIdAndUpdate = async (
 export const findByIdAndDelete = async (id: string, userId: string) => {
   return await Address.findByIdAndDelete({ _id: id, user: userId });
 };
+
+export const deleteByUser = async (userId: string) => {
+  return await Address.deleteMany({ user: userId });
+};

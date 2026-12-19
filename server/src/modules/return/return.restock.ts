@@ -29,9 +29,13 @@ export const itemsToRestock = <T extends { restock: string }>(
   );
 
 /**
- * Restocks only items that are still pending or failed. An item is claimed
- * before its stock is incremented so two concurrent admins cannot both add the
- * same unit. A skipped item is never touched again.
+ * Restocks only items that are still pending or failed.
+ *
+ * The increment is written first and carries a dedupe key stored on the product
+ * in the same atomic update. If the process dies before the return item is
+ * marked done, the retry's increment is a no-op and the claim then finalizes the
+ * item. Two concurrent admins also converge on one increment. A skipped item is
+ * never touched again.
  */
 export const restockReturn = async (
   record: ReturnRecord,
@@ -56,14 +60,6 @@ export const restockReturn = async (
       continue;
     }
 
-    const claimed = await returnRepository.claimItemRestock(
-      String(record._id),
-      item.orderLineId,
-      now,
-    );
-
-    if (!claimed) continue;
-
     try {
       const [result] = await incrementStock([
         {
@@ -73,10 +69,15 @@ export const restockReturn = async (
           color: item.color,
           sku: item.sku,
           quantity: item.quantity,
+          dedupeKey: `return:${String(record._id)}:${item.orderLineId}`,
         },
       ]);
 
-      if (!result?.productFound) {
+      if (!result) {
+        throw new Error("Stock increment produced no result");
+      }
+
+      if (!result.productFound) {
         await returnRepository.markItemRestock(
           String(record._id),
           item.orderLineId,
@@ -84,7 +85,14 @@ export const restockReturn = async (
           "Product no longer exists",
           now,
         );
+        continue;
       }
+
+      await returnRepository.claimItemRestock(
+        String(record._id),
+        item.orderLineId,
+        now,
+      );
     } catch (error) {
       logger.error(
         {

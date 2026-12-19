@@ -4,6 +4,8 @@ export interface ISession {
   key: string;
   value: string;
   expiresAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 const sessionSchema = new Schema<ISession>(

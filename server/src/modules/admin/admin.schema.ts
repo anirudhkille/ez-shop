@@ -30,3 +30,8 @@ export const adminProfileUpdateSchema = z
   .refine((value) => Object.keys(value).length > 0, {
     message: "At least one profile field is required",
   });
+
+export const adminUpdatePasswordSchema = z.object({
+  currentPassword: passwordSchema,
+  newPassword: passwordSchema,
+});
