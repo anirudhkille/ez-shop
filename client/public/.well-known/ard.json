@@ -1,0 +1,9 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "EZ Shop",
+    "identifier": "ez-shop.onrender.com",
+    "documentationUrl": "https://ez-shop.onrender.com/"
+  },
+  "entries": []
+}
