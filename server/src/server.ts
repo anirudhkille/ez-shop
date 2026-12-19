@@ -14,7 +14,6 @@ import { warmRedisHealth } from "./utils/redis-health";
 import {
   applyHttpTimeouts,
   createGracefulShutdown,
-  isMainModule,
   resolveHttpTimeouts,
 } from "./utils/lifecycle";
 import { isAppReady, setAppReady } from "./utils/readiness";
@@ -157,6 +156,7 @@ export const startServer = async () => {
 
 export const getHttpServer = (): Server | null => httpServer;
 
-if (isMainModule()) {
-  void startServer();
-}
+// Start unconditionally: under `tsx watch` the entrypoint detection can fail
+// because the loader owns process.argv[1], which left dev/e2e servers with no
+// listening socket. Unit tests import `app` directly, never this module.
+void startServer();

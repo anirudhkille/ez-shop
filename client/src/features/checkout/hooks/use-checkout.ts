@@ -205,7 +205,11 @@ export function useCheckout() {
     setShowGuestErrors,
   } = useCheckoutFields();
 
-  const addresses = (addressResponse?.data ?? []) as TAddress[];
+  const addressData = addressResponse?.data;
+  const addresses = useMemo(
+    () => (addressData ?? []) as TAddress[],
+    [addressData]
+  );
 
   const cartItems = useMemo<CheckoutCartItem[]>(
     () => cartItemsFor(token, cart, guestCartItems),
