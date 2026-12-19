@@ -88,7 +88,7 @@ export function AttentionEmptyRow({ columnCount }: { columnCount: number }) {
   );
 }
 
-interface AttentionRowProps {
+type AttentionRowProps = {
   item: AttentionOrder;
   selected: boolean;
   onToggle: (id: string, checked: boolean | "indeterminate") => void;
@@ -170,7 +170,7 @@ export function AttentionRow({ item, selected, onToggle }: AttentionRowProps) {
   );
 }
 
-interface AttentionToolbarProps {
+type AttentionToolbarProps = {
   targetStatus: string;
   onTargetChange: (value: string) => void;
   selectedCount: number;

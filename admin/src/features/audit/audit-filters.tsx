@@ -18,7 +18,7 @@ const FILTER_KEYS: Array<keyof AuditLogFilters> = [
   "to",
 ];
 
-interface FilterFieldProps {
+type FilterFieldProps = {
   id: string;
   label: string;
   type?: "text" | "date";
@@ -54,7 +54,7 @@ function FilterField({
   );
 }
 
-interface AuditFiltersProps {
+type AuditFiltersProps = {
   initial: AuditLogFilters;
   limit: number;
 }

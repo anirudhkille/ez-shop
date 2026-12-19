@@ -37,7 +37,7 @@ export const useProduct = (slug: string, id: string) => {
   return { ...query, data: product };
 };
 
-interface FilteredPage {
+type FilteredPage = {
   data: TProduct[];
   pagination: { page: number; totalPages: number };
 }

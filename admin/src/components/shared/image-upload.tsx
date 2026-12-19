@@ -15,7 +15,7 @@ import { ImageCropDialog } from "./image-crop-dialog";
 import { ImagePreview } from "./image-preview";
 import { useImageEditing } from "./image-upload-editing";
 
-interface ImageUploadProps {
+type ImageUploadProps = {
   onUploadSuccess: (urls: string[]) => void;
   initialImages?: string[];
   folder?: string;

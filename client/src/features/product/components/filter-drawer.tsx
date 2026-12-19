@@ -14,7 +14,7 @@ import {
 } from "../lib/filters";
 import { FilterSections } from "./filter-sections";
 
-interface FilterDrawerProps {
+type FilterDrawerProps = {
   filters: FilterState;
   onApply: (filters: FilterState) => void;
   activeCount: number;

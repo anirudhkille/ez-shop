@@ -9,7 +9,7 @@ import { columns } from "@/features/returns/return-column";
 
 import type { IPagination, IReturnListItem } from "@/types";
 
-interface ReturnTableProps {
+type ReturnTableProps = {
   data: IReturnListItem[];
   pagination?: IPagination;
 }

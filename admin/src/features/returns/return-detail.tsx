@@ -30,7 +30,7 @@ import {
 
 import type { IReturnRequest } from "@/types";
 
-interface ReturnDetailProps {
+type ReturnDetailProps = {
   request: IReturnRequest;
 }
 

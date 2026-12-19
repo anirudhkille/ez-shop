@@ -25,7 +25,7 @@ import { adminTableFeatures } from "@/components/shared/table-features";
 
 import type { IPagination } from "@/types";
 
-interface DataTableProps<TData extends RowData> {
+type DataTableProps<TData extends RowData> = {
   columns: ColumnDef<typeof adminTableFeatures, TData>[];
   data: TData[];
   pagination?: IPagination;

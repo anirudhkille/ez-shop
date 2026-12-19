@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
-interface ImageCropDialogProps {
+type ImageCropDialogProps = {
   open: boolean;
   image: string;
   busy?: boolean;

@@ -14,7 +14,7 @@ export const metadata = {
   title: "Newsletter | Dashboard - EZ Shop Admin",
 };
 
-interface PageProps {
+type PageProps = {
   searchParams: Promise<{ page?: string; limit?: string }>;
 }
 

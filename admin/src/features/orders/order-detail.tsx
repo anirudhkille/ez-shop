@@ -20,7 +20,7 @@ import {
 
 import type { IOrder } from "@/types";
 
-interface OrderDetailProps {
+type OrderDetailProps = {
   order: IOrder;
 }
 
@@ -133,7 +133,7 @@ function OrderItemsCard({ order }: { order: IOrder }) {
   );
 }
 
-interface StatusCardProps {
+type StatusCardProps = {
   orderStatus: string;
   paymentStatus: string;
   updating: boolean;

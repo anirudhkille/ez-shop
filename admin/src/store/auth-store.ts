@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 import { persist } from "zustand/middleware";
 
-interface AuthState {
+type AuthState = {
   name: string | null;
   email: string | null;
   login: (payload: Partial<AuthState>) => void;

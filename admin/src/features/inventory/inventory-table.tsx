@@ -22,7 +22,7 @@ import {
   INVENTORY_FILTER_OPTIONS,
 } from "./inventory-utils";
 
-interface InventoryTableProps {
+type InventoryTableProps = {
   rows: InventoryRow[];
   pagination?: IPagination;
   meta?: InventoryMeta;

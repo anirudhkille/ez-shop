@@ -88,7 +88,7 @@ const LineItem: FC<{ item: TOrderProduct; reviewable: boolean }> = ({
   );
 };
 
-export interface OrderLineItemsProps {
+export type OrderLineItemsProps = {
   items?: TOrderProduct[];
   orderStatus?: string;
 }

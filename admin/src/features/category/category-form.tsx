@@ -30,7 +30,7 @@ import { ImageUpload } from "@/components/shared/image-upload";
 
 import type { ICategory } from "@/types";
 
-interface CategoryFormProps {
+type CategoryFormProps = {
   data?: ICategory | null;
 }
 

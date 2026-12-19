@@ -1,6 +1,6 @@
 import { LinkButton } from "../ui/link";
 
-interface PageHeadingProps {
+type PageHeadingProps = {
   title: string;
   description: string;
   href?: string;

@@ -1,6 +1,6 @@
 import { clientFetch } from "@/lib/client-api";
 
-interface UploadOptions {
+type UploadOptions = {
   folder?: string;
   filename?: string;
 }

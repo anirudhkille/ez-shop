@@ -6,7 +6,7 @@ import type { INewsletterSubscriber, IPagination } from "@/types";
 
 import { columns } from "./subscriber-column";
 
-interface SubscriberTableProps {
+type SubscriberTableProps = {
   data: INewsletterSubscriber[];
   pagination?: IPagination;
 }

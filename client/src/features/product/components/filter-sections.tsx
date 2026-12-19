@@ -13,7 +13,7 @@ export type FilterVariant = "drawer" | "sidebar";
 
 const STAR_POSITIONS = [0, 1, 2, 3, 4];
 
-interface SectionProps {
+type SectionProps = {
   filters: FilterState;
   onChange: (filters: FilterState) => void;
   variant: FilterVariant;

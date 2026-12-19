@@ -13,8 +13,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 const linkVariants = buttonVariants;
 
-export interface LinkButtonProps
-  extends LinkProps, VariantProps<typeof linkVariants> {
+export type LinkButtonProps = LinkProps & VariantProps<typeof linkVariants> & {
   asChild?: boolean;
   className?: string;
   children: React.ReactNode;

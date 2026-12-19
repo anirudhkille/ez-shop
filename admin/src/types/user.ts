@@ -1,6 +1,6 @@
 import type { IOrder } from "./order";
 
-export interface IUser {
+export type IUser = {
   _id: string;
   name?: string;
   email: string;
@@ -12,7 +12,7 @@ export interface IUser {
   updatedAt: string;
 }
 
-export interface IAdminProfile {
+export type IAdminProfile = {
   _id: string;
   name: string;
   email: string;
@@ -20,7 +20,7 @@ export interface IAdminProfile {
   role: string;
 }
 
-export interface IUserStats {
+export type IUserStats = {
   orderCount: number;
   totalSpent: number;
   averageOrderValue: number;
@@ -30,7 +30,7 @@ export interface IUserStats {
   addressCount: number;
 }
 
-export interface IUserWishlistItem {
+export type IUserWishlistItem = {
   _id: string;
   name: string;
   slug?: string;
@@ -41,7 +41,7 @@ export interface IUserWishlistItem {
   stock?: number;
 }
 
-export interface IUserAddress {
+export type IUserAddress = {
   _id: string;
   name: string;
   addressLine1: string;
@@ -53,7 +53,7 @@ export interface IUserAddress {
   phone: string;
 }
 
-export interface IUserAdminDetail {
+export type IUserAdminDetail = {
   user: IUser;
   stats: IUserStats;
   orders: IOrder[];

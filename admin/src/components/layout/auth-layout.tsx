@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "../ui/card";
 
-interface AuthProps {
+type AuthProps = {
   title: string;
   description: string;
   children: ReactNode;

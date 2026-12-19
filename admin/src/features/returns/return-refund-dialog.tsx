@@ -37,7 +37,7 @@ import {
 
 import type { IReturnRequest } from "@/types";
 
-interface ReturnRefundDialogProps {
+type ReturnRefundDialogProps = {
   request: IReturnRequest;
   open: boolean;
   onOpenChange: (open: boolean) => void;

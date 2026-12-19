@@ -22,7 +22,7 @@ import {
 
 import type { FormValues } from "@/features/coupon/coupon-form-schema";
 
-interface FieldsProps {
+type FieldsProps = {
   control: Control<FormValues>;
 }
 

@@ -7,7 +7,7 @@ import type { IPagination, IUser } from "@/types";
 
 import { columns } from "./user-column";
 
-interface UserTableProps {
+type UserTableProps = {
   data: IUser[];
   pagination?: IPagination;
 }

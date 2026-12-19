@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { StarInput } from "./star-input";
 
-interface ReviewFormProps {
+type ReviewFormProps = {
   initialRating: number;
   initialComment: string;
   isExisting: boolean;

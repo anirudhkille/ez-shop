@@ -17,7 +17,7 @@ import type {
 
 export type FeedbackTone = "success" | "warning" | "error";
 
-export interface BulkFeedback {
+export type BulkFeedback = {
   tone: FeedbackTone;
   message: string;
   results?: BulkOrderResultItem[];

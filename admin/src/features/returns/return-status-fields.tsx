@@ -17,7 +17,7 @@ import type { ReturnStatusAction } from "@/features/returns/return-utils";
 
 import type { IReturnItem } from "@/types";
 
-interface ReturnStatusFieldsProps {
+type ReturnStatusFieldsProps = {
   action: ReturnStatusAction;
   items: IReturnItem[];
   control: Control<StatusFormValues>;

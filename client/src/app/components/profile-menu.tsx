@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import { User } from "lucide-react";
 
-interface ProfileMenuProps {
+type ProfileMenuProps = {
   name: string | null;
   email: string | null;
   isOpen: boolean;

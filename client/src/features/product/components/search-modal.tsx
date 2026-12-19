@@ -9,7 +9,7 @@ import { formatPrice } from "@/shared/lib/format-price";
 
 import { useSearchProducts } from "../hooks/use-product";
 
-interface SearchModalProps {
+type SearchModalProps = {
   open: boolean;
   onClose: () => void;
 }

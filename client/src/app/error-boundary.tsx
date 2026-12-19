@@ -2,12 +2,12 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 
 import { captureException } from "./sentry";
 
-interface Props {
+type Props = {
   children: ReactNode;
   fallback?: ReactNode;
 }
 
-interface State {
+type State = {
   hasError: boolean;
   error?: Error;
 }

@@ -29,7 +29,7 @@ import {
 
 import type { ICoupon } from "@/types";
 
-interface CouponFormProps {
+type CouponFormProps = {
   data?: ICoupon | null;
 }
 

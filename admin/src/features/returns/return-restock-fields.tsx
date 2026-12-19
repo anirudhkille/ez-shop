@@ -15,7 +15,7 @@ function itemName(item: IReturnItem) {
   return "Product";
 }
 
-interface RestockItemPickerProps {
+type RestockItemPickerProps = {
   items: IReturnItem[];
   value: Record<string, boolean>;
   onChange: (orderLineId: string, restock: boolean) => void;

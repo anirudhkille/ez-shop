@@ -7,7 +7,7 @@ export type AttentionReason =
   | "failed_payment"
   | "stale_pending_card";
 
-export interface RecentAuditEvent {
+export type RecentAuditEvent = {
   _id: string;
   actor?: {
     id?: string;
@@ -21,7 +21,7 @@ export interface RecentAuditEvent {
   createdAt: string;
 }
 
-export interface OperationsOverview {
+export type OperationsOverview = {
   generatedAt: string;
   staleCardCutoffMinutes: number;
   orders: {
@@ -43,13 +43,13 @@ export interface OperationsOverview {
   };
 }
 
-export interface OverviewPayload {
+export type OverviewPayload = {
   success?: boolean;
   message?: string;
   data?: OperationsOverview;
 }
 
-export interface AttentionOrder {
+export type AttentionOrder = {
   _id: string;
   name: string | null;
   email: string | null;
@@ -69,7 +69,7 @@ export interface AttentionOrder {
   attentionReasons: AttentionReason[];
 }
 
-export interface AttentionOrdersPayload {
+export type AttentionOrdersPayload = {
   success?: boolean;
   message?: string;
   data?: AttentionOrder[];
@@ -78,7 +78,7 @@ export interface AttentionOrdersPayload {
 
 export type BulkOrderOutcome = "updated" | "skipped" | "failed";
 
-export interface BulkOrderResultItem {
+export type BulkOrderResultItem = {
   orderId: string;
   outcome: BulkOrderOutcome;
   previousStatus?: string;
@@ -88,14 +88,14 @@ export interface BulkOrderResultItem {
   reason?: string;
 }
 
-export interface BulkOrderStatusData {
+export type BulkOrderStatusData = {
   updated: number;
   skipped: number;
   failed: number;
   results: BulkOrderResultItem[];
 }
 
-export interface BulkOrderStatusPayload {
+export type BulkOrderStatusPayload = {
   success?: boolean;
   message?: string;
   data?: BulkOrderStatusData;

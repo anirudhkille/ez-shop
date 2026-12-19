@@ -1,6 +1,6 @@
 export type ICouponType = "percentage" | "fixed";
 
-export interface ICoupon {
+export type ICoupon = {
   _id: string;
   code: string;
   type: ICouponType;

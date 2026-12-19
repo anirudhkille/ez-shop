@@ -7,7 +7,7 @@ import {
 
 import type { IReturnRequest } from "@/types";
 
-interface TimelineEntry {
+type TimelineEntry = {
   key: string;
   label: string;
   at: string;

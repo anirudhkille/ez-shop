@@ -6,7 +6,7 @@ import type { ICategory, IPagination } from "@/types";
 
 import { columns } from "./category-column";
 
-interface CategoryTableProps {
+type CategoryTableProps = {
   data: ICategory[];
   pagination?: IPagination;
 }

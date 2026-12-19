@@ -35,7 +35,7 @@ import { ProductVariantsFields } from "@/features/products/product-form-variant-
 
 import type { ICategory, IProduct } from "@/types";
 
-interface ProductFormProps {
+type ProductFormProps = {
   data?: IProduct | null;
 }
 

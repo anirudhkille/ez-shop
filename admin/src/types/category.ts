@@ -1,4 +1,4 @@
-export interface ICategory {
+export type ICategory = {
   _id: string;
   name: string;
   slug: string;

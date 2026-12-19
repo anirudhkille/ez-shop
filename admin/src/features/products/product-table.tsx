@@ -7,7 +7,7 @@ import type { ICategory, IPagination, IProduct } from "@/types";
 
 import { columns } from "./product-column";
 
-interface ProductTableProps {
+type ProductTableProps = {
   data: IProduct[];
   pagination?: IPagination;
   categories: ICategory[];

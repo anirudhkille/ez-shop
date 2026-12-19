@@ -9,7 +9,7 @@ import {
 
 import type { IReturnRequest } from "@/types";
 
-interface ReturnDetailActionsProps {
+type ReturnDetailActionsProps = {
   request: IReturnRequest;
   onAction: (action: ReturnStatusAction) => void;
   onRefund: () => void;

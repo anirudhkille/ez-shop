@@ -1,4 +1,4 @@
-export interface IVariantSize {
+export type IVariantSize = {
   size: string;
   stock: number;
   sku?: string;
@@ -6,14 +6,14 @@ export interface IVariantSize {
   discountPrice?: number;
 }
 
-export interface IVariant {
+export type IVariant = {
   color: string;
   colorCode?: string;
   images: string[];
   sizes: IVariantSize[];
 }
 
-export interface IProduct {
+export type IProduct = {
   _id: string;
   name: string;
   slug: string;

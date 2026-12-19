@@ -24,7 +24,7 @@ import type { IPagination } from "@/types";
 
 const COLUMN_COUNT = 8;
 
-interface AttentionTableProps {
+type AttentionTableProps = {
   items: AttentionOrder[];
   pagination?: IPagination;
   staleCardCutoffMinutes: number;

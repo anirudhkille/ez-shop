@@ -34,7 +34,7 @@ type Props = {
   };
 };
 
-interface DateRangeInputsProps {
+type DateRangeInputsProps = {
   label: string;
   fromKey: string;
   toKey: string;
@@ -91,7 +91,7 @@ function toolbarIsActive(
   return filterKeys.some((key) => Boolean(searchParams.get(key)));
 }
 
-interface FilterSelectProps {
+type FilterSelectProps = {
   filter: NonNullable<Props["filters"]>[number];
   value: string;
   onChange: (key: string, value: string) => void;

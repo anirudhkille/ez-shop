@@ -7,7 +7,7 @@ import type { IOrder, IPagination } from "@/types";
 
 import { columns } from "./order-column";
 
-interface OrderTableProps {
+type OrderTableProps = {
   data: IOrder[];
   pagination?: IPagination;
 }
