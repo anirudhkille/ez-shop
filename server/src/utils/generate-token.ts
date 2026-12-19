@@ -1,12 +1,35 @@
-import jwt from "jsonwebtoken";
 import { env } from "@/config/env.config";
+import {
+  createAccessToken,
+  createRefreshToken,
+  isTokenVersionCurrent,
+  TokenVerificationError,
+  verifyToken,
+  type TokenConfig,
+  type TokenSubject,
+  type VerifiedTokenClaims,
+} from "@/utils/token";
 
-export const generateAccessToken = (user: { _id: string; role: string }) =>
-  jwt.sign({ _id: user._id, role: user.role }, env.JWT_ACCESS_SECRET, {
-    expiresIn: "15m",
-  });
+export { isTokenVersionCurrent, TokenVerificationError };
 
-export const generateRefreshToken = (user: { _id: string; role: string }) =>
-  jwt.sign({ _id: user._id, role: user.role }, env.JWT_REFRESH_SECRET, {
-    expiresIn: "7d",
-  });
+export type { TokenSubject, VerifiedTokenClaims };
+
+const tokenConfig = (): TokenConfig => ({
+  accessSecret: env.JWT_ACCESS_SECRET,
+  refreshSecret: env.JWT_REFRESH_SECRET,
+  issuer: env.JWT_ISSUER,
+  audience: env.JWT_AUDIENCE,
+  legacyCompat: env.JWT_LEGACY_COMPAT,
+});
+
+export const generateAccessToken = (user: TokenSubject) =>
+  createAccessToken(user, tokenConfig());
+
+export const generateRefreshToken = (user: TokenSubject) =>
+  createRefreshToken(user, tokenConfig());
+
+export const verifyAccessToken = (token: string) =>
+  verifyToken(token, tokenConfig(), "access");
+
+export const verifyRefreshToken = (token: string) =>
+  verifyToken(token, tokenConfig(), "refresh");

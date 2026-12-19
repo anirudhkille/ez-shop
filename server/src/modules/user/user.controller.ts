@@ -10,8 +10,12 @@ import {
   verifyGoogleIdToken,
 } from "@/modules/user/user.google";
 import { sendResponse } from "@/utils/response";
-import { refreshCookieOptions } from "@/utils/cookies";
+import {
+  clearRefreshCookieOptions,
+  refreshCookieOptions,
+} from "@/utils/cookies";
 import { AppError } from "@/utils/app-error";
+import { requestSecurityContext } from "@/modules/security/security.service";
 import crypto from "crypto";
 
 /** The app has no cookie jar, so it also gets the refresh token in the body. */
@@ -42,7 +46,11 @@ export const verifySignupOTP = asyncHandler(
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const { email, password } = req.body;
-  const result = await userService.login(email, password);
+  const result = await userService.login(
+    email,
+    password,
+    requestSecurityContext(req),
+  );
 
   res.cookie("refreshToken", result.refreshToken, refreshCookieOptions());
 
@@ -65,7 +73,11 @@ export const forgotPassword = asyncHandler(
 export const resetPassword = asyncHandler(
   async (req: Request, res: Response) => {
     const { token, newPassword } = req.body;
-    await userService.resetPassword(token, newPassword);
+    await userService.resetPassword(
+      token,
+      newPassword,
+      requestSecurityContext(req),
+    );
 
     return sendResponse(res, 200, "Password reset successful", {
       reset: true,
@@ -86,6 +98,7 @@ export const updatePassword = asyncHandler(
       req.user!._id,
       currentPassword,
       newPassword,
+      requestSecurityContext(req),
     );
 
     return sendResponse(res, 200, "Password updated successfully", {
@@ -137,12 +150,15 @@ export const googleMobileLogin = asyncHandler(
       throw new AppError("Google sign-in failed", 401);
     }
 
-    const result = await userService.googleLogin({
-      email: profile.email,
-      name: profile.name,
-      googleId: profile.id,
-      avatar: profile.picture,
-    });
+    const result = await userService.googleLogin(
+      {
+        email: profile.email,
+        name: profile.name,
+        googleId: profile.id,
+        avatar: profile.picture,
+      },
+      requestSecurityContext(req),
+    );
 
     res.cookie("refreshToken", result.refreshToken, refreshCookieOptions());
 
@@ -160,9 +176,9 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
     req.body?.client === "app" ? req.body?.refreshToken : undefined;
   const token = appToken ?? req.cookies.refreshToken;
 
-  await userService.logout(token);
+  await userService.logout(token, requestSecurityContext(req));
 
-  res.clearCookie("refreshToken", refreshCookieOptions());
+  res.clearCookie("refreshToken", clearRefreshCookieOptions());
 
   return sendResponse(res, 200, "Logged out successfully", {
     loggedOut: true,
@@ -278,12 +294,15 @@ export const googleCallback = asyncHandler(
     const tokens = await getGoogleTokens(code);
     const profile = await getGoogleUser(tokens.access_token);
 
-    const result = await userService.googleLogin({
-      email: profile.email,
-      name: profile.name,
-      googleId: profile.id,
-      avatar: profile.picture,
-    });
+    const result = await userService.googleLogin(
+      {
+        email: profile.email,
+        name: profile.name,
+        googleId: profile.id,
+        avatar: profile.picture,
+      },
+      requestSecurityContext(req),
+    );
 
     res.cookie("refreshToken", result.refreshToken, refreshCookieOptions());
 

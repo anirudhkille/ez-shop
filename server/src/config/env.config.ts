@@ -38,6 +38,43 @@ const envSchema = z
 
     JWT_ACCESS_SECRET: z.string().min(1, "JWT_ACCESS_SECRET is required"),
     JWT_REFRESH_SECRET: z.string().min(1, "JWT_REFRESH_SECRET is required"),
+    JWT_ISSUER: z.string().trim().min(1).default("ez-shop"),
+    JWT_AUDIENCE: z.string().trim().min(1).default("ez-shop-api"),
+    /** Accept pre-hardening tokens that lack issuer/audience/type claims. */
+    JWT_LEGACY_COMPAT: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((value) => value === "true"),
+
+    LOGIN_LOCKOUT_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((value) => value === "true"),
+    LOGIN_FAILURE_WINDOW_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(1440)
+      .default(15),
+    USER_LOGIN_MAX_FAILURES: z.coerce.number().int().min(1).max(100).default(5),
+    USER_LOGIN_LOCK_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(1440)
+      .default(15),
+    ADMIN_LOGIN_MAX_FAILURES: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .default(3),
+    ADMIN_LOGIN_LOCK_MINUTES: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(1440)
+      .default(30),
 
     GOOGLE_CLIENT_ID: z.string().min(1, "GOOGLE_CLIENT_ID is required"),
     GOOGLE_ANDROID_CLIENT_ID: z.string().default(""),

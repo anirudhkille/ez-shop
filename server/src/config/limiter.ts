@@ -27,6 +27,12 @@ const authMax =
     ? configuredAuthMax
     : 10;
 
+const configuredAdminAuthMax = Number(process.env.ADMIN_AUTH_RATE_LIMIT_MAX);
+const adminAuthMax =
+  Number.isFinite(configuredAdminAuthMax) && configuredAdminAuthMax > 0
+    ? configuredAdminAuthMax
+    : 5;
+
 const configuredMapboxMax = Number(process.env.MAPBOX_RATE_LIMIT_MAX);
 const mapboxMax =
   Number.isFinite(configuredMapboxMax) && configuredMapboxMax > 0
@@ -85,6 +91,18 @@ export const authLimiter = createLimiter({
   name: "auth",
   windowMs: 15 * 60 * 1000,
   max: authMax,
+  skip: skipForTestOrDisabled,
+  message: {
+    success: false,
+    message: "Too many attempts from this IP, please try again later.",
+    error: { code: "RATE_LIMITED" },
+  },
+});
+
+export const adminAuthLimiter = createLimiter({
+  name: "admin-auth",
+  windowMs: 15 * 60 * 1000,
+  max: adminAuthMax,
   skip: skipForTestOrDisabled,
   message: {
     success: false,

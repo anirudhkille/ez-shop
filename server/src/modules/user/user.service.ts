@@ -1,8 +1,10 @@
-import jwt, { type JwtPayload } from "jsonwebtoken";
+import { Types } from "mongoose";
 import { env } from "@/config/env.config";
 import {
   generateAccessToken,
   generateRefreshToken,
+  isTokenVersionCurrent,
+  verifyRefreshToken,
 } from "@/utils/generate-token";
 import { generateOtp } from "@/utils/generate-otp";
 import {
@@ -14,11 +16,16 @@ import { sendEmail } from "@/services/email.service";
 import { resetPasswordTemplate } from "@/templates/reset-email.template";
 import { verifyEmailTemplate } from "@/templates/verify-email.template";
 import * as sessionRepository from "@/modules/user/session.repository";
+import { logger } from "@/config/logger";
 import { AppError } from "@/utils/app-error";
 import * as userRepository from "@/modules/user/user.repository";
 import type { IUser } from "@/modules/user/user.model";
 import { hashToken } from "@/utils/token-hash";
 import { getGoogleAuthURL } from "./user.google";
+import { verifyDummyPassword } from "@/utils/dummy-password";
+import { safeEqualStrings } from "@/utils/timing-safe";
+import * as securityService from "@/modules/security/security.service";
+import { isAccountActive } from "@/modules/security/security.policy";
 
 export {
   deleteUserById,
@@ -29,12 +36,36 @@ export {
 
 const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+type SecurityContext = securityService.SecurityContext;
+
 const saveRefreshSession = async (userId: string, refreshToken: string) => {
   await sessionRepository.upsert(
     `refresh:${userId}`,
     hashToken(refreshToken),
     new Date(Date.now() + REFRESH_TTL_MS),
   );
+};
+
+const tokenSubject = (user: {
+  _id: unknown;
+  role: string;
+  tokenVersion?: number;
+}) => ({
+  _id: String(user._id),
+  role: user.role,
+  tokenVersion: user.tokenVersion ?? 0,
+});
+
+const issueTokens = (user: {
+  _id: unknown;
+  role: string;
+  tokenVersion?: number;
+}) => {
+  const subject = tokenSubject(user);
+  return {
+    accessToken: generateAccessToken(subject),
+    refreshToken: generateRefreshToken(subject),
+  };
 };
 
 export const signUp = async (name: string, email: string, password: string) => {
@@ -74,7 +105,7 @@ export const verifySignupOTP = async (email: string, otp: string) => {
     password: string;
   };
 
-  if (data.otp !== otp) {
+  if (!safeEqualStrings(data.otp, otp)) {
     throw new AppError("Invalid OTP", 400);
   }
 
@@ -85,18 +116,39 @@ export const verifySignupOTP = async (email: string, otp: string) => {
     isEmailVerified: true,
   });
 
-  await sessionRepository.deleteByKey(`signup:${email}`);
+  const { accessToken, refreshToken } = issueTokens(newUser);
 
-  const accessToken = generateAccessToken({
-    _id: String(newUser._id),
-    role: newUser.role,
-  });
-  const refreshToken = generateRefreshToken({
-    _id: String(newUser._id),
-    role: newUser.role,
-  });
+  try {
+    await saveRefreshSession(String(newUser._id), refreshToken);
+  } catch (error) {
+    // The signup session is still intact, so remove the half-created account
+    // and let the same OTP complete the flow on retry.
+    try {
+      await userRepository.deleteById(String(newUser._id));
+    } catch (cleanupError) {
+      logger.error(
+        { error: cleanupError, userId: newUser._id },
+        "Failed to roll back a user after a signup session failure",
+      );
+    }
 
-  await saveRefreshSession(String(newUser._id), refreshToken);
+    logger.error(
+      { error, userId: newUser._id },
+      "Failed to persist the refresh session during signup",
+    );
+    throw new AppError("Could not complete signup. Please try again.", 500);
+  }
+
+  try {
+    await sessionRepository.deleteByKey(`signup:${email}`);
+  } catch (error) {
+    // The account and refresh session are already valid; a stale OTP record
+    // will expire on its own and must not turn a successful signup into a 500.
+    logger.warn(
+      { error, email },
+      "Failed to clear the consumed signup OTP session",
+    );
+  }
 
   return {
     accessToken,
@@ -109,23 +161,51 @@ export const verifySignupOTP = async (email: string, otp: string) => {
   };
 };
 
-export const login = async (email: string, password: string) => {
-  const user = await userRepository.findByEmail(email);
+export const login = async (
+  email: string,
+  password: string,
+  context?: SecurityContext,
+) => {
+  await securityService.assertLoginAllowed("user", email, context);
 
-  if (!user || !(await user.matchPassword(password))) {
+  const user = await userRepository.findByEmail(email);
+  const passwordMatches = user
+    ? await user.matchPassword(password)
+    : await verifyDummyPassword(password);
+
+  if (!user || !passwordMatches) {
+    await securityService.recordLoginFailure("user", email, context, {
+      accountId: user ? String(user._id) : undefined,
+      email: user?.email ?? email,
+    });
     throw new AppError("Invalid email or password", 401);
   }
 
-  const accessToken = generateAccessToken({
-    _id: String(user._id),
-    role: user.role,
-  });
-  const refreshToken = generateRefreshToken({
-    _id: String(user._id),
-    role: user.role,
-  });
+  if (!isAccountActive(user)) {
+    await securityService.logSecurityEvent({
+      scope: "user",
+      event: "login_failure",
+      accountId: String(user._id),
+      email: user.email,
+      metadata: { reason: "inactive" },
+      context,
+    });
+    throw new AppError("Account is disabled", 403, "ACCOUNT_DISABLED");
+  }
+
+  await securityService.clearLoginFailures("user", email);
+
+  const { accessToken, refreshToken } = issueTokens(user);
 
   await saveRefreshSession(String(user._id), refreshToken);
+
+  await securityService.logSecurityEvent({
+    scope: "user",
+    event: "login_success",
+    accountId: String(user._id),
+    email: user.email,
+    context,
+  });
 
   return {
     accessToken,
@@ -169,7 +249,11 @@ export const forgotPassword = async (email: string) => {
   return { sent: true };
 };
 
-export const resetPassword = async (token: string, newPassword: string) => {
+export const resetPassword = async (
+  token: string,
+  newPassword: string,
+  context?: SecurityContext,
+) => {
   const sessionKey = resetSessionKey(token);
   const session = await sessionRepository.consumeUnexpired(sessionKey);
 
@@ -183,16 +267,36 @@ export const resetPassword = async (token: string, newPassword: string) => {
     throw new AppError("User not found", 404);
   }
 
+  // Revoke first: if the save below fails, the user is merely logged out.
+  // The reverse order would leave a usable refresh token after a password
+  // reset when the delete fails.
+  await sessionRepository.deleteByKey(`refresh:${user._id}`);
+
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1;
   user.password = newPassword;
   await user.save();
 
-  await sessionRepository.deleteByKey(`refresh:${user._id}`);
+  await securityService.logSecurityEvent({
+    scope: "user",
+    event: "password_reset",
+    accountId: String(user._id),
+    email: user.email,
+    context,
+  });
+  await securityService.logSecurityEvent({
+    scope: "user",
+    event: "sessions_revoked",
+    accountId: String(user._id),
+    email: user.email,
+    metadata: { reason: "password_reset" },
+    context,
+  });
 
   return { reset: true };
 };
 
 export const getProfile = async (userId: string) => {
-  const user = await userRepository.findById(userId, "-password");
+  const user = await userRepository.findById(userId, "-password -tokenVersion");
 
   if (!user) {
     throw new AppError("User not found", 404);
@@ -205,6 +309,7 @@ export const updatePassword = async (
   userId: string,
   currentPassword: string,
   newPassword: string,
+  context?: SecurityContext,
 ) => {
   const user = await userRepository.findById(userId);
 
@@ -221,8 +326,29 @@ export const updatePassword = async (
     throw new AppError("Current password is incorrect", 400);
   }
 
+  // Changing a password invalidates other sessions. Do it before the save so
+  // a failure can never leave an old refresh token alive.
+  await sessionRepository.deleteByKey(`refresh:${user._id}`);
+
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1;
   user.password = newPassword;
   await user.save();
+
+  await securityService.logSecurityEvent({
+    scope: "user",
+    event: "password_changed",
+    accountId: String(user._id),
+    email: user.email,
+    context,
+  });
+  await securityService.logSecurityEvent({
+    scope: "user",
+    event: "sessions_revoked",
+    accountId: String(user._id),
+    email: user.email,
+    metadata: { reason: "password_changed" },
+    context,
+  });
 
   return { updated: true };
 };
@@ -240,7 +366,11 @@ export const updateProfile = async (
     if (updates[field] !== undefined) sanitized[field] = updates[field];
   }
 
-  const user = await userRepository.findByIdAndUpdate(userId, sanitized);
+  const user = await userRepository.findByIdAndUpdate(
+    userId,
+    sanitized,
+    "-password -tokenVersion",
+  );
 
   if (!user) {
     throw new AppError("User not found", 404);
@@ -254,23 +384,44 @@ export const refreshToken = async (token: string) => {
     throw new AppError("No refresh token", 401);
   }
 
-  let decoded: JwtPayload;
+  let decoded;
   try {
-    decoded = jwt.verify(token, env.JWT_REFRESH_SECRET) as JwtPayload;
+    decoded = verifyRefreshToken(token);
   } catch {
     throw new AppError("Invalid refresh token", 403);
   }
 
   const userId = String(decoded._id);
-  const newRefreshToken = generateRefreshToken(
-    decoded as unknown as { _id: string; role: string },
-  );
-  const newAccessToken = generateAccessToken(
-    decoded as unknown as { _id: string; role: string },
-  );
+  const sessionKey = `refresh:${userId}`;
+  if (!Types.ObjectId.isValid(userId)) {
+    throw new AppError("Invalid refresh token", 403);
+  }
+  const user = await userRepository.findById(userId, "-password");
+
+  if (
+    !user ||
+    !isAccountActive(user) ||
+    !isTokenVersionCurrent(decoded.tokenVersion, user.tokenVersion)
+  ) {
+    // A revoked/stale refresh token must not be replayable, even if the
+    // session row deletion failed during the password change.
+    try {
+      await sessionRepository.deleteByKey(sessionKey);
+    } catch (error) {
+      logger.error(
+        { error, userId },
+        "Failed to clear a revoked refresh session",
+      );
+    }
+    throw new AppError("Invalid refresh token", 403);
+  }
+
+  const subject = tokenSubject(user);
+  const newRefreshToken = generateRefreshToken(subject);
+  const newAccessToken = generateAccessToken(subject);
 
   const session = await sessionRepository.rotate(
-    `refresh:${userId}`,
+    sessionKey,
     hashToken(token),
     hashToken(newRefreshToken),
     new Date(Date.now() + REFRESH_TTL_MS),
@@ -283,13 +434,20 @@ export const refreshToken = async (token: string) => {
   return { accessToken: newAccessToken, refreshToken: newRefreshToken };
 };
 
-export const logout = async (token: string) => {
+export const logout = async (token: string, context?: SecurityContext) => {
   if (token) {
     try {
-      const decoded = jwt.verify(token, env.JWT_REFRESH_SECRET) as JwtPayload;
+      const decoded = verifyRefreshToken(token);
       await sessionRepository.consume(`refresh:${decoded._id}`);
+      await securityService.logSecurityEvent({
+        scope: "user",
+        event: "sessions_revoked",
+        accountId: String(decoded._id),
+        metadata: { reason: "logout" },
+        context,
+      });
     } catch {
-      // ignore
+      // An invalid or expired token has no session to revoke; logout still succeeds.
     }
   }
 
@@ -300,12 +458,15 @@ export const googleAuthURL = (state?: string) => {
   return getGoogleAuthURL(state);
 };
 
-export const googleLogin = async (googleUser: {
-  email?: string;
-  name?: string;
-  googleId: string;
-  avatar?: string;
-}) => {
+export const googleLogin = async (
+  googleUser: {
+    email?: string;
+    name?: string;
+    googleId: string;
+    avatar?: string;
+  },
+  context?: SecurityContext,
+) => {
   if (!googleUser || !googleUser.email) {
     throw new AppError("Invalid Google user data", 400);
   }
@@ -319,18 +480,33 @@ export const googleLogin = async (googleUser: {
       googleId: googleUser.googleId,
       avatar: googleUser.avatar,
     });
+  } else if (!isAccountActive(user)) {
+    throw new AppError("Account is disabled", 403, "ACCOUNT_DISABLED");
   }
 
-  const accessToken = generateAccessToken({
-    _id: String(user._id),
-    role: user.role,
-  });
-  const refreshToken = generateRefreshToken({
-    _id: String(user._id),
-    role: user.role,
-  });
+  const { accessToken, refreshToken } = issueTokens(user);
 
   await saveRefreshSession(String(user._id), refreshToken);
 
-  return { accessToken, refreshToken, user };
+  await securityService.logSecurityEvent({
+    scope: "user",
+    event: "login_success",
+    accountId: String(user._id),
+    email: user.email,
+    metadata: { provider: "google" },
+    context,
+  });
+
+  return {
+    accessToken,
+    refreshToken,
+    user: {
+      _id: user._id,
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      avatar: user.avatar,
+    },
+  };
 };

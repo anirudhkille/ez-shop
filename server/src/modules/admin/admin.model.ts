@@ -9,6 +9,10 @@ export interface IAdmin extends Document {
   phone?: string;
   password: string;
   role: string;
+  isActive: boolean;
+  tokenVersion: number;
+  createdAt?: Date;
+  updatedAt?: Date;
   refreshToken?: string | null;
   resetPasswordToken?: string | null;
   resetPasswordExpires?: Date | null;
@@ -38,6 +42,8 @@ const adminSchema = new mongoose.Schema<IAdmin>(
       type: String,
       default: "Admin",
     },
+    isActive: { type: Boolean, default: true },
+    tokenVersion: { type: Number, default: 0 },
     refreshToken: { type: String },
     resetPasswordToken: String,
     resetPasswordExpires: Date,
@@ -59,7 +65,7 @@ adminSchema.methods.matchPassword = async function (enteredPassword: string) {
 };
 
 adminSchema.methods.generateResetToken = function () {
-  const token = crypto.randomBytes(20).toString("hex");
+  const token = crypto.randomBytes(32).toString("hex");
 
   this.resetPasswordToken = crypto
     .createHash("sha256")

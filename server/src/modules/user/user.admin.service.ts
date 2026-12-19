@@ -1,8 +1,13 @@
 import type { QueryFilter } from "mongoose";
 
 import { AppError } from "@/utils/app-error";
+import { logger } from "@/config/logger";
 import * as addressRepository from "@/modules/address/address.repository";
+import * as cartRepository from "@/modules/cart/cart.repository";
 import * as orderRepository from "@/modules/order/order.repository";
+import * as reviewRepository from "@/modules/review/review.repository";
+import * as reviewService from "@/modules/review/review.service";
+import * as sessionRepository from "@/modules/user/session.repository";
 import * as userRepository from "@/modules/user/user.repository";
 import * as wishlistRepository from "@/modules/wishlist/wishlist.repository";
 import type { IUser } from "@/modules/user/user.model";
@@ -28,7 +33,7 @@ export const getAllUsers = async (
   }
 
   const [users, total] = await Promise.all([
-    userRepository.findAll(skip, limit, "-password", filter),
+    userRepository.findAll(skip, limit, "-password -tokenVersion", filter),
     userRepository.countDocuments(filter),
   ]);
 
@@ -44,7 +49,7 @@ export const getAllUsers = async (
 };
 
 export const getUserById = async (id: string) => {
-  const user = await userRepository.findById(id, "-password");
+  const user = await userRepository.findById(id, "-password -tokenVersion");
 
   if (!user) {
     throw new AppError("User not found", 404);
@@ -70,7 +75,7 @@ interface TAdminWishlistProduct {
  * lifetime value, recent orders, wishlist and saved addresses.
  */
 export const getUserAdminDetail = async (id: string) => {
-  const user = await userRepository.findById(id, "-password");
+  const user = await userRepository.findById(id, "-password -tokenVersion");
 
   if (!user) {
     throw new AppError("User not found", 404);
@@ -107,10 +112,39 @@ export const getUserAdminDetail = async (id: string) => {
 };
 
 export const deleteUserById = async (id: string) => {
-  const user = await userRepository.deleteById(id);
+  const user = await userRepository.findById(id);
 
   if (!user) {
     throw new AppError("User not found", 404);
+  }
+
+  const reviewedProducts = await reviewRepository.findProductIdsByUser(id);
+
+  // Orders and invoices are financial records and are intentionally retained.
+  // Everything that belongs to the person is removed with the account.
+  await Promise.all([
+    addressRepository.deleteByUser(id),
+    cartRepository.deleteByUser(id),
+    wishlistRepository.deleteByUser(id),
+    sessionRepository.deleteForUser(id, user.email),
+    reviewRepository.deleteByUser(id),
+  ]);
+
+  await userRepository.deleteById(id);
+
+  try {
+    await Promise.all(
+      reviewedProducts.map((productId) =>
+        reviewService.syncProductRating(String(productId)),
+      ),
+    );
+  } catch (error) {
+    // The account is already gone; a stale aggregate is repairable, a failed
+    // deletion is not. Leave a trail for the reconciliation job.
+    logger.error(
+      { error, userId: id, productIds: reviewedProducts },
+      "Failed to resync product ratings after deleting a user",
+    );
   }
 
   return { deleted: true };

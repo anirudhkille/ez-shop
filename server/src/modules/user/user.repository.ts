@@ -18,11 +18,14 @@ export const findById = async (id: string, select?: string) => {
 export const findByIdAndUpdate = async (
   id: string,
   updates: UpdateQuery<IUser>,
+  select?: string,
 ) => {
-  return await User.findByIdAndUpdate(id, updates, {
+  const query = User.findByIdAndUpdate(id, updates, {
     new: true,
     runValidators: true,
   });
+  if (select) query.select(select);
+  return await query;
 };
 
 export const findAll = async (

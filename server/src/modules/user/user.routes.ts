@@ -40,7 +40,7 @@ import { validate } from "@/middlewares/validate.middleware";
 const router = express.Router();
 
 router.get("/profile", protect, getProfile);
-router.get("/refresh", refreshToken);
+router.get("/refresh", authLimiter, refreshToken);
 
 router.get("/google", googleAuth);
 router.get("/google/callback", googleCallback);
@@ -50,7 +50,12 @@ router.post(
   validate(googleMobileSchema),
   googleMobileLogin,
 );
-router.post("/refresh-token", validate(appRefreshSchema), appRefreshToken);
+router.post(
+  "/refresh-token",
+  authLimiter,
+  validate(appRefreshSchema),
+  appRefreshToken,
+);
 
 router.post("/signup", authLimiter, validate(signupSchema), signUp);
 router.post(
