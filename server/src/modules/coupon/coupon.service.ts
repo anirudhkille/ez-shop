@@ -2,6 +2,7 @@ import { AppError } from "@/utils/app-error";
 import * as couponRepository from "@/modules/coupon/coupon.repository";
 import * as orderRepository from "@/modules/order/order.repository";
 import type { ICoupon } from "@/modules/coupon/coupon.model";
+import type { TransactionSession } from "@/utils/transaction";
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
@@ -117,8 +118,9 @@ export const evaluateCoupon = async (
   code: string,
   subtotal: number,
   userId?: string | null,
+  session: TransactionSession = null,
 ) => {
-  const coupon = await couponRepository.findByCode(code);
+  const coupon = await couponRepository.findByCode(code, session);
 
   if (!coupon) {
     throw new AppError("Invalid coupon code", 400);
@@ -130,6 +132,7 @@ export const evaluateCoupon = async (
     const used = await orderRepository.countByUserAndCoupon(
       userId,
       coupon.code,
+      session,
     );
 
     if (used >= coupon.maxUsesPerUser) {
@@ -153,22 +156,42 @@ export const evaluateCoupon = async (
  * order never burns a use. Returns false if the coupon was exhausted in the
  * meantime, in which case the caller must abandon the order.
  */
-const claimCouponUse = async (code: string): Promise<boolean> => {
-  const coupon = await couponRepository.findByCode(code);
+const claimCouponUse = async (
+  code: string,
+  session: TransactionSession = null,
+): Promise<boolean> => {
+  const coupon = await couponRepository.findByCode(code, session);
 
   if (!coupon) return false;
 
-  const claimed = await couponRepository.claimUse(String(coupon._id));
+  const claimed = await couponRepository.claimUse(String(coupon._id), session);
 
   return claimed !== null;
 };
 
-const releaseCouponUse = async (code: string): Promise<void> => {
-  const coupon = await couponRepository.findByCode(code);
+const releaseCouponUse = async (
+  code: string,
+  session: TransactionSession = null,
+): Promise<void> => {
+  const coupon = await couponRepository.findByCode(code, session);
 
   if (coupon) {
-    await couponRepository.releaseUse(String(coupon._id));
+    await couponRepository.releaseUse(String(coupon._id), session);
   }
+};
+
+/**
+ * Releases a claim that `withCouponClaim` took when a later checkout step (such
+ * as the stock deduction) fails. Callers must only release after the order that
+ * consumed the claim is gone.
+ */
+export const releaseCouponClaim = async (
+  code: string | undefined,
+  session: TransactionSession = null,
+): Promise<void> => {
+  if (!code) return;
+
+  await releaseCouponUse(code, session);
 };
 
 /**
@@ -177,14 +200,19 @@ const releaseCouponUse = async (code: string): Promise<void> => {
  * The claim is taken before the write so a coupon that ran out mid-checkout
  * never produces an order, and it is released again if the write throws so a
  * failed order never burns a redemption.
+ *
+ * Inside a transaction (`session !== null`) the claim and the order write are
+ * one atomic unit: if `create` throws, the transaction abort rolls the claim
+ * back, so no separate release write is needed or wanted.
  */
 export const withCouponClaim = async <T>(
   code: string | undefined,
   create: () => Promise<T>,
+  session: TransactionSession = null,
 ): Promise<T> => {
   if (!code) return create();
 
-  const claimed = await claimCouponUse(code);
+  const claimed = await claimCouponUse(code, session);
 
   if (!claimed) {
     throw new AppError("This coupon has just reached its usage limit", 400);
@@ -193,7 +221,9 @@ export const withCouponClaim = async <T>(
   try {
     return await create();
   } catch (error) {
-    await releaseCouponUse(code);
+    if (!session) {
+      await releaseCouponUse(code);
+    }
     throw error;
   }
 };

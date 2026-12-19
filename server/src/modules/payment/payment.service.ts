@@ -1,4 +1,6 @@
 import Stripe from "stripe";
+import { logger } from "@/config/logger";
+import * as couponService from "@/modules/coupon/coupon.service";
 import * as orderRepository from "@/modules/order/order.repository";
 import {
   createPricedOrder,
@@ -15,6 +17,31 @@ import type { DeliveryMethod } from "@/modules/order/order.model";
 import { AppError } from "@/utils/app-error";
 
 const stripe = new Stripe(env.STRIPE_SECRET_KEY);
+
+/**
+ * Releases a coupon that was claimed by an order which no longer exists or can
+ * no longer be paid. The checkout error stays the primary failure; a release
+ * failure is logged so the mismatch is visible instead of silently burning a use.
+ */
+const releaseCouponQuietly = async (
+  code: string | undefined,
+  context: string,
+) => {
+  if (!code) return;
+
+  try {
+    await couponService.releaseCouponClaim(code);
+  } catch (error) {
+    logger.error(
+      {
+        code,
+        context,
+        error: error instanceof Error ? error.message : String(error),
+      },
+      "Failed to release coupon claim",
+    );
+  }
+};
 
 interface CheckoutSessionBody {
   addressId: string;
@@ -152,6 +179,7 @@ export const createCheckoutSession = async (
       address,
     );
   } catch (error) {
+    await releaseCouponQuietly(couponCode, "Stripe checkout session failure");
     await orderRepository.deleteById(orderId);
     throw error;
   }
@@ -186,6 +214,7 @@ export const createGuestCheckoutSession = async (body: GuestCheckoutBody) => {
   try {
     session = await openSession(pricing, email, { orderId }, shippingAddress);
   } catch (error) {
+    await releaseCouponQuietly(couponCode, "Stripe guest checkout failure");
     await orderRepository.deleteById(orderId);
     throw error;
   }
@@ -207,7 +236,14 @@ export const createPaymentIntent = async (
   const { addressId, deliveryMethod, couponCode } = body;
 
   // A dismissed sheet emits no webhook, so old attempts are swept on retry.
-  await orderRepository.failStalePendingCardOrders(userId);
+  // Their coupon claims are released because those orders can no longer be paid.
+  const staleCouponCodes =
+    await orderRepository.failStalePendingCardOrders(userId);
+  await Promise.all(
+    staleCouponCodes.map((code) =>
+      releaseCouponQuietly(code, "stale payment sweep"),
+    ),
+  );
 
   const lines = await priceCart(userId);
   const address = await resolveSavedAddress(addressId);
@@ -238,6 +274,7 @@ export const createPaymentIntent = async (
       metadata: { orderId, userId: userId.toString() },
     });
   } catch (error) {
+    await releaseCouponQuietly(couponCode, "Stripe payment intent failure");
     await orderRepository.deleteById(orderId);
     throw error;
   }
@@ -286,6 +323,7 @@ export const abandonPaymentIntent = async (userId: string, orderId: string) => {
 
   order.paymentStatus = "failed";
   await order.save();
+  await releaseCouponQuietly(order.coupon?.code, "abandoned payment intent");
 
   return { abandoned: true };
 };

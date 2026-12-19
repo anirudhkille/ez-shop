@@ -1,10 +1,12 @@
-import { uploadToR2 } from "@/utils/upload-to-r2";
+import { deleteFromR2, uploadToR2 } from "@/utils/upload-to-r2";
 import { AppError } from "@/utils/app-error";
 import { logger } from "@/config/logger";
 import slugify from "slugify";
-import type { Types } from "mongoose";
+import { Types } from "mongoose";
 import type { IProduct, IVariant } from "@/modules/product/product.model";
 import * as productRepository from "@/modules/product/product.repository";
+import * as orderRepository from "@/modules/order/order.repository";
+import type { TransactionSession } from "@/utils/transaction";
 
 export { getProductFacets, resolveSort } from "./product-facets.service";
 export { getFilteredProducts, getProducts } from "./product-query.service";
@@ -39,33 +41,163 @@ interface ProductBody {
 type UploadedFiles =
   Express.Multer.File[] | { [fieldname: string]: Express.Multer.File[] };
 
-export const decrementStock = async (
-  items: {
-    product: string;
-    variantId?: string;
-    size?: string;
-    quantity: number;
-  }[],
+interface DecrementStockItem {
+  product: string;
+  variantId?: string;
+  size?: string;
+  quantity: number;
+}
+
+const productUnavailable = () =>
+  new AppError("One or more products are no longer available", 400);
+
+const productForStockError = async (
+  productId: string,
+  session: TransactionSession = null,
 ) => {
-  for (const item of items) {
-    if (!item.quantity || item.quantity <= 0) continue;
+  if (!Types.ObjectId.isValid(productId)) return null;
 
+  const product = await productRepository.findById(productId, session);
+
+  return product && product.publish ? product : null;
+};
+
+const decrementVariantLine = async (
+  item: DecrementStockItem,
+  variantId: string,
+  size: string,
+  session: TransactionSession = null,
+) => {
+  if (!Types.ObjectId.isValid(variantId)) {
+    throw new AppError("Selected size or variant is unavailable", 400);
+  }
+
+  const result = await productRepository.decrementSizeStock(
+    item.product,
+    variantId,
+    size,
+    { quantity: item.quantity, session },
+  );
+
+  if (result.modifiedCount > 0) return;
+
+  const product = await productForStockError(item.product, session);
+  if (!product) throw productUnavailable();
+
+  const variant = product.variants.find(
+    (candidate) => String(candidate._id) === variantId,
+  );
+  const sizeObj = variant?.sizes.find((entry) => entry.size === size);
+
+  if (!sizeObj) {
+    throw new AppError("Selected size or variant is unavailable", 400);
+  }
+
+  throw new AppError(
+    `Only ${sizeObj.stock} items available for ${product.name} (size ${size})`,
+    400,
+  );
+};
+
+/**
+ * Decrements one line with a single conditional update. The update only
+ * applies when the stock is still sufficient, so the read in `verifyStock`
+ * is not what decides the sale.
+ */
+const decrementLine = async (
+  item: DecrementStockItem,
+  session: TransactionSession = null,
+) => {
+  if (!Types.ObjectId.isValid(item.product)) throw productUnavailable();
+
+  if (item.variantId && item.size) {
+    await decrementVariantLine(item, item.variantId, item.size, session);
+    return;
+  }
+
+  const result = await productRepository.decrementStock(
+    item.product,
+    item.quantity,
+    session,
+  );
+
+  if (result.modifiedCount > 0) return;
+
+  const product = await productForStockError(item.product, session);
+  if (!product) throw productUnavailable();
+
+  throw new AppError(
+    `Only ${product.stock} items available for ${product.name}`,
+    400,
+  );
+};
+
+const restoreLine = async (
+  item: DecrementStockItem,
+  session: TransactionSession = null,
+) => {
+  try {
     if (item.variantId && item.size) {
-      const product = await productRepository.findById(item.product);
-      if (!product) continue;
-
-      const variant = product.variants.find(
-        (v) => String(v._id) === item.variantId,
+      await productRepository.incrementSizeStock(
+        item.product,
+        item.variantId,
+        item.size,
+        { quantity: item.quantity, session },
       );
-      const sizeObj = variant?.sizes.find((s) => s.size === item.size);
-
-      if (sizeObj) {
-        sizeObj.stock = Math.max(0, sizeObj.stock - item.quantity);
-        await product.save();
-      }
-    } else {
-      await productRepository.decrementStock(item.product, item.quantity);
+      return;
     }
+
+    await productRepository.incrementStock(
+      item.product,
+      item.quantity,
+      session,
+    );
+  } catch (error) {
+    logger.error(
+      {
+        productId: item.product,
+        variantId: item.variantId,
+        size: item.size,
+        quantity: item.quantity,
+        error: error instanceof Error ? error.message : String(error),
+      },
+      "Stock rollback failed after a partial checkout deduction",
+    );
+
+    // Inside a transaction, swallowing this would let a stock-conflict commit
+    // persist a half-restored deduction. Abort the transaction instead.
+    if (session) throw error;
+  }
+};
+
+/**
+ * Claims stock for every line. Each line is atomic; if a later line is out of
+ * stock, the lines already claimed in this call are put back so the checkout
+ * never leaves a half-deducted basket behind.
+ *
+ * Inside a transaction the rollback writes use the same session, so a
+ * committed stock-conflict record still has net-zero stock changes, while an
+ * aborted transaction rolls back both the deductions and the restores.
+ */
+export const decrementStock = async (
+  items: DecrementStockItem[],
+  session: TransactionSession = null,
+) => {
+  const claimed: DecrementStockItem[] = [];
+
+  try {
+    for (const item of items) {
+      if (!item.quantity || item.quantity <= 0) continue;
+
+      await decrementLine(item, session);
+      claimed.push(item);
+    }
+  } catch (error) {
+    for (const item of claimed.reverse()) {
+      await restoreLine(item, session);
+    }
+
+    throw error;
   }
 };
 
@@ -76,6 +208,8 @@ export interface StockIncrementItem {
   color?: string;
   sku?: string;
   quantity: number;
+  /** Makes a restock retry idempotent. Omitted on the sale path. */
+  dedupeKey?: string;
 }
 
 export type StockTarget =
@@ -165,17 +299,61 @@ export interface StockIncrementResult {
   item: StockIncrementItem;
   productFound: boolean;
   target?: StockTarget;
+  /** Present when the caller supplied a dedupe key. */
+  applied?: boolean;
+  duplicate?: boolean;
 }
+
+const incrementStockWithDedupe = async (
+  product: IProduct,
+  item: StockIncrementItem,
+  target: StockTarget,
+  session: TransactionSession = null,
+): Promise<StockIncrementResult> => {
+  const outcome =
+    target.kind === "variant"
+      ? await productRepository.incrementSizeStockOnce(
+          product._id,
+          target.variantId,
+          target.size,
+          item.quantity,
+          item.dedupeKey!,
+          session,
+        )
+      : await productRepository.incrementStockOnce(
+          product._id,
+          item.quantity,
+          item.dedupeKey!,
+          session,
+        );
+
+  if (!outcome.productFound) {
+    return { item, productFound: false };
+  }
+
+  if (!outcome.applied && !outcome.duplicate) {
+    throw new AppError("Stock target is no longer available", 409);
+  }
+
+  return {
+    item,
+    productFound: true,
+    target,
+    applied: outcome.applied,
+    duplicate: outcome.duplicate,
+  };
+};
 
 export const incrementStock = async (
   items: StockIncrementItem[],
+  session: TransactionSession = null,
 ): Promise<StockIncrementResult[]> => {
   const results: StockIncrementResult[] = [];
 
   for (const item of items) {
     if (!item.quantity || item.quantity <= 0) continue;
 
-    const product = await productRepository.findById(item.product);
+    const product = await productRepository.findById(item.product, session);
 
     if (!product) {
       results.push({ item, productFound: false });
@@ -184,15 +362,26 @@ export const incrementStock = async (
 
     const target = resolveStockTarget(product, item);
 
+    if (item.dedupeKey) {
+      results.push(
+        await incrementStockWithDedupe(product, item, target, session),
+      );
+      continue;
+    }
+
     if (target.kind === "variant") {
       await productRepository.incrementSizeStock(
         product._id,
         target.variantId,
         target.size,
-        item.quantity,
+        { quantity: item.quantity, session },
       );
     } else {
-      await productRepository.incrementStock(product._id, item.quantity);
+      await productRepository.incrementStock(
+        product._id,
+        item.quantity,
+        session,
+      );
     }
 
     results.push({ item, productFound: true, target });
@@ -230,11 +419,12 @@ export const verifyStock = async (
     size?: string;
     quantity: number;
   }[],
+  session: TransactionSession = null,
 ): Promise<string | null> => {
   for (const item of items) {
     if (!item.quantity || item.quantity <= 0) continue;
 
-    const product = await productRepository.findById(item.product);
+    const product = await productRepository.findById(item.product, session);
     if (!product || !product.publish) {
       return "One or more products are no longer available";
     }
@@ -254,13 +444,30 @@ const parseVariantImageMap = (
 ): VariantImageMap[] =>
   typeof value === "string" ? JSON.parse(value) : (value ?? []);
 
+const cleanupUploads = async (urls: string[], context: string) => {
+  const results = await Promise.allSettled(
+    urls.map((url) => deleteFromR2(url)),
+  );
+
+  results.forEach((result, index) => {
+    if (result.status === "rejected") {
+      logger.warn(
+        { err: result.reason, url: urls[index], context },
+        "Failed to clean up an uploaded image",
+      );
+    }
+  });
+};
+
 const uploadMainImage = async (
   files: UploadedFiles | undefined,
   body: ProductBody,
+  uploaded: string[],
 ) => {
   if (!files || Array.isArray(files) || !files.image) return;
 
   const result = await uploadToR2("products", files.image[0].buffer);
+  uploaded.push(result.url);
   body.image = result.url;
 };
 
@@ -268,6 +475,7 @@ const uploadCreatedVariantImages = async (
   files: UploadedFiles | undefined,
   variantImageMap: VariantImageMap[],
   variants: IVariant[],
+  uploaded: string[],
 ) => {
   if (!files || Array.isArray(files) || !files.variantImages) return;
 
@@ -283,6 +491,7 @@ const uploadCreatedVariantImages = async (
         variantFiles[fileIndex].buffer,
       );
 
+      uploaded.push(result.url);
       variants[variantIndex].images.push(result.url);
       fileIndex++;
     }
@@ -292,6 +501,7 @@ const uploadCreatedVariantImages = async (
 const uploadUpdatedVariantImages = async (
   files: UploadedFiles | undefined,
   variants: IVariant[],
+  uploaded: string[],
 ) => {
   if (!files || Array.isArray(files) || !files.variantImages) return;
 
@@ -300,6 +510,8 @@ const uploadUpdatedVariantImages = async (
       "products/variants",
       files.variantImages[index].buffer,
     );
+
+    uploaded.push(result.url);
 
     if (variants[index]) {
       variants[index].images = [result.url];
@@ -310,20 +522,29 @@ const uploadUpdatedVariantImages = async (
 export const postProduct = async (body: ProductBody, files?: UploadedFiles) => {
   const variants = parseVariants(body.variants);
   const variantImageMap = parseVariantImageMap(body.variantImageMap);
+  const uploaded: string[] = [];
 
-  await uploadMainImage(files, body);
-  await uploadCreatedVariantImages(files, variantImageMap, variants);
+  try {
+    await uploadMainImage(files, body, uploaded);
+    await uploadCreatedVariantImages(
+      files,
+      variantImageMap,
+      variants,
+      uploaded,
+    );
 
-  body.slug = slugify(body.name, { lower: true, strict: true });
+    body.slug = slugify(body.name, { lower: true, strict: true });
 
-  const product = await productRepository.create({
-    ...body,
-    nameLower: body.name.toLowerCase(),
-    variants,
-    variantImageMap,
-  });
-
-  return product;
+    return await productRepository.create({
+      ...body,
+      nameLower: body.name.toLowerCase(),
+      variants,
+      variantImageMap,
+    });
+  } catch (error) {
+    await cleanupUploads(uploaded, "product create");
+    throw error;
+  }
 };
 
 export const getProductById = async (id: string) => {
@@ -354,26 +575,59 @@ export const updateProduct = async (
   body: ProductBody,
   files?: UploadedFiles,
 ) => {
-  const variants = parseVariants(body.variants);
+  const existing = await productRepository.findById(id);
 
-  await uploadMainImage(files, body);
-  await uploadUpdatedVariantImages(files, variants);
-
-  if (body.name) {
-    body.slug = slugify(body.name, { lower: true, strict: true });
-  }
-
-  const product = await productRepository.findByIdAndUpdate(id, {
-    ...body,
-    ...(body.name ? { nameLower: body.name.toLowerCase() } : {}),
-    variants,
-  });
-
-  if (!product) {
+  if (!existing) {
     throw new AppError("Product not found", 404);
   }
 
-  return product;
+  const variants = parseVariants(body.variants);
+  const uploaded: string[] = [];
+
+  try {
+    await uploadMainImage(files, body, uploaded);
+    await uploadUpdatedVariantImages(files, variants, uploaded);
+
+    if (body.name) {
+      body.slug = slugify(body.name, { lower: true, strict: true });
+    }
+
+    const product = await productRepository.findByIdAndUpdate(id, {
+      ...body,
+      ...(body.name ? { nameLower: body.name.toLowerCase() } : {}),
+      variants,
+    });
+
+    if (!product) {
+      throw new AppError("Product not found", 404);
+    }
+
+    const replaced = imagesReplacedBy(existing, product);
+    await cleanupUploads(replaced, "product image replacement");
+
+    return product;
+  } catch (error) {
+    await cleanupUploads(uploaded, "product update");
+    throw error;
+  }
+};
+
+const imagesOf = (product: {
+  image?: string;
+  variants?: Array<{ images?: string[] }>;
+}) =>
+  [
+    product.image,
+    ...(product.variants ?? []).flatMap((v) => v.images ?? []),
+  ].filter((url): url is string => Boolean(url));
+
+const imagesReplacedBy = (
+  before: { image?: string; variants?: Array<{ images?: string[] }> },
+  after: { image?: string; variants?: Array<{ images?: string[] }> },
+) => {
+  const kept = new Set(imagesOf(after));
+
+  return imagesOf(before).filter((url) => !kept.has(url));
 };
 
 export const deleteProduct = async (id: string) => {
@@ -382,6 +636,24 @@ export const deleteProduct = async (id: string) => {
   if (!product) {
     throw new AppError("Product not found", 404);
   }
+
+  const variantImages = product.variants.flatMap(
+    (variant) => variant.images ?? [],
+  );
+
+  // Variant images are never copied into orders, so they can always go. The
+  // main image is snapshotted into order lines and must survive while any order
+  // still references it.
+  const mainImageInUse =
+    product.image &&
+    (await orderRepository.isImageReferencedByOrders(product.image));
+
+  const images = [
+    ...(product.image && !mainImageInUse ? [product.image] : []),
+    ...variantImages,
+  ];
+
+  await cleanupUploads(images, "product delete");
 
   return product;
 };

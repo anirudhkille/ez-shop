@@ -1,8 +1,10 @@
+import { logger } from "@/config/logger";
 import { AppError } from "@/utils/app-error";
 import * as orderRepository from "@/modules/order/order.repository";
 import * as productRepository from "@/modules/product/product.repository";
 import * as reviewRepository from "@/modules/review/review.repository";
 import type { IReview, ReviewWithAuthor } from "@/modules/review/review.model";
+import { runInTransaction, type TransactionSession } from "@/utils/transaction";
 
 export interface PublicReview {
   id: string;
@@ -33,13 +35,44 @@ export const toPublicReview = (review: ReviewWithAuthor): PublicReview => {
   };
 };
 
-const syncProductRating = async (productId: string) => {
-  const summary = await reviewRepository.summaryFor(productId);
+export const syncProductRating = async (
+  productId: string,
+  session: TransactionSession = null,
+) => {
+  const summary = await reviewRepository.summaryFor(productId, session);
 
-  await productRepository.findByIdAndUpdate(productId, {
-    rating: summary.rating,
-    reviewsCount: summary.reviewsCount,
-  });
+  if (session) {
+    await productRepository.findByIdAndUpdate(
+      productId,
+      {
+        rating: summary.rating,
+        reviewsCount: summary.reviewsCount,
+      },
+      session,
+    );
+    return;
+  }
+
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await productRepository.findByIdAndUpdate(productId, {
+        rating: summary.rating,
+        reviewsCount: summary.reviewsCount,
+      });
+      return;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  // The review itself is already saved. Failing the request would make the
+  // user retry a write that succeeded; leave the aggregate for reconciliation.
+  logger.error(
+    { error: lastError, productId },
+    "Failed to sync the product rating after a review change",
+  );
 };
 
 export const postReview = async (
@@ -54,13 +87,24 @@ export const postReview = async (
     throw new AppError("You can only review a product you have purchased", 403);
   }
 
-  const review = await reviewRepository.upsertForUser(userId, {
-    product: productId,
-    rating: body.rating,
-    comment: body.comment,
-  });
+  const review = await runInTransaction(
+    async (session) => {
+      const saved = await reviewRepository.upsertForUser(
+        userId,
+        {
+          product: productId,
+          rating: body.rating,
+          comment: body.comment,
+        },
+        session,
+      );
 
-  await syncProductRating(productId);
+      await syncProductRating(productId, session);
+
+      return saved;
+    },
+    { label: "postReview" },
+  );
 
   return toPublicReview(review as ReviewWithAuthor);
 };
@@ -105,21 +149,42 @@ export const updateReview = async (
   userId: string,
   body: Pick<IReview, "rating" | "comment">,
 ) => {
-  const review = await reviewRepository.findByIdAndUpdate(id, userId, body);
+  const review = await runInTransaction(
+    async (session) => {
+      const updated = await reviewRepository.findByIdAndUpdate(
+        id,
+        userId,
+        body,
+        session,
+      );
 
-  if (!review) throw new AppError("Review not found", 404);
+      if (!updated) throw new AppError("Review not found", 404);
 
-  await syncProductRating(String(review.product));
+      await syncProductRating(String(updated.product), session);
+
+      return updated;
+    },
+    { label: "updateReview" },
+  );
 
   return toPublicReview(review as ReviewWithAuthor);
 };
 
 export const deleteReview = async (id: string, userId: string) => {
-  const review = await reviewRepository.findByIdAndDelete(id, userId);
+  await runInTransaction(
+    async (session) => {
+      const review = await reviewRepository.findByIdAndDelete(
+        id,
+        userId,
+        session,
+      );
 
-  if (!review) throw new AppError("Review not found", 404);
+      if (!review) throw new AppError("Review not found", 404);
 
-  await syncProductRating(String(review.product));
+      await syncProductRating(String(review.product), session);
+    },
+    { label: "deleteReview" },
+  );
 
   return { deleted: true };
 };

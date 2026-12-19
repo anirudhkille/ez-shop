@@ -5,6 +5,7 @@ import { uploadToR2, deleteFromR2 } from "@/utils/upload-to-r2";
 import { AppError } from "@/utils/app-error";
 import { createSharedCache } from "@/utils/shared-cache";
 import * as categoryRepository from "@/modules/category/category.repository";
+import * as productRepository from "@/modules/product/product.repository";
 
 const CATEGORY_CACHE_TTL_SECONDS = 5 * 60;
 const CATEGORY_CACHE_KEY = `ez-shop:${env.NODE_ENV}:v1:cache:categories`;
@@ -28,21 +29,28 @@ export const createCategory = async (
   imageUrl?: string,
 ) => {
   let finalImageUrl = imageUrl || "";
+  let uploaded: string | undefined;
 
   if (file) {
     const result = await uploadToR2("categories", file.buffer);
     finalImageUrl = result.url;
+    uploaded = result.url;
   }
 
-  const category = await categoryRepository.create({
-    name,
-    slug,
-    image: finalImageUrl,
-  });
+  try {
+    const category = await categoryRepository.create({
+      name,
+      slug,
+      image: finalImageUrl,
+    });
 
-  await categoryCache.clear();
+    await categoryCache.clear();
 
-  return category;
+    return category;
+  } catch (error) {
+    if (uploaded) await deleteCategoryImage(uploaded);
+    throw error;
+  }
 };
 
 export const getAllCategories = async (page = 1, limit = 10) => {
@@ -74,6 +82,22 @@ export const getCategoryById = async (id: string) => {
   return category;
 };
 
+const resolveCategoryImage = async (
+  currentImage: string | undefined,
+  requestedImage: string | undefined,
+  file?: Express.Multer.File,
+) => {
+  if (!file) {
+    return { imageUrl: requestedImage ?? currentImage, uploaded: undefined };
+  }
+
+  // Upload first. The old object is only deleted after the database points at
+  // the replacement, so a failed upload cannot destroy the live image.
+  const result = await uploadToR2("categories", file.buffer);
+
+  return { imageUrl: result.url, uploaded: result.url };
+};
+
 export const updateCategory = async (
   id: string,
   body: { name?: string; slug?: string; image?: string },
@@ -85,22 +109,33 @@ export const updateCategory = async (
     throw new AppError("Category not found", 404);
   }
 
-  let imageUrl = body.image ?? category.image;
+  const { imageUrl, uploaded } = await resolveCategoryImage(
+    category.image,
+    body.image,
+    file,
+  );
 
-  if (file) {
-    if (category.image) {
-      await deleteCategoryImage(category.image);
-    }
+  let updated;
 
-    const result = await uploadToR2("categories", file.buffer);
-    imageUrl = result.url;
+  try {
+    updated = await categoryRepository.updateById(id, {
+      name: body.name,
+      slug: body.slug,
+      image: imageUrl,
+    });
+  } catch (error) {
+    if (uploaded) await deleteCategoryImage(uploaded);
+    throw error;
   }
 
-  const updated = await categoryRepository.updateById(id, {
-    name: body.name,
-    slug: body.slug,
-    image: imageUrl,
-  });
+  if (!updated) {
+    if (uploaded) await deleteCategoryImage(uploaded);
+    throw new AppError("Category not found", 404);
+  }
+
+  if (uploaded && category.image && category.image !== uploaded) {
+    await deleteCategoryImage(category.image);
+  }
 
   await categoryCache.clear();
 
@@ -108,6 +143,16 @@ export const updateCategory = async (
 };
 
 export const deleteCategory = async (id: string) => {
+  const productCount = await productRepository.countByCategory(id);
+
+  if (productCount > 0) {
+    throw new AppError(
+      "Category still has products and cannot be deleted",
+      409,
+      "CATEGORY_HAS_PRODUCTS",
+    );
+  }
+
   const category = await categoryRepository.deleteById(id);
 
   if (!category) {

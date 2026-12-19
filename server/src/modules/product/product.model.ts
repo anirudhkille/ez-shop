@@ -37,6 +37,8 @@ export interface IProduct extends Document {
   seoTitle?: string;
   seoDescription?: string;
   seoKeywords?: string;
+  /** Internal idempotency keys for restock increments. Never exposed. */
+  restockKeys?: string[];
 }
 
 const variantSchema = new mongoose.Schema<IVariant>({
@@ -159,6 +161,10 @@ const productSchema = new mongoose.Schema<IProduct>(
       type: String,
       trim: true,
       maxlength: 300,
+    },
+    restockKeys: {
+      type: [String],
+      select: false,
     },
   },
   { timestamps: true },

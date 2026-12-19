@@ -53,6 +53,7 @@ export interface IOrder {
   returnLockAt?: Date;
   /** Set once the sale is confirmed, so a webhook retry cannot decrement twice. */
   stockClaimed?: boolean;
+  stockConflict?: boolean;
   /** Set once the confirmation mail has gone out. */
   confirmationSent?: boolean;
 }
@@ -127,6 +128,9 @@ const orderSchema = new mongoose.Schema<IOrder>(
     refundedAmount: { type: Number, default: 0, min: 0 },
     returnLockAt: Date,
     stockClaimed: { type: Boolean, default: false },
+    // A captured payment that could not reserve stock. Stops webhook retries
+    // and marks the order for manual reconciliation.
+    stockConflict: { type: Boolean, default: false },
     confirmationSent: { type: Boolean, default: false },
   },
   { timestamps: true },

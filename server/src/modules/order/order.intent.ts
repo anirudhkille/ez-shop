@@ -11,6 +11,7 @@ import type {
   IOrderProduct,
 } from "@/modules/order/order.model";
 import { AppError } from "@/utils/app-error";
+import { runInTransaction, type TransactionSession } from "@/utils/transaction";
 
 /** A line as submitted by a guest, who has no persisted cart. */
 export interface GuestLineInput {
@@ -212,23 +213,13 @@ export interface CreateOrderInput {
   paymentType: "cod" | "card";
 }
 
-/**
- * Verifies stock, prices the basket and persists the order while holding a claim
- * on the coupon, so all four checkout entry points agree on the amount charged.
- *
- * Stock is deliberately *not* decremented here. A card sale is only real once
- * Stripe has accepted it, so callers invoke `claimStock` at the point the sale
- * is secured — immediately for COD, after the session opens for card.
- */
-export const createPricedOrder = async ({
-  lines,
-  buyer,
-  address,
-  deliveryMethod,
-  couponCode,
-  paymentType,
-}: CreateOrderInput): Promise<{ order: CreatedOrder; pricing: Pricing }> => {
-  const stockError = await verifyStock(lines.map(toStockItem));
+const preparePricedOrder = async (
+  input: CreateOrderInput,
+  session: TransactionSession = null,
+): Promise<{ orderData: Partial<IOrder>; pricing: Pricing }> => {
+  const { lines, buyer, address, deliveryMethod, couponCode, paymentType } =
+    input;
+  const stockError = await verifyStock(lines.map(toStockItem), session);
   if (stockError) throw new AppError(stockError, 400);
 
   const subtotal = subtotalOf(lines);
@@ -240,6 +231,7 @@ export const createPricedOrder = async ({
         couponCode,
         subtotal,
         buyer.kind === "user" ? buyer.userId : null,
+        session,
       )
     : null;
   const discount = coupon?.discount ?? 0;
@@ -255,28 +247,77 @@ export const createPricedOrder = async ({
     total,
   };
 
-  const order = await couponService.withCouponClaim(couponCode, () =>
-    orderRepository.create({
-      ...identityOf(buyer),
-      paymentType,
-      paymentStatus: "pending",
-      orderStatus: "processing",
-      deliveryMethod,
-      subtotal,
-      discount,
-      ...(coupon ? { coupon } : {}),
-      deliveryCharge,
-      totalAmount: total,
-      products: toOrderLines(lines),
-      address,
-    }),
+  const orderData: Partial<IOrder> = {
+    ...identityOf(buyer),
+    paymentType,
+    paymentStatus: "pending",
+    orderStatus: "processing",
+    deliveryMethod,
+    subtotal,
+    discount,
+    ...(coupon ? { coupon } : {}),
+    deliveryCharge,
+    totalAmount: total,
+    products: toOrderLines(lines),
+    address,
+  };
+
+  return { orderData, pricing };
+};
+
+const persistPricedOrder = async (
+  orderData: Partial<IOrder>,
+  couponCode: string | undefined,
+  session: TransactionSession,
+): Promise<CreatedOrder> =>
+  await couponService.withCouponClaim(
+    couponCode,
+    () => orderRepository.create(orderData, session),
+    session,
+  );
+
+/**
+ * Verifies stock, prices the basket and persists the order while holding a claim
+ * on the coupon, so all four checkout entry points agree on the amount charged.
+ *
+ * Stock is deliberately *not* decremented here. A card sale is only real once
+ * Stripe has accepted it, so callers invoke `claimStock` at the point the sale
+ * is secured — immediately for COD, after the session opens for card.
+ *
+ * The coupon claim and order write commit atomically when transactions are
+ * supported; standalone MongoDB keeps the claim-then-release compensation.
+ */
+export const createPricedOrder = async (
+  input: CreateOrderInput,
+): Promise<{ order: CreatedOrder; pricing: Pricing }> => {
+  const { orderData, pricing } = await preparePricedOrder(input);
+  const order = await runInTransaction(
+    (session) => persistPricedOrder(orderData, input.couponCode, session),
+    { label: "createPricedOrder" },
   );
 
   return { order, pricing };
 };
 
-export const claimStock = (lines: PricedLine[]): Promise<unknown> =>
-  decrementStock(lines.map(toStockItem));
+/**
+ * Same as `createPricedOrder`, but joins a caller's transaction instead of
+ * starting its own. Used by COD placement so the order, coupon claim and stock
+ * deduction share one atomic unit.
+ */
+export const createPricedOrderInTransaction = async (
+  input: CreateOrderInput,
+  session: TransactionSession,
+): Promise<{ order: CreatedOrder; pricing: Pricing }> => {
+  const { orderData, pricing } = await preparePricedOrder(input, session);
+  const order = await persistPricedOrder(orderData, input.couponCode, session);
+
+  return { order, pricing };
+};
+
+export const claimStock = (
+  lines: PricedLine[],
+  session: TransactionSession = null,
+): Promise<unknown> => decrementStock(lines.map(toStockItem), session);
 
 /** Claims stock from a persisted order, so the webhook can do the deduction. */
 export const claimStockForOrder = (
@@ -286,6 +327,7 @@ export const claimStockForOrder = (
     size?: string | null;
     quantity: number;
   }[],
+  session: TransactionSession = null,
 ): Promise<unknown> =>
   decrementStock(
     products.map((item) => ({
@@ -294,4 +336,5 @@ export const claimStockForOrder = (
       size: item.size ?? undefined,
       quantity: item.quantity,
     })),
+    session,
   );

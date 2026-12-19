@@ -1,34 +1,10 @@
-import type mongoose from "mongoose";
 import * as wishlistRepository from "@/modules/wishlist/wishlist.repository";
 
 export const toggleWishlist = async (userId: string, productId: string) => {
-  let wishlist = await wishlistRepository.findOne({ user: userId });
+  const wishlist = await wishlistRepository.toggleProduct(userId, productId);
+  const added = wishlist.products.some((id) => id.toString() === productId);
 
-  if (!wishlist) {
-    wishlist = await wishlistRepository.create({
-      user: userId,
-      products: [productId],
-    });
-
-    return { wishlist, action: "added" };
-  }
-
-  const exists = wishlist.products.some((id) => id.toString() === productId);
-
-  let isAdded = false;
-
-  if (exists) {
-    wishlist.products = wishlist.products.filter(
-      (id) => id.toString() !== productId,
-    );
-  } else {
-    wishlist.products.push(productId as unknown as mongoose.Types.ObjectId);
-    isAdded = true;
-  }
-
-  await wishlist.save();
-
-  return { wishlist, action: isAdded ? "added" : "removed" };
+  return { wishlist, action: added ? "added" : "removed" };
 };
 
 export const getWishlistByUser = async (userId: string) => {
