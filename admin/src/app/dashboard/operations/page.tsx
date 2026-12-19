@@ -22,14 +22,14 @@ export const metadata = {
   title: "Operations | Dashboard - EZ Shop Admin",
 };
 
-interface PageProps {
+type PageProps = {
   searchParams: Promise<{
     page?: string;
     limit?: string;
   }>;
 }
 
-interface OperationsPageData {
+type OperationsPageData = {
   overview: OperationsOverview | null;
   attention: AttentionOrdersPayload | null;
   error?: string;

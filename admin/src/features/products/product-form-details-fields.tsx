@@ -20,7 +20,7 @@ import type { FormValues } from "@/features/products/product-form-schema";
 
 import type { ICategory } from "@/types";
 
-interface FieldsProps {
+type FieldsProps = {
   control: Control<FormValues>;
 }
 

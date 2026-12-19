@@ -13,7 +13,7 @@ const trackSchema = z.object({
   orderId: z.string().trim().min(1, "Enter your Order ID"),
 });
 
-interface TrackOrderFormProps {
+type TrackOrderFormProps = {
   isLoading: boolean;
   defaultOrderId?: string;
   onSearch: (orderId: string) => void;

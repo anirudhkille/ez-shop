@@ -6,7 +6,7 @@ import { Crop, Loader2, Trash2Icon, Wand2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-interface ImagePreviewProps {
+type ImagePreviewProps = {
   src: string;
   index: number;
   busy: boolean;

@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 
 import { navLinks } from "../lib/nav-links";
 
-interface MobileNavProps {
+type MobileNavProps = {
   isOpen: boolean;
   name: string | null;
   cartCount: number;
@@ -19,7 +19,7 @@ interface MobileNavProps {
 const rowClass =
   "font-body text-muted-foreground hover:text-foreground border-brand-border/50 flex w-full items-center border-b py-3 text-left text-sm font-medium transition-colors";
 
-interface MobileNavPanelProps {
+type MobileNavPanelProps = {
   name: string | null;
   cartCount: number;
   onOpenSearch: () => void;

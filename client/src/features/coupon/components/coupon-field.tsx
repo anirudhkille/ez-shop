@@ -9,7 +9,7 @@ import { formatPrice } from "@/shared/lib/format-price";
 import { useApplyCoupon } from "../hooks/use-coupon";
 import { useCouponStore } from "../store/coupon-store";
 
-interface CouponFieldProps {
+type CouponFieldProps = {
   subtotal: number;
   className?: string;
 }

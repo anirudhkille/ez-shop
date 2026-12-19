@@ -7,14 +7,14 @@ import type {
   RefundProvider,
 } from "@/types";
 
-export interface ReturnStatusPayload {
+export type ReturnStatusPayload = {
   status: "approved" | "rejected" | "received" | "cancelled";
   adminNotes?: string;
   rejectionReason?: string;
   items?: { orderLineId: string; restock: boolean }[];
 }
 
-export interface ReturnRefundPayload {
+export type ReturnRefundPayload = {
   provider: RefundProvider;
   method?: RefundMethod;
   reference?: string;
@@ -22,7 +22,7 @@ export interface ReturnRefundPayload {
   shippingReimbursement?: number;
 }
 
-export interface ReturnResult<T> {
+export type ReturnResult<T> = {
   success: boolean;
   message: string;
   data?: T;

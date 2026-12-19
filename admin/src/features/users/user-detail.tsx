@@ -25,7 +25,7 @@ import {
 
 import type { IUserAdminDetail } from "@/types";
 
-interface UserDetailProps {
+type UserDetailProps = {
   detail: IUserAdminDetail;
 }
 

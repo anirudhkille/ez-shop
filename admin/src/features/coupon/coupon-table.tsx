@@ -6,7 +6,7 @@ import type { ICoupon, IPagination } from "@/types";
 
 import { columns } from "./coupon-column";
 
-interface CouponTableProps {
+type CouponTableProps = {
   data: ICoupon[];
   pagination?: IPagination;
 }

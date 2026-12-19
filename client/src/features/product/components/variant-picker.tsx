@@ -1,6 +1,6 @@
 import type { TProduct, TVariant } from "@/features/product";
 
-interface VariantPickerProps {
+type VariantPickerProps = {
   product: TProduct;
   activeVariant?: TVariant;
   selectedColorIdx: number;

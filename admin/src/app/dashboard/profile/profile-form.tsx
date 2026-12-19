@@ -42,7 +42,7 @@ const formSchema = z.object({
     .optional(),
 });
 
-interface ProfileFormProps {
+type ProfileFormProps = {
   admin: { name: string; email: string; phone?: string };
 }
 

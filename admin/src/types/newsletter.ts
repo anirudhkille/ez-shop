@@ -1,4 +1,4 @@
-export interface INewsletterSubscriber {
+export type INewsletterSubscriber = {
   _id: string;
   email: string;
   /** Undefined for records that predate the timestamps option. */

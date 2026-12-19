@@ -3,7 +3,7 @@ import { cn } from "@/shared/lib/utils";
 import type { FilterState } from "../lib/filters";
 import { FilterSections } from "./filter-sections";
 
-interface FilterSidebarProps {
+type FilterSidebarProps = {
   filters: FilterState;
   onChange: (filters: FilterState) => void;
   onClear: () => void;

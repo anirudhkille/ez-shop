@@ -22,7 +22,7 @@ export const useWishlists = () => {
   });
 };
 
-interface WishlistData {
+type WishlistData = {
   products?: string[];
 }
 

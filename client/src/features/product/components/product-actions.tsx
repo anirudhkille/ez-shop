@@ -1,6 +1,6 @@
 import { Heart, Minus, Plus } from "lucide-react";
 
-interface ActionProps {
+type ActionProps = {
   quantity: number;
   onQuantityChange: (quantity: number) => void;
   canAdd: boolean;

@@ -21,7 +21,7 @@ import type { TOrderSummary } from "../types";
 /** Line items shown before the "+N more" toggle appears. */
 const COLLAPSED_ITEM_COUNT = 2;
 
-interface OrderListProps {
+type OrderListProps = {
   orders?: TOrderSummary[];
   isLoading?: boolean;
   /** Hide the filter chips and force every line item open (overview panel). */

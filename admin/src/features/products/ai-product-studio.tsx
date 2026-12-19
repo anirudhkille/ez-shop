@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-export interface ProductStudioResult {
+export type ProductStudioResult = {
   name: string;
   description: string;
   tag: "Best Seller" | "Trending" | "Limited" | "New" | "Hot" | "Sale";
@@ -37,7 +37,7 @@ export interface ProductStudioResult {
   keywords: string[];
 }
 
-interface ProductStudioInput {
+type ProductStudioInput = {
   name?: string;
   description?: string;
   category?: string;
@@ -50,7 +50,7 @@ interface ProductStudioInput {
   image?: string;
 }
 
-interface AIProductStudioProps {
+type AIProductStudioProps = {
   getProductInput: () => ProductStudioInput;
   onApply: (result: ProductStudioResult) => void;
 }
@@ -62,7 +62,7 @@ const tones = [
   { value: "premium", label: "Premium" },
 ];
 
-interface StudioControlsProps {
+type StudioControlsProps = {
   brief: string;
   tone: string;
   loading: boolean;

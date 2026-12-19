@@ -2,7 +2,7 @@ import { Star } from "lucide-react";
 
 import { formatRating } from "@/shared/lib/format-rating";
 
-interface StarRatingProps {
+type StarRatingProps = {
   rating: number;
   size?: number;
   showValue?: boolean;

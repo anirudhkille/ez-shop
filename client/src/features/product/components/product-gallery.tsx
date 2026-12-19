@@ -4,7 +4,7 @@ import type { TProduct, TVariant } from "@/features/product";
 
 import { tagColors } from "../lib/constants";
 
-interface ProductGalleryProps {
+type ProductGalleryProps = {
   product: TProduct;
   activeImage: string;
   activeImages: string[];

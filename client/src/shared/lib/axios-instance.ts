@@ -9,7 +9,7 @@ import axios, {
  * infrastructure and must not depend on a feature. The owning feature injects
  * a bridge at startup (see main.tsx) instead.
  */
-export interface AuthBridge {
+export type AuthBridge = {
   getToken: () => string | null;
   /** Persists a rotated access token after a successful refresh. */
   setToken: (token: string) => void;
@@ -23,13 +23,13 @@ export function setAuthBridge(bridge: AuthBridge): void {
   auth = bridge;
 }
 
-interface RefreshEnvelope {
+type RefreshEnvelope = {
   success: boolean;
   message: string;
   data?: { token: string };
 }
 
-interface FailedRequest {
+type FailedRequest = {
   resolve: (token: string) => void;
   reject: (error: AxiosError) => void;
 }

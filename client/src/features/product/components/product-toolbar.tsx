@@ -6,7 +6,7 @@ import { SORT_OPTIONS } from "../hooks/use-product-filters";
 import type { FilterState } from "../lib/filters";
 import { FilterDrawer } from "./filter-drawer";
 
-interface ProductToolbarProps {
+type ProductToolbarProps = {
   heading: string;
   total: number;
   filters: FilterState;

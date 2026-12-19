@@ -1,6 +1,6 @@
 import { PRICE_MAX, PRICE_MIN, PRICE_STEP } from "./constants";
 
-export interface FilterState {
+export type FilterState = {
   categories: string[];
   priceRange: [number, number];
   sizes: string[];

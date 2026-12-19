@@ -19,7 +19,7 @@ import {
   formatInteger,
 } from "./inventory-utils";
 
-interface StatCardProps {
+type StatCardProps = {
   label: string;
   value: string;
   hint: string;

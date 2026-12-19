@@ -14,7 +14,7 @@ import { formatPrice } from "@/shared/lib/format-price";
 
 import { tagColors } from "../lib/constants";
 
-interface ProductCardProps {
+type ProductCardProps = {
   product: TProduct;
   delay?: number;
   className?: string;

@@ -9,7 +9,7 @@ import { uploadImage } from "@/lib/upload";
 
 type BusyAction = "crop" | "background";
 
-interface BusyState {
+type BusyState = {
   index: number;
   action: BusyAction;
 }

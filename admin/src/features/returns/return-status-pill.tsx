@@ -13,7 +13,7 @@ import {
 
 import type { RefundStatus, ReturnRestockStatus, ReturnStatus } from "@/types";
 
-interface StatusPillProps<T extends string> {
+type StatusPillProps<T extends string> = {
   status: T;
   label: string;
   className: string;

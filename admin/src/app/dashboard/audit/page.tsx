@@ -19,7 +19,7 @@ export const metadata = {
   title: "Audit Trail | Dashboard - EZ Shop Admin",
 };
 
-interface PageProps {
+type PageProps = {
   searchParams: Promise<{
     page?: string;
     limit?: string;
@@ -32,7 +32,7 @@ interface PageProps {
   }>;
 }
 
-interface AuditPageData {
+type AuditPageData = {
   payload: AuditLogsPayload | null;
   error?: string;
 }
@@ -162,7 +162,7 @@ export default async function Page({ searchParams }: PageProps) {
   );
 }
 
-interface AuditResultsProps {
+type AuditResultsProps = {
   items: IAuditLog[];
   pagination: AuditLogsPayload["pagination"];
   hasFilters: boolean;

@@ -13,7 +13,7 @@ import {
   ReviewNotEligible,
 } from "./review-list";
 
-interface ReviewSectionProps {
+type ReviewSectionProps = {
   productId: string;
   rating: number;
   reviewsCount: number;

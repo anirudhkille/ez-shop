@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-interface StatCardProps {
+type StatCardProps = {
   label: string;
   value: string | number;
   hint: string;

@@ -7,7 +7,7 @@ import { Heart } from "lucide-react";
 import type { TProduct } from "@/features/product";
 import { formatPrice } from "@/shared/lib/format-price";
 
-export interface SavedItemsProps {
+export type SavedItemsProps = {
   products?: TProduct[];
   isLoading?: boolean;
   /** 0 shows every item. */

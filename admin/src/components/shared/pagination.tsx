@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-interface PaginationProps {
+type PaginationProps = {
   page: number;
   limit: number;
   total: number;

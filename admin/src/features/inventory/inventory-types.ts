@@ -2,7 +2,7 @@ import type { IPagination } from "@/types";
 
 export type InventoryStatus = "out" | "low" | "overstock" | "healthy";
 
-export interface InventoryThresholds {
+export type InventoryThresholds = {
   lowStockThreshold: number;
   overstockDays: number;
   targetDays: number;
@@ -12,19 +12,19 @@ export interface InventoryThresholds {
   maxReorderQty: number;
 }
 
-export interface InventoryWindow {
+export type InventoryWindow = {
   days: number;
   from: string;
   to: string;
 }
 
-export interface InventoryMeta {
+export type InventoryMeta = {
   thresholds: InventoryThresholds;
   window: InventoryWindow;
   computedAt: string;
 }
 
-export interface InventoryOverview extends InventoryMeta {
+export type InventoryOverview = InventoryMeta & {
   totalProducts: number;
   totalSkus: number;
   totalUnits: number;
@@ -38,7 +38,7 @@ export interface InventoryOverview extends InventoryMeta {
   reorderValue: number;
 }
 
-export interface InventoryRow {
+export type InventoryRow = {
   key: string;
   productId: string;
   productName: string;
@@ -61,13 +61,13 @@ export interface InventoryRow {
   suggestedReorder: number;
 }
 
-export interface InventoryApiResponse<T> {
+export type InventoryApiResponse<T> = {
   success: boolean;
   message: string;
   data: T;
 }
 
-export interface InventoryStockResponse {
+export type InventoryStockResponse = {
   success: boolean;
   message: string;
   data: InventoryRow[];

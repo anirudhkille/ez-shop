@@ -1,10 +1,10 @@
-export interface IOrderProduct {
+export type IOrderProduct = {
   product: string | { _id: string; name: string; image?: string };
   quantity: number;
   price: number;
 }
 
-export interface IOrder {
+export type IOrder = {
   _id: string;
   user?: string;
   name: string;

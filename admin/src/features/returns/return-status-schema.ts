@@ -18,7 +18,7 @@ export const statusSchema = z.object({
 
 export type StatusFormValues = z.infer<typeof statusSchema>;
 
-interface BuildPayloadArgs {
+type BuildPayloadArgs = {
   action: ReturnStatusAction;
   status: ReturnStatusPayload["status"];
   values: StatusFormValues;

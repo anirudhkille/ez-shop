@@ -27,7 +27,7 @@ export type ReturnRestockStatus =
 
 export type ReturnItemRestock = "pending" | "done" | "skipped" | "failed";
 
-export interface IReturnActor {
+export type IReturnActor = {
   _id: string;
   name?: string;
   email?: string;
@@ -35,14 +35,14 @@ export interface IReturnActor {
 
 export type IReturnActorRef = string | IReturnActor;
 
-export interface IReturnCustomer {
+export type IReturnCustomer = {
   _id?: string;
   name?: string;
   email?: string;
   phone?: string;
 }
 
-export interface IReturnItem {
+export type IReturnItem = {
   orderLineId: string;
   product: string | { _id: string; name?: string; image?: string };
   productName: string;
@@ -65,7 +65,7 @@ export interface IReturnItem {
   restockNote?: string;
 }
 
-export interface IReturnRefund {
+export type IReturnRefund = {
   provider: RefundProvider;
   method: RefundMethod;
   amount: number;
@@ -77,7 +77,7 @@ export interface IReturnRefund {
   attempt: number;
 }
 
-export interface IReturnRefundEvent {
+export type IReturnRefundEvent = {
   _id?: string;
   at: string;
   source: "admin" | "stripe_webhook";
@@ -91,7 +91,7 @@ export interface IReturnRefundEvent {
   actor?: IReturnActorRef;
 }
 
-export interface IReturnOrderSummary {
+export type IReturnOrderSummary = {
   _id: string;
   name?: string;
   email?: string;
@@ -103,7 +103,7 @@ export interface IReturnOrderSummary {
   orderStatus?: string;
 }
 
-export interface IReturnOrderProduct {
+export type IReturnOrderProduct = {
   _id?: string;
   product: string | { _id: string; name?: string; image?: string };
   quantity: number;
@@ -114,7 +114,7 @@ export interface IReturnOrderProduct {
   color?: string;
 }
 
-export interface IReturnOrder extends IReturnOrderSummary {
+export type IReturnOrder = IReturnOrderSummary & {
   products: IReturnOrderProduct[];
   address?: IOrder["address"];
   subtotal: number;
@@ -130,7 +130,7 @@ export interface IReturnOrder extends IReturnOrderSummary {
   updatedAt: string;
 }
 
-export interface IReturnRequest {
+export type IReturnRequest = {
   _id: string;
   order: IReturnOrder | string;
   user?: IReturnCustomer | string;
@@ -159,7 +159,7 @@ export interface IReturnRequest {
   updatedAt: string;
 }
 
-export interface IReturnListItem {
+export type IReturnListItem = {
   _id: string;
   order: IReturnOrderSummary | string;
   customer?: IReturnCustomer;

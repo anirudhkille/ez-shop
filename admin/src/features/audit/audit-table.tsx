@@ -113,7 +113,7 @@ function AuditEmptyState({ hasFilters }: { hasFilters: boolean }) {
   );
 }
 
-interface AuditTableProps {
+type AuditTableProps = {
   items: IAuditLog[];
   hasFilters: boolean;
 }

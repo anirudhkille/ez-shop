@@ -23,7 +23,7 @@ const VALID_STATUSES = new Set(["out", "low", "overstock", "healthy"]);
 const MAX_LIMIT = 100;
 const DEFAULT_LIMIT = 20;
 
-interface PageProps {
+type PageProps = {
   searchParams: Promise<{
     page?: string;
     limit?: string;
@@ -32,7 +32,7 @@ interface PageProps {
   }>;
 }
 
-interface LoadInventoryResult {
+type LoadInventoryResult = {
   overview?: InventoryOverview;
   stock?: InventoryStockResponse;
   error?: string;

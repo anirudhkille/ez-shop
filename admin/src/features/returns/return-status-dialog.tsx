@@ -32,7 +32,7 @@ import { describeReturnError } from "@/features/returns/return-utils";
 
 import type { IReturnRequest } from "@/types";
 
-interface ActionConfig {
+type ActionConfig = {
   status: ReturnStatusPayload["status"];
   title: string;
   description: string;
@@ -78,7 +78,7 @@ const ACTION_CONFIG: Record<ReturnStatusAction, ActionConfig> = {
   },
 };
 
-interface ReturnStatusDialogProps {
+type ReturnStatusDialogProps = {
   request: IReturnRequest;
   action: ReturnStatusAction | null;
   onOpenChange: (open: boolean) => void;

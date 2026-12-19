@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "../ui/select";
 
-interface PublishDropdownProps {
+type PublishDropdownProps = {
   value: boolean;
   onChange: (value: boolean) => void;
 }

@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 
 import type { FilterChip } from "../hooks/use-product-filters";
 
-interface ActiveFilterChipsProps {
+type ActiveFilterChipsProps = {
   chips: FilterChip[];
   onClearAll: () => void;
 }

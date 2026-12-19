@@ -1,4 +1,4 @@
-export interface TReview {
+export type TReview = {
   id: string;
   rating: number;
   comment?: string;
@@ -7,14 +7,14 @@ export interface TReview {
   lastInitial?: string;
 }
 
-export interface TPagination {
+export type TPagination = {
   total: number;
   page: number;
   limit: number;
   totalPages: number;
 }
 
-export interface TReviewDraft {
+export type TReviewDraft = {
   rating: number;
   comment?: string;
 }

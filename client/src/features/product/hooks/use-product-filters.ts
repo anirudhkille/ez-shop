@@ -51,7 +51,7 @@ const resolveCategoryIds = (
 const sameList = (a: string[], b: string[]) =>
   a.length === b.length && a.every((value, index) => value === b[index]);
 
-export interface FilterChip {
+export type FilterChip = {
   label: string;
   remove: () => void;
 }

@@ -1,12 +1,12 @@
 import type { IPagination } from "@/types";
 
-export interface IAuditActor {
+export type IAuditActor = {
   id?: string;
   email?: string;
   name?: string;
 }
 
-export interface IAuditLog {
+export type IAuditLog = {
   _id: string;
   actor?: IAuditActor;
   action: string;
@@ -19,7 +19,7 @@ export interface IAuditLog {
   createdAt: string;
 }
 
-export interface AuditLogFilters {
+export type AuditLogFilters = {
   action?: string;
   entityType?: string;
   entityId?: string;
@@ -28,7 +28,7 @@ export interface AuditLogFilters {
   to?: string;
 }
 
-export interface AuditLogsPayload {
+export type AuditLogsPayload = {
   success?: boolean;
   message?: string;
   data?: IAuditLog[];
