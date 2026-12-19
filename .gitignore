@@ -16,6 +16,9 @@ dist-ssr
 # Local task list (keep off GitHub)
 todo.md
 
+# Local planning docs (keep off GitHub)
+docs/superpowers/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
