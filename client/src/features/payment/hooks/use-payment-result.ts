@@ -6,18 +6,17 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useUserStore } from "@/features/auth";
 import { useCartStore } from "@/features/cart";
-import { useOrderById, useOrderBySessionId } from "@/features/order";
+import {
+  isAwaitingPayment,
+  useOrderById,
+  useOrderBySessionId,
+} from "@/features/order";
 
 /** Card orders only settle once the Stripe webhook lands, so keep asking. */
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLLS = 10;
 
 const resolveOrder = <T>(byId?: T, bySession?: T) => byId ?? bySession;
-
-const isPendingCard = (order?: {
-  paymentType?: string;
-  paymentStatus?: string;
-}) => order?.paymentType === "card" && order?.paymentStatus === "pending";
 
 const isLoadingFor = (
   orderId: string | null,
@@ -44,7 +43,7 @@ export const usePaymentResult = () => {
 
   const order = resolveOrder(orderById?.data, orderBySession?.data);
   const found = Boolean(orderById?.data) || Boolean(orderBySession?.data);
-  const pendingCard = isPendingCard(order);
+  const pendingCard = isAwaitingPayment(order);
   const hasId = !!orderById?.data;
 
   useEffect(() => {
@@ -82,7 +81,6 @@ export const usePaymentResult = () => {
 
   return {
     order,
-    found,
     isLoading: isLoadingFor(orderId, loadingId, sessionId, loadingSession),
     email: emailFor(order?.email, email),
     allowShowFull: !!token,

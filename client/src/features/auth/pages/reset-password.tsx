@@ -3,7 +3,7 @@ import { Head } from "@/shared/components/head";
 import { AuthLayout } from "../components/auth-layout";
 import { ResetPasswordForm } from "../components/reset-password-form";
 
-export default function TResetPassword() {
+export default function ResetPassword() {
   return (
     <>
       <Head

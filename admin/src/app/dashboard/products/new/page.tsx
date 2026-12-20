@@ -1,5 +1,3 @@
-import React from "react";
-
 import { Separator } from "@/components/ui/separator";
 
 import { PageHeading } from "@/components/shared/page-heading";

@@ -1,8 +1,8 @@
 export const tagColors: Record<string, string> = {
   New: "bg-foreground text-background",
-  Hot: "bg-sale text-destructive-foreground",
-  Sale: "bg-sale text-destructive-foreground",
-  Limited: "bg-muted text-foreground",
+  Hot: "bg-background text-sale",
+  Sale: "bg-background text-sale",
+  Limited: "bg-background text-muted-foreground",
   "Best Seller": "bg-foreground text-background",
 };
 

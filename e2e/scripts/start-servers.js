@@ -140,7 +140,6 @@ const shutdown = () => {
     try {
       p.kill('SIGTERM');
     } catch {
-      // ignore
     }
   }
 };

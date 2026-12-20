@@ -12,8 +12,8 @@ export type TAddress = {
   isDefault: boolean;
 };
 
-/** Each panel is a child route of `/account`; see App.tsx. */
-export const PROFILE_VIEWS = [
+/** Each panel is a child route of `/account`; see routes.tsx. */
+const PROFILE_VIEWS = [
   "overview",
   "orders",
   "returns",

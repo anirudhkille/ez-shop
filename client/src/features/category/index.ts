@@ -1,2 +1,2 @@
-export { useCategorys } from "./hooks/use-category";
+export { useCategories } from "./hooks/use-category";
 export type { TCategory } from "./types";

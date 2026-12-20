@@ -12,7 +12,7 @@ import { useSearchProducts } from "../hooks/use-product";
 type SearchModalProps = {
   open: boolean;
   onClose: () => void;
-}
+};
 
 function SearchResultCard({
   product,
@@ -222,12 +222,13 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
   }, [query]);
 
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [open, onClose]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";

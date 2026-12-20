@@ -91,11 +91,7 @@ export function SignupForm() {
         />
       </div>
 
-      <Button
-        className="w-full rounded-md hover:scale-100"
-        type="submit"
-        disabled={isPending}
-      >
+      <Button className="w-full rounded-md" type="submit" disabled={isPending}>
         Sign Up
       </Button>
     </form>

@@ -2,7 +2,10 @@ import { useMutation } from "@tanstack/react-query";
 
 import { toast } from "sonner";
 
-import { downloadInvoiceForOrder } from "../api/invoice";
+import {
+  downloadInvoiceForOrder,
+  INVOICE_DOWNLOAD_FALLBACK,
+} from "../api/invoice";
 
 export const useDownloadInvoice = () => {
   return useMutation({
@@ -12,9 +15,7 @@ export const useDownloadInvoice = () => {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Could not download the invoice"
+        error instanceof Error ? error.message : INVOICE_DOWNLOAD_FALLBACK
       );
     },
   });

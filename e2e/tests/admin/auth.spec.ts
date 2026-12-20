@@ -16,10 +16,7 @@ test.afterAll(async () => {
   await closeSeedDb();
 });
 
-test('admin can log in through the dashboard login page', async ({
-  page,
-  request,
-}) => {
+test('admin can log in through the dashboard login page', async ({ page }) => {
   const account = newAdmin();
   await seedAdmin(account);
 

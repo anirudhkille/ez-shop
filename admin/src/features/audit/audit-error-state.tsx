@@ -1,6 +1,6 @@
 import { TriangleExclamationPoint } from "lucide-react";
 
-import { RetryButton } from "@/features/audit/retry-button";
+import { RetryButton } from "@/components/shared/retry-button";
 
 export function AuditErrorState({ message }: { message?: string }) {
   return (

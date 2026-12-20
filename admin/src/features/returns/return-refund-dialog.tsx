@@ -31,6 +31,7 @@ import { buildRefundSchema } from "@/features/returns/return-refund-schema";
 import type { RefundFormValues } from "@/features/returns/return-refund-schema";
 import {
   describeReturnError,
+  getOrder,
   getRefundDisabledReason,
   shippingReimbursementEligible,
 } from "@/features/returns/return-utils";
@@ -55,8 +56,29 @@ function defaultValues(request: IReturnRequest): RefundFormValues {
   };
 }
 
-function eligibleAmount(eligible: boolean, amount: number) {
-  return eligible ? amount : 0;
+function buildRefundPayload(
+  values: RefundFormValues,
+  isManual: boolean,
+  eligible: boolean,
+  shipping: number
+): ReturnRefundPayload {
+  const payload: ReturnRefundPayload = {
+    provider: isManual ? "manual" : "stripe",
+  };
+
+  if (eligible && shipping > 0) {
+    payload.shippingReimbursement = shipping;
+  }
+
+  if (!isManual) return payload;
+
+  payload.method = values.method ?? "manual";
+  const reference = values.reference?.trim();
+  if (reference) payload.reference = reference;
+  const notes = values.notes?.trim();
+  if (notes) payload.notes = notes;
+
+  return payload;
 }
 
 export function ReturnRefundDialog({
@@ -67,8 +89,7 @@ export function ReturnRefundDialog({
 }: ReturnRefundDialogProps) {
   const [error, setError] = React.useState<string | null>(null);
 
-  const order =
-    request.order && typeof request.order !== "string" ? request.order : null;
+  const order = getOrder(request.order);
   const isManual = order?.paymentType !== "card";
   const eligible = shippingReimbursementEligible(request.items);
   const maxShipping = order?.deliveryCharge ?? 0;
@@ -91,7 +112,7 @@ export function ReturnRefundDialog({
   }, [open, request, form]);
 
   const rawShipping = Number(form.watch("shippingReimbursement")) || 0;
-  const shipping = eligibleAmount(eligible, rawShipping);
+  const shipping = eligible ? rawShipping : 0;
   const disabledReason = getRefundDisabledReason(request);
   const isProcessing = request.refund?.status === "processing";
   const retrying = request.refund?.status === "failed";
@@ -100,34 +121,22 @@ export function ReturnRefundDialog({
     shipping;
 
   const onSubmit = async (values: RefundFormValues) => {
-    const payload: ReturnRefundPayload = {
-      provider: isManual ? "manual" : "stripe",
-    };
+    const payload = buildRefundPayload(values, isManual, eligible, shipping);
 
-    if (eligible && shipping > 0) {
-      payload.shippingReimbursement = shipping;
-    }
+    try {
+      const result = await refundReturn(request._id, payload);
 
-    if (isManual) {
-      payload.method = values.method ?? "manual";
-      if (values.reference?.trim()) {
-        payload.reference = values.reference.trim();
+      if (result.success) {
+        toast.success(result.message || "Refund recorded");
+        onOpenChange(false);
+        onSuccess();
+        return;
       }
-      if (values.notes?.trim()) {
-        payload.notes = values.notes.trim();
-      }
+
+      setError(describeReturnError(result.code, result.message));
+    } catch {
+      setError("Unable to reach the server. Please try again.");
     }
-
-    const result = await refundReturn(request._id, payload);
-
-    if (result.success) {
-      toast.success(result.message || "Refund recorded");
-      onOpenChange(false);
-      onSuccess();
-      return;
-    }
-
-    setError(describeReturnError(result.code, result.message));
   };
 
   return (

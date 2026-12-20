@@ -109,7 +109,7 @@ const cartViewFor = (
     shipping: cartShipping,
     total: cartTotal,
   } = cart ?? {};
-  const items = products ?? [];
+  const items: CartItem[] = products ?? [];
   const subtotal = cartSubtotal ?? 0;
   const discount = discountTotal ?? 0;
   const shipping = cartShipping || 0;
@@ -148,7 +148,7 @@ export default function Cart() {
           Your
         </span>
         <h1 className="font-display text-foreground mt-1 text-5xl font-black uppercase lg:text-6xl">
-          Shopping <span className="text-gradient-orange">Cart</span>
+          Shopping Cart
         </h1>
       </div>
 
@@ -159,8 +159,8 @@ export default function Cart() {
       ) : (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
-            {items.map((item: CartItem) => (
-              <CartProductCard key={item?._id} item={item} />
+            {items.map((item) => (
+              <CartProductCard key={item._id} item={item} />
             ))}
           </div>
 

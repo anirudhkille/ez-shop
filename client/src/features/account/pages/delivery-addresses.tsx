@@ -42,7 +42,7 @@ function AddressCard({
             )}
           </div>
           <p className="font-body text-foreground text-base font-semibold">
-            {address.name} â€” {address.phone}
+            {address.name} — {address.phone}
           </p>
           <p className="font-body text-muted-foreground mt-1 text-sm">
             {address.addressLine1}
@@ -131,7 +131,7 @@ export default function DeliveryAddresses() {
               setSelectedAddress(null);
               setOpen("new");
             }}
-            className="bg-brand-orange hover:bg-brand-orange/90 rounded-full text-white"
+            className="bg-brand-orange hover:bg-brand-orange/90 text-primary-foreground rounded-full"
           >
             Add New
           </Button>

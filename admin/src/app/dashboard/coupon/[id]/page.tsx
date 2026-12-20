@@ -1,5 +1,3 @@
-import React from "react";
-
 import { notFound } from "next/navigation";
 
 import { serverFetch } from "@/lib/server-api";

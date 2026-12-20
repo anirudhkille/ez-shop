@@ -16,12 +16,12 @@ export function FeaturedProducts() {
               Handpicked
             </span>
             <h2 className="font-display text-foreground mt-1 text-4xl font-black uppercase sm:text-5xl lg:text-6xl">
-              Featured <span className="text-gradient-orange">Products</span>
+              Featured Products
             </h2>
           </div>
           <Link
             to="/products"
-            className="font-body text-muted-foreground hover:text-brand-orange group hidden items-center gap-2 text-sm font-medium transition-colors sm:inline-flex"
+            className="font-body text-muted-foreground hover:text-foreground group hidden items-center gap-2 text-sm font-medium transition-colors sm:inline-flex"
           >
             View All
             <span className="transition-transform duration-200 group-hover:translate-x-1">
@@ -32,7 +32,7 @@ export function FeaturedProducts() {
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {data?.map((product: TProduct, i: number) => (
-            <Fade delay={i * 0.1} key={product._id} className="h-full">
+            <Fade delay={i * 0.05} key={product._id} className="h-full">
               <ProductCard product={product} />
             </Fade>
           ))}

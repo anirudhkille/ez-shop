@@ -1,5 +1,3 @@
-import React from "react";
-
 import {
   IndianRupee,
   Package,
@@ -102,7 +100,6 @@ function buildStats({ products, orders, users, stats }: DashboardData) {
     refundedRevenue,
     netRevenue,
     orders: ordersList,
-    products: productsList,
   };
 }
 
@@ -110,6 +107,9 @@ async function getStats() {
   try {
     return buildStats(await fetchDashboardData());
   } catch (error) {
+    const digest = (error as { digest?: unknown } | null)?.digest;
+    if (digest === "DYNAMIC_SERVER_USAGE") throw error;
+
     console.error("Dashboard stats failed to load", error);
 
     return {
@@ -120,7 +120,6 @@ async function getStats() {
       refundedRevenue: 0,
       netRevenue: 0,
       orders: [] as IOrder[],
-      products: [] as IProduct[],
     };
   }
 }
@@ -202,7 +201,6 @@ export default async function DashboardPage() {
 
       <DashboardCharts
         orders={stats.orders}
-        products={stats.products}
         totalProducts={stats.totalProducts}
       />
     </div>

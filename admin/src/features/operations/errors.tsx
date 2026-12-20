@@ -1,6 +1,6 @@
 import { TriangleExclamationPoint } from "lucide-react";
 
-import { RetryButton } from "@/features/operations/retry-button";
+import { RetryButton } from "@/components/shared/retry-button";
 
 export function OperationsErrorState({ message }: { message?: string }) {
   return (

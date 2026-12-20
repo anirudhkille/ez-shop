@@ -11,7 +11,7 @@ type TStep = {
   state: TStepState;
 };
 
-const TERMINAL_INDEX: Record<string, number> = {
+const STATUS_STAGE_INDEX: Record<string, number> = {
   requested: 0,
   approved: 1,
   received: 2,
@@ -55,7 +55,7 @@ const buildSteps = (detail: TReturnDetail): TStep[] => {
     { label: "Received", date: detail.receivedAt },
     { label: "Refunded", date: detail.refundedAt },
   ];
-  const currentIndex = TERMINAL_INDEX[detail.status] ?? 0;
+  const currentIndex = STATUS_STAGE_INDEX[detail.status] ?? 0;
 
   return stages.map((stage, index) => {
     const state: TStepState =

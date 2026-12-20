@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { streamShoppingAssistant } from "../api/assistant";
+import {
+  ASSISTANT_ERROR_MESSAGE,
+  streamShoppingAssistant,
+} from "../api/assistant";
 import type { TAssistantChatMessage, TAssistantMessage } from "../types";
 
-const MAX_MESSAGE_LENGTH = 1000;
+export const MAX_MESSAGE_LENGTH = 1000;
 const MAX_HISTORY_TURNS = 8;
-const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
 type TAssistantPatch = (message: TAssistantMessage) => TAssistantMessage;
 
@@ -76,7 +78,7 @@ function useAssistantStream({
             finishStreaming();
           },
           onError: ({ message }) => {
-            failAssistant(assistantId, message || GENERIC_ERROR_MESSAGE);
+            failAssistant(assistantId, message || ASSISTANT_ERROR_MESSAGE);
           },
         });
 
@@ -86,7 +88,7 @@ function useAssistantStream({
           );
 
           if (assistant && !assistant.content.trim() && !assistant.error) {
-            failAssistant(assistantId, GENERIC_ERROR_MESSAGE);
+            failAssistant(assistantId, ASSISTANT_ERROR_MESSAGE);
           }
         }
       } catch (error) {
@@ -96,7 +98,7 @@ function useAssistantStream({
           assistantId,
           error instanceof Error && error.message
             ? error.message
-            : GENERIC_ERROR_MESSAGE
+            : ASSISTANT_ERROR_MESSAGE
         );
       }
     },

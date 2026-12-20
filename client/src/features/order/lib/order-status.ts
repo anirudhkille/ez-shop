@@ -36,8 +36,10 @@ export const getOrderStatusMeta = (status?: string) =>
   };
 
 /** A card order the Stripe webhook has not settled yet. */
-export const isAwaitingPayment = (order: TOrderSummary) =>
-  order.paymentType === "card" && order.paymentStatus === "pending";
+export const isAwaitingPayment = (order?: {
+  paymentType?: string;
+  paymentStatus?: string;
+}) => order?.paymentType === "card" && order?.paymentStatus === "pending";
 
 export const AWAITING_PAYMENT_META = {
   label: "Awaiting payment",

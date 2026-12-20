@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import type { Control } from "react-hook-form";
 import { Controller, useForm } from "react-hook-form";
 
-import z from "zod";
+import { z } from "zod";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -192,7 +192,7 @@ export function AddressModal({ isOpen, onClose, address }: AddressModalProps) {
     onClose();
   };
 
-  const onSubmit = (data: TAddress) => {
+  const onSubmit = (data: AddressFormValues) => {
     if (address) {
       update(
         {
@@ -247,7 +247,9 @@ export function AddressModal({ isOpen, onClose, address }: AddressModalProps) {
               {address ? "Edit Address" : "Add New Address"}
             </DialogTitle>
             <DialogDescription>
-              Fill in the details below to add a new delivery address.
+              {address
+                ? "Update the details below and save your changes."
+                : "Fill in the details below to add a new delivery address."}
             </DialogDescription>
           </DialogHeader>
 

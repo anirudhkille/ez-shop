@@ -1,5 +1,3 @@
-import React from "react";
-
 import { serverFetch } from "@/lib/server-api";
 
 import { Separator } from "@/components/ui/separator";
@@ -40,6 +38,9 @@ export default async function Page({ searchParams }: PageProps) {
   const data = await serverFetch(`/api/order?${query.toString()}`, {
     cache: "no-store",
   });
+  if (!data.ok) {
+    return <div>Could not load orders</div>;
+  }
   const posts: IPaginatedResponse<IOrder> = await data.json();
 
   return (

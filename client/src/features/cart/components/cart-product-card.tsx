@@ -6,24 +6,9 @@ import { Image } from "@/shared/components/ui/img";
 import { formatPrice } from "@/shared/lib/format-price";
 
 import { useRemoveCartItem, useUpdateCartQty } from "../hooks/use-cart";
+import { type GuestCartItem } from "../store/cart-store";
 
-export type CartItem = {
-  _id: string;
-  product: {
-    _id: string;
-    slug: string;
-    name: string;
-    image: string;
-    price: number;
-    discountPrice?: number;
-    category?: string;
-  };
-  quantity: number;
-  size?: string;
-  variantId?: string;
-  priceAtPurchase?: number;
-  discountPriceAtPurchase?: number;
-};
+export type CartItem = GuestCartItem;
 
 export function CartProductCard({ item }: { item: CartItem }) {
   const { mutate: removeCartItem } = useRemoveCartItem();
@@ -43,7 +28,7 @@ export function CartProductCard({ item }: { item: CartItem }) {
   };
 
   const handleDecrease = () => {
-    if (item.quantity <= 1) return; // prevent 0 or negative
+    if (item.quantity <= 1) return;
     updateCartQty({
       cartItemId: item._id,
       quantity: item.quantity - 1,

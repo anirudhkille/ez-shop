@@ -4,9 +4,11 @@ import { ActiveFilterChips } from "../components/active-filter-chips";
 import { EmptyState } from "../components/empty-state";
 import { FilterSidebar } from "../components/filter-sidebar";
 import { ProductCard } from "../components/product-card";
-import { ProductSkeleton } from "../components/product-skleton";
+import { ProductSkeleton } from "../components/product-skeleton";
 import { ProductToolbar } from "../components/product-toolbar";
 import { useProductFilters } from "../hooks/use-product-filters";
+
+const PRODUCT_GRID_CLASS = "grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-5";
 
 export default function Products() {
   const {
@@ -38,7 +40,7 @@ export default function Products() {
   };
 
   return (
-    <div className="mx-auto mt-16 max-w-360 border px-4 py-10 sm:px-6 lg:px-10">
+    <div className="mx-auto mt-16 max-w-350 px-6 py-10 lg:px-10">
       <ProductToolbar
         heading={selectedCategoryLabel}
         total={total}
@@ -70,23 +72,19 @@ export default function Products() {
           <ActiveFilterChips chips={chips} onClearAll={clearFilters} />
 
           {isLoading ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 lg:gap-5">
+            <div className={PRODUCT_GRID_CLASS}>
               {[...Array(8)].map((_, i) => (
                 <ProductSkeleton key={i} />
               ))}
             </div>
           ) : products.length === 0 ? (
-            <EmptyState handleClearFilters={clearFilters} />
+            <EmptyState onClearFilters={clearFilters} />
           ) : (
             <div
-              className={`grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 lg:gap-5 ${!showFilter ? "xl:grid-cols-4" : ""}`}
+              className={`${PRODUCT_GRID_CLASS} ${!showFilter ? "xl:grid-cols-4" : ""}`}
             >
-              {products.map((product, i) => (
-                <ProductCard
-                  key={product._id}
-                  product={product}
-                  delay={i * 50}
-                />
+              {products.map((product) => (
+                <ProductCard key={product._id} product={product} />
               ))}
             </div>
           )}

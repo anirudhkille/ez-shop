@@ -1,5 +1,6 @@
 import { CheckCircle2, CreditCard, Lock, Truck } from "lucide-react";
 
+import type { TDeliveryMethod } from "@/features/order";
 import { formatPrice } from "@/shared/lib/format-price";
 
 import {
@@ -12,7 +13,7 @@ type Props = {
   isActive: boolean;
   selectedPaymentMethod: PaymentMethod;
   onSelectPaymentMethod: (method: PaymentMethod) => void;
-  selectedDeliveryMethod: string;
+  selectedDeliveryMethod: TDeliveryMethod;
   total: number;
   isSubmitting: boolean;
   canSubmit: boolean;

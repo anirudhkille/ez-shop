@@ -120,10 +120,6 @@ export default function (data) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// platform
-// ---------------------------------------------------------------------------
-
 function platform() {
   const res = get("/health", { name: "GET /health" });
   const body = expectOk(res, "health");
@@ -148,10 +144,6 @@ function platform() {
     "NOT_FOUND",
   );
 }
-
-// ---------------------------------------------------------------------------
-// admin: categories
-// ---------------------------------------------------------------------------
 
 function adminCategories(data, state) {
   const token = data.adminToken;
@@ -247,10 +239,6 @@ function adminCategories(data, state) {
   expectPagination(list, "list categories", { page: 1, limit: 100 });
 }
 
-// ---------------------------------------------------------------------------
-// admin: products
-// ---------------------------------------------------------------------------
-
 function adminProducts(data, state) {
   const token = data.adminToken;
 
@@ -287,7 +275,6 @@ function adminProducts(data, state) {
     Array.isArray(product.variants) && product.variants.length === 1,
   );
 
-  // --- validation
   [
     ["negative price", { price: -5 }],
     ["zero price", { price: 0 }],
@@ -396,7 +383,6 @@ function adminProducts(data, state) {
       redirected.data.redirectUrl.indexOf(state.product.slug) !== -1,
   );
 
-  // --- authorisation
   expectError(
     post("/product", {
       body: payload,
@@ -408,10 +394,6 @@ function adminProducts(data, state) {
     "UNAUTHORIZED",
   );
 }
-
-// ---------------------------------------------------------------------------
-// make sure there is a product to read, even without admin credentials
-// ---------------------------------------------------------------------------
 
 function ensureProduct(state) {
   if (state.product) return;
@@ -430,12 +412,7 @@ function ensureProduct(state) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// public catalogue
-// ---------------------------------------------------------------------------
-
 function publicCatalogue(state) {
-  // --- pagination contract
   const page = expectOk(
     get("/product", {
       query: { publish: "true", page: 1, limit: 5 },
@@ -459,7 +436,6 @@ function publicCatalogue(state) {
     );
   });
 
-  // --- the product we created is findable
   if (state.ownsProduct) {
     const uniquePart = state.product.name.split(" ")[2];
     const found = expectOk(
@@ -486,7 +462,6 @@ function publicCatalogue(state) {
     "list products with regex metacharacters in search",
   );
 
-  // --- filter endpoint
   const filtered = expectOk(
     get("/product/filter", {
       query: {
@@ -540,7 +515,6 @@ function publicCatalogue(state) {
     );
   });
 
-  // --- search / featured / best sellers
   expectOk(
     get("/product/search", {
       query: { name: "shirt", limit: 5 },
@@ -580,7 +554,6 @@ function publicCatalogue(state) {
   );
   assert("best sellers: data is an array", best && Array.isArray(best.data));
 
-  // --- single product
   if (state.product) {
     const detail = expectOk(
       get(`/product/${state.product.slug}/${state.product.id}`, {
@@ -646,7 +619,6 @@ function publicCatalogue(state) {
     "VALIDATION_ERROR",
   );
 
-  // --- categories
   expectPagination(
     expectOk(
       get("/category", { query: { page: 1, limit: 5 }, name: "GET /category" }),
@@ -666,10 +638,6 @@ function publicCatalogue(state) {
     "VALIDATION_ERROR",
   );
 }
-
-// ---------------------------------------------------------------------------
-// newsletter
-// ---------------------------------------------------------------------------
 
 function newsletter() {
   // There is no unsubscribe/delete endpoint, so each run leaves one
@@ -713,10 +681,6 @@ function newsletter() {
     "VALIDATION_ERROR",
   );
 }
-
-// ---------------------------------------------------------------------------
-// payment / webhook guards (never reaches Stripe)
-// ---------------------------------------------------------------------------
 
 function paymentGuards(data) {
   expectError(
@@ -779,10 +743,6 @@ function paymentGuards(data) {
     "webhook: forged signature is rejected with 400": (r) => r.status === 400,
   });
 }
-
-// ---------------------------------------------------------------------------
-// admin: coupons
-// ---------------------------------------------------------------------------
 
 function adminCoupons(data, state) {
   const token = data.adminToken;
@@ -960,7 +920,6 @@ function adminCoupons(data, state) {
     "VALIDATION_ERROR",
   );
 
-  // --- update then deactivate
   const updated = expectOk(
     patch(`/coupon/${flatId}`, {
       token,
@@ -1037,10 +996,6 @@ function adminCoupons(data, state) {
     );
   }
 }
-
-// ---------------------------------------------------------------------------
-// admin: profile, dashboards, lists
-// ---------------------------------------------------------------------------
 
 function adminReads(data) {
   const token = data.adminToken;
@@ -1168,10 +1123,6 @@ function adminReads(data) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// customer: account
-// ---------------------------------------------------------------------------
-
 function customerAccount(data) {
   const token = data.userToken;
 
@@ -1190,7 +1141,6 @@ function customerAccount(data) {
     );
   }
 
-  // --- authentication guards
   expectError(
     get("/user/profile", {
       name: "GET /user/profile (anonymous)",
@@ -1221,7 +1171,6 @@ function customerAccount(data) {
     "UNAUTHORIZED",
   );
 
-  // --- refresh token endpoint
   const noCookie = get("/user/refresh", {
     name: "GET /user/refresh (no cookie)",
     expect: 401,
@@ -1294,7 +1243,6 @@ function customerAccount(data) {
     "FORBIDDEN",
   );
 
-  // --- my orders
   expectPagination(
     expectOk(
       get("/order/my-orders", {
@@ -1317,10 +1265,6 @@ function customerAccount(data) {
     "UNAUTHORIZED",
   );
 }
-
-// ---------------------------------------------------------------------------
-// customer: addresses
-// ---------------------------------------------------------------------------
 
 function customerAddresses(data, state) {
   const token = data.userToken;
@@ -1424,10 +1368,6 @@ function customerAddresses(data, state) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// customer: wishlist
-// ---------------------------------------------------------------------------
-
 function customerWishlist(data, state) {
   const token = data.userToken;
 
@@ -1486,10 +1426,6 @@ function customerWishlist(data, state) {
     "UNAUTHORIZED",
   );
 }
-
-// ---------------------------------------------------------------------------
-// customer: cart
-// ---------------------------------------------------------------------------
 
 function customerCart(data, state) {
   const token = data.userToken;
@@ -1681,10 +1617,6 @@ function customerCart(data, state) {
   expectOk(del("/cart/clear", { token, name: "DELETE /cart/clear" }), "clear cart again");
 }
 
-// ---------------------------------------------------------------------------
-// auth: negative cases (each spends one auth-limiter attempt)
-// ---------------------------------------------------------------------------
-
 function authNegatives(data) {
   expectError(
     post("/user/login", {
@@ -1728,10 +1660,6 @@ function authNegatives(data) {
   );
 }
 
-// ---------------------------------------------------------------------------
-// checkout: COD lifecycle  (ENABLE_ORDERS=true)
-// ---------------------------------------------------------------------------
-
 function orderLifecycle(data, state) {
   const user = data.userToken;
   const admin = data.adminToken;
@@ -1752,7 +1680,6 @@ function orderLifecycle(data, state) {
   state.addressIds.push(addr.data._id);
   const addressId = addr.data._id;
 
-  // --- empty cart cannot be checked out
   del("/cart/clear", { token: user, name: "DELETE /cart/clear" });
   expectError(
     post("/order/cod", {
@@ -1765,7 +1692,6 @@ function orderLifecycle(data, state) {
     "COD checkout with an empty cart",
   );
 
-  // --- validation
   expectError(
     post("/order/cod", {
       token: user,
@@ -1799,7 +1725,6 @@ function orderLifecycle(data, state) {
     "UNAUTHORIZED",
   );
 
-  // --- happy path
   const stockBefore = parse(
     get(`/product/${product.slug}/${product.id}`, { name: "GET /product/:slug/:id" }),
   ).data.stock;
@@ -1848,7 +1773,6 @@ function orderLifecycle(data, state) {
     stockAfter === stockBefore - 2,
   );
 
-  // --- the order as the customer sees it
   const mine = expectOk(
     get(`/order/${orderId}`, { token: user, name: "GET /order/:id" }),
     "get own order",
@@ -1881,7 +1805,6 @@ function orderLifecycle(data, state) {
     "my orders after checkout",
   );
 
-  // --- invoice
   const invoice = expectOk(
     get(`/invoice/${orderId}`, { token: user, name: "GET /invoice/:orderId" }),
     "get invoice",
@@ -1924,7 +1847,6 @@ function orderLifecycle(data, state) {
     "VALIDATION_ERROR",
   );
 
-  // --- order access control
   expectError(
     get("/order/not-an-id", {
       token: user,
@@ -1975,7 +1897,6 @@ function orderLifecycle(data, state) {
     "FORBIDDEN",
   );
 
-  // --- admin fulfilment
   const adminView = expectOk(
     get(`/order/${orderId}`, { token: admin, name: "GET /order/:id (admin)" }),
     "admin reads the order",
@@ -2025,10 +1946,6 @@ function orderLifecycle(data, state) {
     "admin updates an unknown order",
   );
 }
-
-// ---------------------------------------------------------------------------
-// checkout: coupon applied at checkout
-// ---------------------------------------------------------------------------
 
 function couponAtCheckout(data, state) {
   const user = data.userToken;
@@ -2100,10 +2017,6 @@ function couponAtCheckout(data, state) {
     useCount && useCount.data.usedCount === 1,
   );
 }
-
-// ---------------------------------------------------------------------------
-// checkout: guest order
-// ---------------------------------------------------------------------------
 
 function guestOrder(data, state) {
   const admin = data.adminToken;
@@ -2211,10 +2124,6 @@ function guestOrder(data, state) {
     "admin finds the guest order by name",
   );
 }
-
-// ---------------------------------------------------------------------------
-// reviews  (needs a paid order, so it runs after checkout)
-// ---------------------------------------------------------------------------
 
 function reviews(data, state) {
   const user = data.userToken;
@@ -2390,10 +2299,6 @@ function reviews(data, state) {
 
   state.reviewId = null;
 }
-
-// ---------------------------------------------------------------------------
-// cleanup: always runs
-// ---------------------------------------------------------------------------
 
 function cleanup(data, state) {
   const gone = [200, 404];

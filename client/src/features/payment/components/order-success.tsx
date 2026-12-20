@@ -1,4 +1,5 @@
 import type { TAddress } from "@/features/account";
+import { isAwaitingPayment } from "@/features/order";
 import { formatPrice } from "@/shared/lib/format-price";
 
 type OrderProduct = {
@@ -12,7 +13,7 @@ type OrderProduct = {
   _id: string | undefined;
 };
 
-export type Order = {
+type Order = {
   _id: string;
   user: string | undefined;
   email: string | undefined;
@@ -286,7 +287,7 @@ export function OrderSuccess({
 }: {
   order: Order;
   email: string | undefined;
-  allowShowFull: boolean | undefined;
+  allowShowFull?: boolean;
 }) {
   const shipping = order.address || ({} as TAddress);
   const visibleEmail = email || order.email || "";
@@ -296,8 +297,7 @@ export function OrderSuccess({
     : maskPhone(shipping.phone);
   const paymentTail = paymentTailFor(order);
   // The webhook settles card orders, so a fresh redirect can still be pending.
-  const awaitingPayment =
-    order.paymentType === "card" && order.paymentStatus === "pending";
+  const awaitingPayment = isAwaitingPayment(order);
 
   return (
     <div className="mx-auto max-w-6xl px-6 pt-24 pb-20 lg:px-10">

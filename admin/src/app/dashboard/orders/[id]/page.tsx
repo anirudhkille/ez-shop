@@ -1,5 +1,3 @@
-import React from "react";
-
 import { serverFetch } from "@/lib/server-api";
 
 import { Separator } from "@/components/ui/separator";

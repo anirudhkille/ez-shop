@@ -12,7 +12,7 @@ type ProductGalleryProps = {
   selectedImageIdx: number;
   onSelectImage: (idx: number) => void;
   onStepImage: (delta: number) => void;
-}
+};
 
 export function ProductGallery({
   product,
@@ -35,7 +35,7 @@ export function ProductGallery({
           className="relative z-10 h-full w-full object-contain transition-opacity duration-300"
         />
         <span
-          className={`font-body absolute top-5 left-5 z-20 rounded-full px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase ${tagColors[product.tag] ?? "bg-muted text-muted-foreground"}`}
+          className={`font-body border-brand-border absolute top-5 left-5 z-20 rounded-full border px-3 py-1.5 text-xs font-bold tracking-wider uppercase ${tagColors[product.tag] ?? "bg-muted text-muted-foreground"}`}
         >
           {product.tag}
         </span>

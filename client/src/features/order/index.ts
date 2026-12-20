@@ -6,4 +6,5 @@ export {
   useOrderBySessionId,
   usePlaceCodOrder,
 } from "./hooks/use-order";
+export { isAwaitingPayment } from "./lib/order-status";
 export type { TDeliveryMethod, TOrder } from "./types";

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { toast } from "sonner";
 
@@ -17,7 +17,7 @@ import {
   verifySignupOTP,
 } from "../api/user";
 import { useUserStore } from "../store/user-store";
-import type { TLogin, TSignup, TUser } from "../types";
+import type { TLogin, TSignup, TUser, TVerifyEmail } from "../types";
 
 export const useProfile = () => {
   const { token } = useUserStore();
@@ -55,7 +55,7 @@ export const useVerifySignupOTP = () => {
   const navigate = useNavigate();
 
   return useMutation({
-    mutationFn: (data: { email: string; otp: string }) => verifySignupOTP(data),
+    mutationFn: (data: TVerifyEmail) => verifySignupOTP(data),
 
     onSuccess: (res) => {
       toast.success("Account verified");
@@ -81,7 +81,7 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: (formData: TLogin) => postLogin(formData),
     onSuccess: (res) => {
-      toast.success("User logged successfully");
+      toast.success("Logged in successfully");
       setUser({
         name: res.data.name,
         email: res.data.email,
@@ -91,7 +91,7 @@ export const useLogin = () => {
     },
     onError: (error) => {
       toast.error(
-        getErrorMessage(error, "An error occurred while creating user.")
+        getErrorMessage(error, "An error occurred while logging in.")
       );
     },
   });
@@ -101,12 +101,10 @@ export const useForgotPassword = () => {
   return useMutation({
     mutationFn: (email: string) => forgotPassword(email),
     onSuccess: () => {
-      toast.success("Password reset link has been sent your email");
+      toast.success("Password reset link has been sent to your email.");
     },
     onError: (error) => {
-      toast.error(
-        getErrorMessage(error, "An error occurred while creating user.")
-      );
+      toast.error(getErrorMessage(error, "Could not send the reset email."));
     },
   });
 };
@@ -124,9 +122,7 @@ export const useResetPassword = () => {
       toast.success("Password reset successfully");
     },
     onError: (error) => {
-      toast.error(
-        getErrorMessage(error, "An error occurred while creating user.")
-      );
+      toast.error(getErrorMessage(error, "Could not reset your password."));
     },
   });
 };
@@ -146,6 +142,7 @@ export const useUpdatePassword = () => {
 
 export const useUpdateProfile = () => {
   const { setUser } = useUserStore();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (formData: Partial<TUser>) => updateProfile(formData),
     onSuccess: (res) => {
@@ -155,6 +152,7 @@ export const useUpdateProfile = () => {
         email: res.data.email,
         token: res.data.token,
       });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
     onError: (error) => {
       toast.error(

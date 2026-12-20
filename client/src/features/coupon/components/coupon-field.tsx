@@ -12,7 +12,7 @@ import { useCouponStore } from "../store/coupon-store";
 type CouponFieldProps = {
   subtotal: number;
   className?: string;
-}
+};
 
 /**
  * Applies a real coupon code. Validation and the discount both come from the
@@ -32,7 +32,7 @@ export function CouponField({ subtotal, className }: CouponFieldProps) {
       { code: trimmed, subtotal },
       {
         onSuccess: (result) => {
-          setQuote(result, subtotal);
+          setQuote(result);
           setCode("");
         },
       }

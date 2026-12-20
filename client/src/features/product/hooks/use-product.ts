@@ -39,8 +39,10 @@ export const useProduct = (slug: string, id: string) => {
 
 type FilteredPage = {
   data: TProduct[];
-  pagination: { page: number; totalPages: number };
-}
+  pagination: { page: number; totalPages: number; total: number };
+};
+
+const PAGE_SIZE = 12;
 
 export const useFilteredProducts = (filters: Record<string, unknown>) => {
   return useInfiniteQuery({
@@ -51,7 +53,7 @@ export const useFilteredProducts = (filters: Record<string, unknown>) => {
       const res = await getFilteredProducts({
         ...filters,
         page: pageParam,
-        limit: 12,
+        limit: PAGE_SIZE,
       });
 
       return res;

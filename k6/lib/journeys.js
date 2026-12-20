@@ -20,7 +20,6 @@ const GENDERS = ["men", "women", "unisex"];
 export function browseJourney(catalog, tags = {}) {
   const started = Date.now();
 
-  // Home page
   statusIs(
     get("/product/featured", { name: "GET /product/featured", tags }),
     200,

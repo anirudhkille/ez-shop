@@ -9,7 +9,7 @@ type FilterSidebarProps = {
   onClear: () => void;
   activeCount: number;
   className?: string;
-}
+};
 
 export function FilterSidebar({
   filters,
@@ -24,7 +24,7 @@ export function FilterSidebar({
         <span className="font-display text-foreground text-base font-bold tracking-widest uppercase">
           Filters
           {activeCount > 0 && (
-            <span className="bg-brand-orange ml-2 inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white">
+            <span className="bg-brand-orange text-primary-foreground ml-2 inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold">
               {activeCount}
             </span>
           )}

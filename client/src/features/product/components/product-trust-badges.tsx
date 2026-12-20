@@ -19,7 +19,7 @@ export function ProductTrustBadges() {
             <p className="font-body text-foreground text-xs font-semibold">
               {badge.label}
             </p>
-            <p className="font-body text-muted-foreground text-[10px]">
+            <p className="font-body text-muted-foreground text-xs">
               {badge.sub}
             </p>
           </div>

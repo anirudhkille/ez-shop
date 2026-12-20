@@ -13,7 +13,7 @@ export default function ForgotPassword() {
 
       <AuthLayout
         title="Forgot password"
-        description="Enter your email address below and we'll send you otp to reset your password"
+        description="Enter your email address below and we'll send you an OTP to reset your password"
         question="Remember your password? "
         redirectText="Login"
         redirect="/login"

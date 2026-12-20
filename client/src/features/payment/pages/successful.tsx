@@ -2,19 +2,15 @@ import { OrderSuccess } from "../components/order-success";
 import { usePaymentResult } from "../hooks/use-payment-result";
 
 export default function SuccessPage() {
-  const { order, found, isLoading, email, allowShowFull } = usePaymentResult();
+  const { order, isLoading, email, allowShowFull } = usePaymentResult();
 
   if (isLoading) {
     return <div className="py-10 text-center">Loading...</div>;
   }
 
-  if (found) {
+  if (order) {
     return (
-      <OrderSuccess
-        order={order!}
-        email={email}
-        allowShowFull={allowShowFull}
-      />
+      <OrderSuccess order={order} email={email} allowShowFull={allowShowFull} />
     );
   }
 

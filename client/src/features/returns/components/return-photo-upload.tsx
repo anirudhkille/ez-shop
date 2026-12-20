@@ -14,7 +14,6 @@ type ReturnPhotoUploadProps = {
   photos: TReturnPhotoDraft[];
   canAdd: boolean;
   disabled?: boolean;
-  error?: string | null;
   onFiles: (files: File[]) => void;
   onRemove: (id: string) => void;
 };
@@ -23,11 +22,11 @@ export function ReturnPhotoUpload({
   photos,
   canAdd,
   disabled = false,
-  error,
   onFiles,
   onRemove,
 }: ReturnPhotoUploadProps) {
   const inputId = useId();
+  const failedPhoto = photos.find((photo) => photo.status === "error");
 
   return (
     <div className="mt-3">
@@ -56,7 +55,7 @@ export function ReturnPhotoUpload({
 
             {photo.status === "error" ? (
               <div className="bg-destructive/80 absolute inset-0 flex items-center justify-center p-1 text-center">
-                <span className="font-body text-[9px] leading-tight text-white">
+                <span className="font-body text-primary-foreground text-[9px] leading-tight">
                   Upload failed
                 </span>
               </div>
@@ -66,7 +65,7 @@ export function ReturnPhotoUpload({
               type="button"
               onClick={() => onRemove(photo.id)}
               aria-label={`Remove ${photo.name || "photo"}`}
-              className="bg-foreground/70 hover:bg-foreground absolute top-0.5 right-0.5 flex size-5 items-center justify-center rounded-full text-white transition-colors"
+              className="bg-foreground/70 hover:bg-foreground text-primary-foreground absolute top-0.5 right-0.5 flex size-5 items-center justify-center rounded-full transition-colors"
             >
               <X size={11} aria-hidden />
             </button>
@@ -103,16 +102,10 @@ export function ReturnPhotoUpload({
         JPEG, PNG, WebP, AVIF or GIF.
       </p>
 
-      {photos.some((photo) => photo.status === "error") ? (
+      {failedPhoto ? (
         <p role="alert" className="font-body text-destructive mt-1 text-xs">
-          {photos.find((photo) => photo.status === "error")?.error ??
+          {failedPhoto.error ??
             "A photo failed to upload. Remove it and try again."}
-        </p>
-      ) : null}
-
-      {error ? (
-        <p role="alert" className="font-body text-destructive mt-1 text-xs">
-          {error}
         </p>
       ) : null}
     </div>

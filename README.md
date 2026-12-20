@@ -54,9 +54,9 @@ download, plus role-gated store management for staff.
 
 | Layer | Stack |
 | --- | --- |
-| **Storefront** | React 19, Vite, TypeScript, Tailwind CSS v4, React Router 7, TanStack Query 5, Zustand, React Hook Form, Zod, Axios, Lucide, Sonner |
+| **Storefront** | React 19, Vite (rolldown-vite), TypeScript, Tailwind CSS v4, React Router 8, TanStack Query 5, Zustand, React Hook Form, Zod, Axios, Lucide, Sonner |
 | **Admin** | Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4, next-themes, TanStack Table, Recharts, shadcn-style Radix primitives |
-| **API** | Node, Express 5, Mongoose 8, Zod, jsonwebtoken, Passport (Google OAuth), Stripe, PDFKit, Cloudflare R2, Resend, express-rate-limit, Helmet, Pino |
+| **API** | Node, Express 5, Mongoose 9, Zod, jsonwebtoken, google-auth-library (Google OAuth), Stripe, PDFKit, Cloudflare R2, Resend, express-rate-limit, Helmet, Pino |
 | **Database** | MongoDB |
 | **Shared styling** | CSS-variable design tokens, Barlow Condensed (display) + Outfit (body) |
 
@@ -143,8 +143,9 @@ exiting on a failed start.
 - Node.js 26+ — the runtime (Bun installs dependencies; Node runs the code)
 - A MongoDB instance (local or hosted)
 
-Each project is installed and run independently — the root `package.json` only
-holds Husky and lint-staged, and each directory keeps its own `bun.lock`.
+Each project is installed and run independently — the root `package.json`
+holds Husky, lint-staged, and the end-to-end test scripts, and each directory
+keeps its own `bun.lock`.
 
 ### 1. API
 

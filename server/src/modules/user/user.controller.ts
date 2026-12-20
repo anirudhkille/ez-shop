@@ -16,6 +16,7 @@ import {
 } from "@/utils/cookies";
 import { AppError } from "@/utils/app-error";
 import { requestSecurityContext } from "@/modules/security/security.service";
+import { safeEqualStrings } from "@/utils/timing-safe";
 import crypto from "crypto";
 
 /** The app has no cookie jar, so it also gets the refresh token in the body. */
@@ -262,12 +263,6 @@ function readOAuthRequest(req: Request) {
   };
 }
 
-function oauthStateMatches(returned: string, expected: string) {
-  const a = Buffer.from(returned);
-  const b = Buffer.from(expected);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
 export const googleCallback = asyncHandler(
   async (req: Request, res: Response) => {
     const { code, returnedState, expectedState, redirectTarget } =
@@ -283,7 +278,7 @@ export const googleCallback = asyncHandler(
 
     if (!code) return fail("no_code");
     if (!expectedState || !returnedState) return fail("missing_state");
-    if (!oauthStateMatches(returnedState, expectedState)) {
+    if (!safeEqualStrings(returnedState, expectedState)) {
       return fail("state_mismatch");
     }
 

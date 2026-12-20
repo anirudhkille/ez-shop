@@ -5,12 +5,11 @@ import { X } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 import { useProductFacets } from "../hooks/use-product";
-import { PRICE_MIN } from "../lib/constants";
 import {
   countActiveFilters,
-  defaultFilters,
   type FilterState,
   priceCeiling,
+  resetFilters,
 } from "../lib/filters";
 import { FilterSections } from "./filter-sections";
 
@@ -18,7 +17,7 @@ type FilterDrawerProps = {
   filters: FilterState;
   onApply: (filters: FilterState) => void;
   activeCount: number;
-}
+};
 
 export function FilterDrawer({
   filters,
@@ -28,7 +27,7 @@ export function FilterDrawer({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<FilterState>(filters);
   const { data: facets } = useProductFacets();
-  const [, priceMax] = priceCeiling(facets?.price.max);
+  const priceMax = priceCeiling(facets?.price.max);
   const draftActiveCount = countActiveFilters(draft, priceMax);
 
   const handleOpen = () => {
@@ -49,7 +48,7 @@ export function FilterDrawer({
       >
         Filters
         {activeCount > 0 && (
-          <span className="bg-brand-orange font-body absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white">
+          <span className="bg-brand-orange font-body text-primary-foreground absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold">
             {activeCount}
           </span>
         )}
@@ -95,16 +94,14 @@ export function FilterDrawer({
 
         <div className="border-brand-border pb-safe flex shrink-0 gap-3 border-t p-4">
           <button
-            onClick={() =>
-              setDraft({ ...defaultFilters, priceRange: [PRICE_MIN, priceMax] })
-            }
+            onClick={() => setDraft(resetFilters(priceMax))}
             className="border-brand-border font-body text-muted-foreground hover:text-foreground hover:border-brand-foreground flex-1 rounded-full border py-3 text-sm font-semibold transition-colors duration-150"
           >
             Clear All
           </button>
           <button
             onClick={handleApply}
-            className="bg-brand-orange font-body flex-2 rounded-full py-3 text-sm font-semibold text-white transition-[background-color,opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98]"
+            className="bg-brand-orange font-body text-primary-foreground flex-2 rounded-full py-3 text-sm font-semibold transition-[background-color,opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98]"
           >
             Apply Filters
             {draftActiveCount > 0 ? ` (${draftActiveCount})` : ""}

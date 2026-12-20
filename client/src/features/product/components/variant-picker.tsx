@@ -8,7 +8,7 @@ type VariantPickerProps = {
   sizes: { size: string; stock: number }[];
   onSelectColor: (idx: number) => void;
   onSelectSize: (size: string) => void;
-}
+};
 
 export function VariantPicker({
   product,
@@ -37,9 +37,9 @@ export function VariantPicker({
               onClick={() => onSelectColor(i)}
               aria-label={`Color ${v.color}`}
               aria-pressed={selectedColorIdx === i}
-              className={`h-9 w-9 rounded-full border-2 transition-colors duration-200 ${
+              className={`focus-visible:outline-brand-orange h-9 w-9 rounded-full border-2 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${
                 selectedColorIdx === i
-                  ? "border-brand-orange scale-110"
+                  ? "border-brand-orange"
                   : "border-brand-border"
               }`}
               style={{ backgroundColor: v.colorCode }}

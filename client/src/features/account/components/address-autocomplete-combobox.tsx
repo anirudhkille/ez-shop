@@ -6,15 +6,13 @@ import { Loader2, MapPin } from "lucide-react";
 import { Input } from "@/shared/components/ui/input";
 import { cn } from "@/shared/lib/utils";
 
+import type {
+  TMapboxSuggestion,
+  TResolvedAddress,
+} from "../api/mapbox-geocode";
 import { useAddressAutocomplete } from "../hooks/use-address-autocomplete";
 
-export type TResolvedAddressFields = {
-  addressLine1: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
-};
+export type TResolvedAddressFields = TResolvedAddress;
 
 type AddressAutocompleteComboboxProps = {
   id: string;
@@ -36,7 +34,7 @@ function SuggestionList({
   onSelect,
 }: {
   listboxId: string;
-  suggestions: ReturnType<typeof useAddressAutocomplete>["suggestions"];
+  suggestions: TMapboxSuggestion[];
   activeIndex: number;
   setActiveIndex: (index: number) => void;
   onSelect: (index: number) => void;
@@ -107,7 +105,7 @@ function handleComboboxKeyDown(
     onSelect,
   }: {
     showSuggestions: boolean;
-    suggestions: ReturnType<typeof useAddressAutocomplete>["suggestions"];
+    suggestions: TMapboxSuggestion[];
     activeIndex: number;
     setActiveIndex: (index: number) => void;
     setIsOpen: (open: boolean) => void;

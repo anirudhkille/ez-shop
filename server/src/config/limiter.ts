@@ -15,35 +15,19 @@ const e2eBypassEnabled =
 
 const rateLimitDisabled = process.env.DISABLE_RATE_LIMIT === "true";
 
-const configuredApiMax = Number(process.env.RATE_LIMIT_MAX);
-const apiMax =
-  Number.isFinite(configuredApiMax) && configuredApiMax > 0
-    ? configuredApiMax
-    : 1000;
+const envPositiveNumber = (value: string | undefined, fallback: number) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+};
 
-const configuredAuthMax = Number(process.env.AUTH_RATE_LIMIT_MAX);
-const authMax =
-  Number.isFinite(configuredAuthMax) && configuredAuthMax > 0
-    ? configuredAuthMax
-    : 10;
-
-const configuredAdminAuthMax = Number(process.env.ADMIN_AUTH_RATE_LIMIT_MAX);
-const adminAuthMax =
-  Number.isFinite(configuredAdminAuthMax) && configuredAdminAuthMax > 0
-    ? configuredAdminAuthMax
-    : 5;
-
-const configuredMapboxMax = Number(process.env.MAPBOX_RATE_LIMIT_MAX);
-const mapboxMax =
-  Number.isFinite(configuredMapboxMax) && configuredMapboxMax > 0
-    ? configuredMapboxMax
-    : 60;
-
-const configuredAiMax = Number(process.env.AI_RATE_LIMIT_MAX);
-const aiMax =
-  Number.isFinite(configuredAiMax) && configuredAiMax > 0
-    ? configuredAiMax
-    : 20;
+const apiMax = envPositiveNumber(process.env.RATE_LIMIT_MAX, 1000);
+const authMax = envPositiveNumber(process.env.AUTH_RATE_LIMIT_MAX, 10);
+const adminAuthMax = envPositiveNumber(
+  process.env.ADMIN_AUTH_RATE_LIMIT_MAX,
+  5,
+);
+const mapboxMax = envPositiveNumber(process.env.MAPBOX_RATE_LIMIT_MAX, 60);
+const aiMax = envPositiveNumber(process.env.AI_RATE_LIMIT_MAX, 20);
 
 const skipForTestOrDisabled = (req: Request) =>
   process.env.NODE_ENV === "test" ||

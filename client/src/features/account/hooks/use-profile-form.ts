@@ -20,7 +20,7 @@ const profileSchema = z.object({
     .max(20, "Phone number is too long"),
 });
 
-export type ProfileValues = z.infer<typeof profileSchema>;
+type ProfileValues = z.infer<typeof profileSchema>;
 
 export const useProfileGreeting = () => {
   const { name } = useUserStore();

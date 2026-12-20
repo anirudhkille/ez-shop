@@ -61,7 +61,6 @@ test('cart add -> update quantity -> remove is reflected on the cart page', asyn
 
   const { product, size } = await firstSellable(api);
 
-  // Add to cart
   const addRes = await api.post('/cart', {
     productId: product._id,
     ...(size ? { size } : {}),
@@ -79,7 +78,6 @@ test('cart add -> update quantity -> remove is reflected on the cart page', asyn
   // At quantity 1 the per-unit price hint is hidden.
   await expect(page.getByText(/each$/)).toBeHidden();
 
-  // Update quantity to 2
   const cartRes = await api.get('/cart');
   const cartBody = await ApiClient.json(cartRes);
   const items = Array.isArray(cartBody)
@@ -100,7 +98,6 @@ test('cart add -> update quantity -> remove is reflected on the cart page', asyn
   // Quantity above 1 renders the per-unit price hint again.
   await expect(page.getByText(/each$/)).toBeVisible({ timeout: 5_000 });
 
-  // Remove the item again
   const removeRes = await api.delete(`/cart/${cartItemId}`);
   expect(removeRes.ok(), `DELETE /api/cart failed: ${await removeRes.text()}`).toBeTruthy();
 

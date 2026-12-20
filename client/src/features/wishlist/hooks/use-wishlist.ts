@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { useUserStore } from "@/features/auth";
+import { getErrorMessage } from "@/shared/lib/api-error";
 
 import {
   getWishlistDetails,
@@ -24,7 +25,7 @@ export const useWishlists = () => {
 
 type WishlistData = {
   products?: string[];
-}
+};
 
 export const useToggleWishlist = () => {
   const { token } = useUserStore();
@@ -32,10 +33,7 @@ export const useToggleWishlist = () => {
 
   return useMutation({
     mutationFn: (productId: string) => {
-      if (!token) {
-        toast.error("Login to save wishlist");
-        throw new Error("Not authenticated");
-      }
+      if (!token) throw new Error("Not authenticated");
       return toggleWishlist(productId);
     },
 
@@ -67,15 +65,15 @@ export const useToggleWishlist = () => {
       return { prev };
     },
 
-    onError: (_err, _vars, context) => {
+    onError: (err, _vars, context) => {
       if (context?.prev) {
         queryClient.setQueryData(["wishlist"], context.prev);
       }
-      toast.error("Something went wrong");
+      toast.error(getErrorMessage(err, "Something went wrong"));
     },
 
     onSuccess: (res) => {
-      toast.success(res.message);
+      toast.success(res.message || "Wishlist updated");
     },
 
     onSettled: () => {
@@ -85,11 +83,13 @@ export const useToggleWishlist = () => {
 };
 
 export const useWishlistDetails = () => {
+  const { token } = useUserStore();
   return useQuery({
     queryFn: getWishlistDetails,
     queryKey: ["wishlist", "details"],
     select: (res) => res.data,
     staleTime: Infinity,
     gcTime: 1000 * 60 * 60,
+    enabled: !!token,
   });
 };

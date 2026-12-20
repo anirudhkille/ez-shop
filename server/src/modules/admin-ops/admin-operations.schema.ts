@@ -84,5 +84,3 @@ export const auditLogQuerySchema = paginationQuerySchema
       });
     }
   });
-
-export type AuditLogQuery = z.infer<typeof auditLogQuerySchema>;

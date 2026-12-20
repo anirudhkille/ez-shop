@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 
-import { useCategorys } from "@/features/category";
+import { useCategories } from "@/features/category";
+import type { TCategory } from "@/features/category";
 import { cn } from "@/shared/lib/utils";
 
 import { useProductFacets } from "../hooks/use-product";
@@ -9,7 +10,7 @@ import { PRICE_MIN, PRICE_STEP } from "../lib/constants";
 import { type FilterState, priceCeiling, toggleInList } from "../lib/filters";
 import { FilterSection } from "./filter-section";
 
-export type FilterVariant = "drawer" | "sidebar";
+type FilterVariant = "drawer" | "sidebar";
 
 const STAR_POSITIONS = [0, 1, 2, 3, 4];
 
@@ -17,10 +18,14 @@ type SectionProps = {
   filters: FilterState;
   onChange: (filters: FilterState) => void;
   variant: FilterVariant;
-}
+};
 
-function CategoryFilter({ filters, onChange, variant }: SectionProps) {
-  const { data: categories } = useCategorys();
+function CategoryFilter({
+  filters,
+  onChange,
+  variant,
+  categories,
+}: SectionProps & { categories?: TCategory[] }) {
   const isDrawer = variant === "drawer";
 
   return (
@@ -57,10 +62,12 @@ function CategoryFilter({ filters, onChange, variant }: SectionProps) {
   );
 }
 
-function PriceRangeFilter({ filters, onChange, variant }: SectionProps) {
-  const { data: facets } = useProductFacets(buildFacetParams(filters));
-  const [, priceMax] = priceCeiling(facets?.price.max);
-
+function PriceRangeFilter({
+  filters,
+  onChange,
+  variant,
+  priceMax,
+}: SectionProps & { priceMax: number }) {
   return (
     <FilterSection
       title="Price Range"
@@ -100,10 +107,13 @@ function PriceRangeFilter({ filters, onChange, variant }: SectionProps) {
   );
 }
 
-function SizeFilter({ filters, onChange, variant }: SectionProps) {
+function SizeFilter({
+  filters,
+  onChange,
+  variant,
+  sizes,
+}: SectionProps & { sizes: string[] }) {
   const isDrawer = variant === "drawer";
-  const { data: facets } = useProductFacets(buildFacetParams(filters));
-  const sizes = facets?.sizes ?? [];
 
   if (sizes.length === 0) return null;
 
@@ -145,10 +155,13 @@ function SizeFilter({ filters, onChange, variant }: SectionProps) {
   );
 }
 
-function ColorFilter({ filters, onChange, variant }: SectionProps) {
+function ColorFilter({
+  filters,
+  onChange,
+  variant,
+  colors,
+}: SectionProps & { colors: { label: string; hex: string }[] }) {
   const isDrawer = variant === "drawer";
-  const { data: facets } = useProductFacets(buildFacetParams(filters));
-  const colors = facets?.colors ?? [];
 
   if (colors.length === 0) return null;
 
@@ -184,9 +197,7 @@ function ColorFilter({ filters, onChange, variant }: SectionProps) {
                     ? "h-9 w-9 rounded-full border-2 transition-colors duration-150"
                     : "h-7 w-7 rounded-full border-2 transition-colors duration-150",
                   active
-                    ? isDrawer
-                      ? "border-brand-orange ring-foreground ring-offset-background ring-2 ring-offset-2"
-                      : "border-brand-orange ring-foreground ring-offset-background ring-2 ring-offset-2"
+                    ? "border-brand-orange ring-foreground ring-offset-background ring-2 ring-offset-2"
                     : isDrawer
                       ? "border-brand-border"
                       : "border-brand-border group-hover:border-brand-orange/50"
@@ -209,10 +220,13 @@ function ColorFilter({ filters, onChange, variant }: SectionProps) {
   );
 }
 
-function RatingFilter({ filters, onChange, variant }: SectionProps) {
+function RatingFilter({
+  filters,
+  onChange,
+  variant,
+  ratings,
+}: SectionProps & { ratings: number[] }) {
   const isDrawer = variant === "drawer";
-  const { data: facets } = useProductFacets(buildFacetParams(filters));
-  const ratings = facets?.ratings ?? [];
 
   if (ratings.length === 0) return null;
 
@@ -265,21 +279,42 @@ function RatingFilter({ filters, onChange, variant }: SectionProps) {
 }
 
 export function FilterSections({ filters, onChange, variant }: SectionProps) {
+  const { data: categories } = useCategories();
+  const { data: facets } = useProductFacets(buildFacetParams(filters));
+  const priceMax = priceCeiling(facets?.price.max);
+
   return (
     <>
-      <CategoryFilter filters={filters} onChange={onChange} variant={variant} />
+      <CategoryFilter
+        filters={filters}
+        onChange={onChange}
+        variant={variant}
+        categories={categories}
+      />
       <PriceRangeFilter
         filters={filters}
         onChange={onChange}
         variant={variant}
+        priceMax={priceMax}
       />
-      <SizeFilter filters={filters} onChange={onChange} variant={variant} />
-      <ColorFilter filters={filters} onChange={onChange} variant={variant} />
+      <SizeFilter
+        filters={filters}
+        onChange={onChange}
+        variant={variant}
+        sizes={facets?.sizes ?? []}
+      />
+      <ColorFilter
+        filters={filters}
+        onChange={onChange}
+        variant={variant}
+        colors={facets?.colors ?? []}
+      />
       <RatingFilter
         filters={filters}
         onChange={onChange}
         variant={variant}
-      />{" "}
+        ratings={facets?.ratings ?? []}
+      />
     </>
   );
 }

@@ -55,26 +55,24 @@ const fallbackMeta = {
   className: "border-brand-border bg-muted/40 text-muted-foreground",
 };
 
+function Pill({ label, className }: { label: string; className: string }) {
+  return (
+    <span
+      className={`font-body inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold ${className}`}
+    >
+      {label}
+    </span>
+  );
+}
+
 export function ReturnStatusPill({ status }: { status: TReturnStatus }) {
   const meta = STATUS_META[status] ?? fallbackMeta;
 
-  return (
-    <span
-      className={`font-body inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold ${meta.className}`}
-    >
-      {meta.label}
-    </span>
-  );
+  return <Pill label={meta.label} className={meta.className} />;
 }
 
 export function RefundStatusPill({ status }: { status: TReturnRefundStatus }) {
   const meta = REFUND_STATUS_META[status] ?? fallbackMeta;
 
-  return (
-    <span
-      className={`font-body inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-[10px] font-semibold ${meta.className}`}
-    >
-      {meta.label}
-    </span>
-  );
+  return <Pill label={meta.label} className={meta.className} />;
 }

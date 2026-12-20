@@ -5,13 +5,11 @@ import { type Control, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
 
 import { Check, Eye, EyeOff, Lock, ShieldCheck, X } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
 import { FormInputWithIcon, FormLabel } from "@/shared/components/ui/form";
-import { getErrorMessage } from "@/shared/lib/api-error";
 
 import { useUpdatePassword } from "../hooks/use-user";
 
@@ -131,11 +129,7 @@ export function UpdatePasswordForm() {
       },
       {
         onSuccess: () => {
-          toast.success("Password updated");
           form.reset();
-        },
-        onError: (error) => {
-          toast.error(getErrorMessage(error, "Could not update your password"));
         },
       }
     );

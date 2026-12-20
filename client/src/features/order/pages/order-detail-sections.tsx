@@ -10,6 +10,10 @@ import { OrderStatusPill } from "../components/order-line-items";
 import type { useOrderDetail } from "../hooks/use-order";
 import { isAwaitingPayment } from "../lib/order-status";
 
+type TOrderDetailData = NonNullable<
+  ReturnType<typeof useOrderDetail>["data"]
+>["data"];
+
 const DELIVERY_LABELS: Record<string, string> = {
   standard: "Standard",
   express: "Express",
@@ -77,7 +81,7 @@ export function OrderHeader({
   onDownload,
   returnAction,
 }: {
-  order: NonNullable<ReturnType<typeof useOrderDetail>["data"]>["data"];
+  order: TOrderDetailData;
   orderId: string;
   downloading: boolean;
   onDownload: (id: string) => void;
@@ -119,24 +123,20 @@ export function OrderHeader({
           className="border-brand-border text-muted-foreground hover:border-brand-orange/50 hover:text-brand-orange font-body inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-colors disabled:opacity-60"
         >
           <Download size={14} aria-hidden />
-          {downloading ? "Preparingâ€¦" : "Invoice"}
+          {downloading ? "Preparing…" : "Invoice"}
         </button>
       </div>
     </div>
   );
 }
 
-export function OrderMetaTiles({
-  order,
-}: {
-  order: NonNullable<ReturnType<typeof useOrderDetail>["data"]>["data"];
-}) {
+export function OrderMetaTiles({ order }: { order: TOrderDetailData }) {
   const delivery =
     DELIVERY_LABELS[order.deliveryMethod ?? ""] ??
     order.deliveryMethod ??
     "Standard";
   const payment =
-    PAYMENT_LABELS[order.paymentType ?? ""] ?? order.paymentType ?? "â€”";
+    PAYMENT_LABELS[order.paymentType ?? ""] ?? order.paymentType ?? "—";
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -145,7 +145,7 @@ export function OrderMetaTiles({
       <MetaTile
         icon={CreditCard}
         label="Payment status"
-        value={order.paymentStatus ?? "â€”"}
+        value={order.paymentStatus ?? "—"}
       />
     </div>
   );
@@ -154,9 +154,7 @@ export function OrderMetaTiles({
 export function AddressSection({
   address,
 }: {
-  address: NonNullable<
-    ReturnType<typeof useOrderDetail>["data"]
-  >["data"]["address"];
+  address: TOrderDetailData["address"];
 }) {
   return (
     <section className="bg-card border-brand-border rounded-2xl border p-5">
@@ -195,7 +193,7 @@ export function PaymentSummary({
   order,
   deliveryCharge,
 }: {
-  order: NonNullable<ReturnType<typeof useOrderDetail>["data"]>["data"];
+  order: TOrderDetailData;
   deliveryCharge: number;
 }) {
   return (

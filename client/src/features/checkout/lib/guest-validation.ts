@@ -1,4 +1,4 @@
-import z from "zod";
+import { z } from "zod";
 
 import {
   NAME_PATTERN,
@@ -10,7 +10,7 @@ import type { GuestDetails } from "../types";
 
 const required = (message: string) => z.string().trim().min(1, message);
 
-export const guestContactSchema = z.object({
+const guestContactSchema = z.object({
   name: required("Enter your full name")
     .regex(NAME_PATTERN, "Name can only contain letters")
     .max(80, "Name is too long"),
@@ -24,7 +24,7 @@ export const guestContactSchema = z.object({
     .min(6, "Enter a valid phone number"),
 });
 
-export const guestAddressSchema = z.object({
+const guestAddressSchema = z.object({
   addressLine1: required("Enter your address"),
   addressLine2: z.string().optional(),
   city: required("Enter your city"),
@@ -35,19 +35,15 @@ export const guestAddressSchema = z.object({
   country: required("Enter your country"),
 });
 
-const contactIssues = (guest: GuestDetails) =>
-  guestContactSchema.safeParse(guest);
-
-const addressIssues = (guest: GuestDetails) =>
-  guestAddressSchema.safeParse(guest);
-
 /** Messages keyed by field, for inline display under each input. */
 export const guestErrors = (
   guest: GuestDetails,
   section: "contact" | "address"
 ): Partial<Record<keyof GuestDetails, string>> => {
   const result =
-    section === "contact" ? contactIssues(guest) : addressIssues(guest);
+    section === "contact"
+      ? guestContactSchema.safeParse(guest)
+      : guestAddressSchema.safeParse(guest);
 
   if (result.success) return {};
 
@@ -61,7 +57,7 @@ export const guestErrors = (
 };
 
 export const isGuestContactValid = (guest: GuestDetails): boolean =>
-  contactIssues(guest).success;
+  guestContactSchema.safeParse(guest).success;
 
 export const isGuestAddressValid = (guest: GuestDetails): boolean =>
-  addressIssues(guest).success;
+  guestAddressSchema.safeParse(guest).success;

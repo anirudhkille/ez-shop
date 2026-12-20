@@ -1,5 +1,3 @@
-import React from "react";
-
 import { serverFetch } from "@/lib/server-api";
 
 import { Separator } from "@/components/ui/separator";
@@ -39,6 +37,9 @@ export default async function Page({ searchParams }: PageProps) {
   const data = await serverFetch(`/api/user?${query.toString()}`, {
     cache: "no-store",
   });
+  if (!data.ok) {
+    return <div>Could not load users</div>;
+  }
   const posts: IPaginatedResponse<IUser> = await data.json();
 
   return (

@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test';
 import {
   API_BASE,
   E2E_PASSWORD,
-  loginUser,
   loginAdmin,
 } from '../helpers/auth';
 import { seedUser, seedAdmin, closeSeedDb } from '../helpers/seed';

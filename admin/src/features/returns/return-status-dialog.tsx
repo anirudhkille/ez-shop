@@ -137,16 +137,20 @@ export function ReturnStatusDialog({
       items: request.items,
       restock,
     });
-    const result = await updateReturnStatus(request._id, payload);
+    try {
+      const result = await updateReturnStatus(request._id, payload);
 
-    if (result.success) {
-      toast.success(result.message || config.successMessage);
-      onOpenChange(false);
-      onSuccess();
-      return;
+      if (result.success) {
+        toast.success(result.message || config.successMessage);
+        onOpenChange(false);
+        onSuccess();
+        return;
+      }
+
+      setError(describeReturnError(result.code, result.message));
+    } catch {
+      setError("Unable to reach the server. Please try again.");
     }
-
-    setError(describeReturnError(result.code, result.message));
   };
 
   if (!action || !config) return null;

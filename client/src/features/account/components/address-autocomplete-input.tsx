@@ -21,7 +21,7 @@ type AddressAutocompleteInputProps<T extends FieldValues> = {
   onSelectAddress: (address: TResolvedAddressFields) => void;
 };
 
-function AddressAutocompleteInput<T extends FieldValues>({
+export function AddressAutocompleteInput<T extends FieldValues>({
   name,
   control,
   label,
@@ -33,34 +33,31 @@ function AddressAutocompleteInput<T extends FieldValues>({
     <Controller
       control={control}
       name={name}
-      render={({ field, fieldState }) => (
-        <Field data-invalid={fieldState.invalid}>
-          {label && <FieldLabel htmlFor={name}>{label}</FieldLabel>}
+      render={({ field, fieldState }) => {
+        const errorId = `${String(name)}-error`;
 
-          <AddressAutocompleteCombobox
-            id={name}
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            invalid={fieldState.invalid}
-            describedBy={
-              fieldState.invalid ? `${String(name)}-error` : undefined
-            }
-            placeholder={placeholder}
-            className={className}
-            onSelectAddress={onSelectAddress}
-          />
+        return (
+          <Field data-invalid={fieldState.invalid}>
+            {label && <FieldLabel htmlFor={name}>{label}</FieldLabel>}
 
-          {fieldState.invalid && (
-            <FieldError
-              id={`${String(name)}-error`}
-              errors={[fieldState.error]}
+            <AddressAutocompleteCombobox
+              id={name}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              invalid={fieldState.invalid}
+              describedBy={fieldState.invalid ? errorId : undefined}
+              placeholder={placeholder}
+              className={className}
+              onSelectAddress={onSelectAddress}
             />
-          )}
-        </Field>
-      )}
+
+            {fieldState.invalid && (
+              <FieldError id={errorId} errors={[fieldState.error]} />
+            )}
+          </Field>
+        );
+      }}
     />
   );
 }
-
-export { AddressAutocompleteInput };

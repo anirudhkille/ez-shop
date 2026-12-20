@@ -5,7 +5,7 @@ import type { FilterChip } from "../hooks/use-product-filters";
 type ActiveFilterChipsProps = {
   chips: FilterChip[];
   onClearAll: () => void;
-}
+};
 
 export function ActiveFilterChips({
   chips,
@@ -24,7 +24,7 @@ export function ActiveFilterChips({
           <button
             onClick={chip.remove}
             aria-label={`Remove ${chip.label} filter`}
-            className="transition-colors hover:text-white"
+            className="hover:text-primary-foreground transition-colors"
           >
             <X size={11} />
           </button>

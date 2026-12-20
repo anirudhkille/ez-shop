@@ -19,6 +19,10 @@ todo.md
 # Local planning docs (keep off GitHub)
 docs/superpowers/
 
+# Local agent and analysis artifacts
+admin/AGENTS.md
+graphify-out/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

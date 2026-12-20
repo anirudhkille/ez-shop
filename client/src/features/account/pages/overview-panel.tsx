@@ -6,6 +6,7 @@ import { PanelHeader } from "@/shared/components/panel-header";
 import { PanelCard } from "../components/panel";
 import { ProfileCard } from "../components/profile-form";
 import { useProfileGreeting } from "../hooks/use-profile-form";
+import { profileViewPath } from "../types";
 
 export default function OverviewPanel() {
   const { firstName } = useProfileGreeting();
@@ -25,7 +26,7 @@ export default function OverviewPanel() {
           title="Recent orders"
           action={
             <Link
-              to="/account/orders"
+              to={profileViewPath("orders")}
               className="font-body text-brand-orange hover:text-brand-orange/80 text-xs font-semibold"
             >
               View all →

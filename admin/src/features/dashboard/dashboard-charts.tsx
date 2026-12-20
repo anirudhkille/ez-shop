@@ -27,7 +27,7 @@ import {
   type TrendPoint,
 } from "@/features/dashboard/dashboard-chart-utils";
 
-import type { IOrder, IProduct } from "@/types";
+import type { IOrder } from "@/types";
 
 function RevenueTrendCard({ data }: { data: TrendPoint[] }) {
   return (
@@ -41,7 +41,6 @@ function RevenueTrendCard({ data }: { data: TrendPoint[] }) {
             data={data}
             margin={{ left: 0, right: 16, top: 8, bottom: 0 }}
           >
-            <defs />
             <CartesianGrid
               strokeDasharray="3 3"
               vertical={false}
@@ -192,7 +191,6 @@ export function DashboardCharts({
   totalProducts = 0,
 }: {
   orders: IOrder[];
-  products: IProduct[];
   totalProducts?: number;
 }) {
   const data = React.useMemo(() => groupByDate(orders), [orders]);

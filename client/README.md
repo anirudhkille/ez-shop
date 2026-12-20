@@ -1,16 +1,14 @@
-# React + TypeScript + Vite
+# EZ Shop Storefront
 
-This template provides a minimal setup to get React working in Vite with HMR and oxlint.
+React + TypeScript storefront for EZ Shop, built with Vite and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `bun run dev` — start the Vite dev server
+- `bun run build` — type-check and build for production
+- `bun run typecheck` — run the TypeScript compiler
+- `bun run lint` — lint with oxlint
+- `bun run preview` — preview the production build
+- `bun run format` — format with Prettier
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Linting
-
-Lint configuration lives in `.oxlintrc.json`. Run `bun run lint` to check the project.
+See the root `README.md` for full project setup and environment details.

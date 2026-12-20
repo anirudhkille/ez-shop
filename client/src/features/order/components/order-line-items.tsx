@@ -88,10 +88,10 @@ const LineItem: FC<{ item: TOrderProduct; reviewable: boolean }> = ({
   );
 };
 
-export type OrderLineItemsProps = {
+type OrderLineItemsProps = {
   items?: TOrderProduct[];
   orderStatus?: string;
-}
+};
 
 /** Shared by the account orders list and the order detail page. */
 export const OrderLineItems: FC<OrderLineItemsProps> = ({

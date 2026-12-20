@@ -1,15 +1,13 @@
 import { axiosInstance } from "@/shared/lib/axios-instance";
 
 export const toggleWishlist = async (productId: string) => {
-  const res = await axiosInstance.post("/wishlist/toggle", {
-    productId: productId,
-  });
+  const res = await axiosInstance.post("/wishlist/toggle", { productId });
 
   return res.data;
 };
 
 export const getWishlists = async () => {
-  const res = await axiosInstance.get(`/wishlist`);
+  const res = await axiosInstance.get("/wishlist");
   return res.data;
 };
 

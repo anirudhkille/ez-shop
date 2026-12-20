@@ -5,7 +5,7 @@ export function CheckoutHero() {
         Secure Checkout
       </span>
       <h1 className="font-display text-foreground mt-2 text-5xl font-black uppercase lg:text-6xl">
-        Complete Your <span className="text-gradient-orange">Order</span>
+        Complete Your Order
       </h1>
       <p className="font-body text-muted-foreground mt-3 max-w-2xl text-sm leading-6 sm:text-base">
         Review your delivery details, choose a payment option, and finish your

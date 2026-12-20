@@ -115,35 +115,7 @@ export const useAddToCart = () => {
       return addToCart(payload);
     },
 
-    onMutate: async () => {
-      if (!token) return;
-      await queryClient.cancelQueries({ queryKey: ["cart"] });
-
-      const previousCart = queryClient.getQueryData(["cart"]);
-
-      queryClient.setQueryData(
-        ["cart"],
-        (old: { data: { products: unknown[] } } | undefined) => {
-          if (!old) return old;
-          return {
-            ...old,
-            data: {
-              ...old.data,
-              products: [...old.data.products],
-            },
-          };
-        }
-      );
-
-      return { previousCart };
-    },
-
-    onError: (_, __, context) => {
-      if (!token) {
-        toast.error("Failed to add to cart");
-        return;
-      }
-      queryClient.setQueryData(["cart"], context?.previousCart);
+    onError: () => {
       toast.error("Failed to add to cart");
     },
 

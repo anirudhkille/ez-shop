@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import {
   formatCurrency,
+  getReturnItemName,
   RETURN_CONDITION_LABELS,
   RETURN_ITEM_RESTOCK_LABELS,
   RETURN_REASON_LABELS,
@@ -19,15 +20,6 @@ function itemImage(item: IReturnItem) {
   }
 
   return undefined;
-}
-
-function itemName(item: IReturnItem) {
-  if (item.productName) return item.productName;
-  if (item.product && typeof item.product === "object") {
-    return item.product.name || "Product";
-  }
-
-  return "Product";
 }
 
 function variantLabel(item: IReturnItem) {
@@ -77,7 +69,7 @@ function ReturnItemRow({ item }: { item: IReturnItem }) {
         {src ? (
           <Image
             src={src}
-            alt={itemName(item)}
+            alt={getReturnItemName(item)}
             width={64}
             height={64}
             className="h-16 w-16 shrink-0 rounded-none border border-border object-cover"
@@ -89,7 +81,7 @@ function ReturnItemRow({ item }: { item: IReturnItem }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <p className="font-medium">{itemName(item)}</p>
+              <p className="font-medium">{getReturnItemName(item)}</p>
               {variantLabel(item) ? (
                 <p className="text-xs text-muted-foreground">
                   {variantLabel(item)}
