@@ -67,7 +67,7 @@ export const useReturnPhotoDrafts = () => {
     const slots = RETURN_PHOTO_LIMIT - photos.length;
 
     if (slots <= 0) {
-      setPhotoError("You can attach up to 3 photos.");
+      setPhotoError(`You can attach up to ${RETURN_PHOTO_LIMIT} photos.`);
       return;
     }
 
@@ -88,7 +88,7 @@ export const useReturnPhotoDrafts = () => {
     });
 
     if (files.length > slots) {
-      setPhotoError("You can attach up to 3 photos.");
+      setPhotoError(`You can attach up to ${RETURN_PHOTO_LIMIT} photos.`);
     }
   };
 

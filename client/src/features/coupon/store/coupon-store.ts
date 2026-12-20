@@ -4,10 +4,8 @@ import type { TCouponQuote } from "../api/coupon";
 
 type CouponState = {
   quote: TCouponQuote | null;
-  /** Subtotal the quote was priced against, used to detect a stale discount. */
-  quotedSubtotal: number;
 
-  setQuote: (quote: TCouponQuote, subtotal: number) => void;
+  setQuote: (quote: TCouponQuote) => void;
   clear: () => void;
 };
 
@@ -20,8 +18,7 @@ type CouponState = {
  */
 export const useCouponStore = create<CouponState>()((set) => ({
   quote: null,
-  quotedSubtotal: 0,
 
-  setQuote: (quote, subtotal) => set({ quote, quotedSubtotal: subtotal }),
-  clear: () => set({ quote: null, quotedSubtotal: 0 }),
+  setQuote: (quote) => set({ quote }),
+  clear: () => set({ quote: null }),
 }));

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   getMapboxSessionToken,
+  MIN_QUERY_LENGTH,
   retrieveAddress,
   suggestAddresses,
   type TMapboxSuggestion,
@@ -9,7 +10,6 @@ import {
 } from "../api/mapbox-geocode";
 
 const DEBOUNCE_MS = 250;
-const MIN_QUERY_LENGTH = 3;
 
 type UseAddressAutocomplete = {
   suggestions: TMapboxSuggestion[];
@@ -22,7 +22,6 @@ type UseAddressAutocomplete = {
   resolveSuggestion: (
     suggestion: TMapboxSuggestion
   ) => Promise<TResolvedAddress>;
-  reset: () => void;
 };
 
 export const useAddressAutocomplete = (
@@ -37,18 +36,6 @@ export const useAddressAutocomplete = (
   const sessionTokenRef = useRef<string>(getMapboxSessionToken());
   const requestIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
-
-  const reset = () => {
-    requestIdRef.current += 1;
-    abortRef.current?.abort();
-    abortRef.current = null;
-    sessionTokenRef.current = getMapboxSessionToken();
-    setSuggestions([]);
-    setActiveIndex(-1);
-    setIsOpen(false);
-    setIsSearching(false);
-    setIsResolving(false);
-  };
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -122,6 +109,5 @@ export const useAddressAutocomplete = (
     isOpen,
     setIsOpen,
     resolveSuggestion,
-    reset,
   };
 };

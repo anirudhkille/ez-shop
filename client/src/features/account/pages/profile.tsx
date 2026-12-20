@@ -217,7 +217,6 @@ export default function Profile() {
     <div className="pt-24 pb-20">
       <div className="mx-auto max-w-300 px-5 sm:px-10">
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-[272px_1fr]">
-          {/* Side rail */}
           <ProfileSidebar
             displayName={displayName}
             email={profile?.email || email}
@@ -229,7 +228,6 @@ export default function Profile() {
             onLogout={handleLogout}
           />
 
-          {/* Route-driven panel */}
           <div className="animate-fade-in-up min-w-0">
             <Outlet />
           </div>

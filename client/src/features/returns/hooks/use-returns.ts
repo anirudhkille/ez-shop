@@ -13,11 +13,7 @@ import {
   getMyReturn,
   getMyReturns,
 } from "../api/returns";
-import type {
-  TCreateReturnPayload,
-  TReturnStatus,
-  TReturnSummary,
-} from "../types";
+import type { TReturnStatus, TReturnSummary } from "../types";
 
 const RETURNS_KEY = "returns";
 
@@ -57,7 +53,7 @@ export const useCreateReturn = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: TCreateReturnPayload) => createReturn(payload),
+    mutationFn: createReturn,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [RETURNS_KEY] });
     },
@@ -68,7 +64,7 @@ export const useCancelReturn = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => cancelMyReturn(id),
+    mutationFn: cancelMyReturn,
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: [RETURNS_KEY] });
       queryClient.invalidateQueries({ queryKey: [RETURNS_KEY, "detail", id] });

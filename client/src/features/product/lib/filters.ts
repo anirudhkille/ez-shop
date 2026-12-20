@@ -6,7 +6,7 @@ export type FilterState = {
   sizes: string[];
   colors: string[];
   minRating: number;
-}
+};
 
 export const defaultFilters: FilterState = {
   categories: [],
@@ -21,14 +21,16 @@ export const toggleInList = <T>(list: T[], value: T): T[] =>
     ? list.filter((item) => item !== value)
     : [...list, value];
 
-export const priceCeiling = (max?: number): [number, number] => {
-  if (!max || max <= 0) return [PRICE_MIN, PRICE_MAX];
+export const priceCeiling = (max?: number): number => {
+  if (!max || max <= 0) return PRICE_MAX;
 
-  return [
-    PRICE_MIN,
-    Math.max(PRICE_STEP, Math.ceil(max / PRICE_STEP) * PRICE_STEP),
-  ];
+  return Math.max(PRICE_STEP, Math.ceil(max / PRICE_STEP) * PRICE_STEP);
 };
+
+export const resetFilters = (priceMax: number): FilterState => ({
+  ...defaultFilters,
+  priceRange: [PRICE_MIN, priceMax],
+});
 
 export const isPriceNarrowed = (filters: FilterState, max: number) =>
   filters.priceRange[0] > PRICE_MIN || filters.priceRange[1] < max;

@@ -38,7 +38,7 @@ export type TOrderSummary = {
 };
 
 /** Mirrors `IOrder.address` — the address is denormalised onto the order. */
-export type TOrderAddress = {
+type TOrderAddress = {
   name: string;
   addressLine1: string;
   addressLine2?: string;

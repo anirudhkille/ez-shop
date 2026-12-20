@@ -32,7 +32,7 @@ export const usePostAddress = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (formData: TAddress) => postAddress(formData),
+    mutationFn: postAddress,
     onSuccess: () => {
       toast.success("Address created successfully");
       queryClient.invalidateQueries({ queryKey: ["address"] });
@@ -62,7 +62,7 @@ export const useUpdateAddress = () => {
     },
     onError: (error) => {
       toast.error(
-        getErrorMessage(error, "An error occurred while updated address")
+        getErrorMessage(error, "An error occurred while updating address")
       );
     },
   });
@@ -72,13 +72,13 @@ export const useDeleteAddress = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => deleteAddress(id),
+    mutationFn: deleteAddress,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["address"] });
       toast.success("Address deleted successfully");
     },
     onError: (error) => {
-      console.error("Delete failed", error);
+      toast.error(getErrorMessage(error, "Failed to delete address"));
     },
   });
 };

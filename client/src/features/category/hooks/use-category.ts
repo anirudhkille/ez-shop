@@ -1,10 +1,10 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
-import { getCategorys } from "../api/category";
+import { getCategories } from "../api/category";
 
-export const useCategorys = () => {
+export const useCategories = () => {
   return useQuery({
-    queryFn: getCategorys,
+    queryFn: getCategories,
     queryKey: ["category"],
     placeholderData: keepPreviousData,
     select: (res) => res.data,

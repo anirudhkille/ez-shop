@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 
-import { Sparkles } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 
 type AssistantLauncherProps = {
   open: boolean;
@@ -27,7 +27,7 @@ export function AssistantLauncher({
       aria-controls={panelId}
       className="bg-brand-orange text-primary-foreground hover:bg-brand-orange-glow fixed right-5 bottom-5 z-40 flex size-14 items-center justify-center rounded-full transition-[background-color,opacity] duration-200 active:opacity-60"
     >
-      <Sparkles size={22} aria-hidden="true" />
+      <MessageCircle size={22} aria-hidden="true" />
     </button>
   );
 }

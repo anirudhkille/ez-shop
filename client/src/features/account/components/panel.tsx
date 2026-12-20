@@ -1,6 +1,5 @@
 import type { FC, ReactNode } from "react";
 
-/** Matches the `.card` surface from the reference. */
 export const PanelCard: FC<{
   title?: string;
   action?: ReactNode;

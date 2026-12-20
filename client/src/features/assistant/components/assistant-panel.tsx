@@ -6,9 +6,12 @@ import {
   useState,
 } from "react";
 
-import { ArrowUp, Sparkles, Square, Trash2, X } from "lucide-react";
+import { ArrowUp, MessageCircle, Square, Trash2, X } from "lucide-react";
 
-import { useAssistantChat } from "../hooks/use-assistant-chat";
+import {
+  MAX_MESSAGE_LENGTH,
+  useAssistantChat,
+} from "../hooks/use-assistant-chat";
 import { AssistantMessage } from "./assistant-message";
 
 type AssistantPanelProps = {
@@ -36,7 +39,7 @@ function AssistantHeader({
     <header className="border-brand-border flex items-start justify-between gap-3 border-b px-4 py-3.5">
       <div className="flex min-w-0 items-center gap-2.5">
         <span className="bg-brand-orange/15 text-brand-orange flex size-9 shrink-0 items-center justify-center rounded-full">
-          <Sparkles size={17} aria-hidden="true" />
+          <MessageCircle size={17} aria-hidden="true" />
         </span>
         <div className="min-w-0">
           <h2 className="font-display text-foreground truncate text-lg leading-tight font-bold tracking-wide">
@@ -81,7 +84,7 @@ function AssistantEmptyState({
   return (
     <div className="flex min-h-full flex-col items-center justify-center px-4 py-8 text-center">
       <span className="bg-brand-orange/10 text-brand-orange mb-4 flex size-14 items-center justify-center rounded-full">
-        <Sparkles size={26} aria-hidden="true" />
+        <MessageCircle size={26} aria-hidden="true" />
       </span>
       <h3 className="font-display text-foreground text-xl font-bold tracking-wide">
         How can I help?
@@ -144,7 +147,7 @@ function AssistantComposer({
             }
           }}
           rows={1}
-          maxLength={1000}
+          maxLength={MAX_MESSAGE_LENGTH}
           placeholder="Ask about products…"
           aria-label="Message the shopping assistant"
           className="font-body text-foreground placeholder:text-muted-foreground/50 max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm leading-relaxed outline-none"

@@ -7,7 +7,8 @@ import type {
   TAssistantTokenEvent,
 } from "../types";
 
-const DEFAULT_ERROR_MESSAGE = "Something went wrong. Please try again.";
+export const ASSISTANT_ERROR_MESSAGE =
+  "Something went wrong. Please try again.";
 
 type TErrorEnvelope = {
   message?: string;
@@ -79,12 +80,12 @@ function processFrame(frame: string, handlers: TAssistantStreamHandlers) {
   if (parsed) dispatchFrame(parsed, handlers);
 }
 
-async function getErrorMessage(response: Response): Promise<string> {
+async function readErrorMessage(response: Response): Promise<string> {
   try {
     const envelope = (await response.json()) as TErrorEnvelope;
-    return envelope.message || DEFAULT_ERROR_MESSAGE;
+    return envelope.message || ASSISTANT_ERROR_MESSAGE;
   } catch {
-    return DEFAULT_ERROR_MESSAGE;
+    return ASSISTANT_ERROR_MESSAGE;
   }
 }
 
@@ -103,7 +104,7 @@ export async function streamShoppingAssistant(
   );
 
   if (!response.ok) {
-    throw new Error(await getErrorMessage(response));
+    throw new Error(await readErrorMessage(response));
   }
 
   if (!response.body) {

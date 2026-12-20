@@ -13,12 +13,12 @@ export function RelatedProducts({ products }: { products: TProduct[] }) {
             You may also like
           </span>
           <h2 className="font-display text-foreground mt-1 text-4xl font-black uppercase lg:text-5xl">
-            Related <span className="text-gradient-orange">Products</span>
+            Related Products
           </h2>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:gap-6">
-          {products.map((p: TProduct, i: number) => (
-            <ProductCard key={p._id} product={p} delay={i * 80} />
+          {products.map((p: TProduct) => (
+            <ProductCard key={p._id} product={p} />
           ))}
         </div>
       </div>

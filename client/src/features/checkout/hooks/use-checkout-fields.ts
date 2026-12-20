@@ -7,12 +7,9 @@ import {
   type CheckoutStep,
   EMPTY_GUEST_DETAILS,
   type GuestDetails,
-  isGuestContactComplete,
+  isGuestDetailsComplete,
   type PaymentMethod,
 } from "../types";
-
-const shouldClearGuestErrors = (showErrors: boolean, guest: GuestDetails) =>
-  showErrors && isGuestContactComplete(guest);
 
 export function useCheckoutFields() {
   const [step, setStep] = useState<CheckoutStep>(1);
@@ -29,7 +26,7 @@ export function useCheckoutFields() {
     setGuest((previous) => ({ ...previous, [field]: value }));
 
   useEffect(() => {
-    if (shouldClearGuestErrors(showGuestErrors, guest)) {
+    if (showGuestErrors && isGuestDetailsComplete(guest)) {
       setShowGuestErrors(false);
     }
   }, [guest, showGuestErrors]);

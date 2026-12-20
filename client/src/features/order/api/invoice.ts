@@ -2,7 +2,7 @@ import { AxiosError } from "axios";
 
 import { axiosInstance } from "@/shared/lib/axios-instance";
 
-const DOWNLOAD_FALLBACK = "Could not download the invoice";
+export const INVOICE_DOWNLOAD_FALLBACK = "Could not download the invoice";
 
 /** The server sets `attachment; filename="INV-000123.pdf"`. */
 const filenameFromDisposition = (header?: string): string | null => {
@@ -19,9 +19,9 @@ const filenameFromDisposition = (header?: string): string | null => {
 const messageFromBlob = async (blob: Blob): Promise<string> => {
   try {
     const parsed = JSON.parse(await blob.text()) as { message?: string };
-    return parsed.message || DOWNLOAD_FALLBACK;
+    return parsed.message || INVOICE_DOWNLOAD_FALLBACK;
   } catch {
-    return DOWNLOAD_FALLBACK;
+    return INVOICE_DOWNLOAD_FALLBACK;
   }
 };
 

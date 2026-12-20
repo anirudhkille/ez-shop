@@ -16,7 +16,7 @@ export function StarInput({
           onClick={() => onChange(star)}
           aria-label={`${star} star${star === 1 ? "" : "s"}`}
           aria-pressed={value === star}
-          className="focus-visible:ring-brand-orange rounded transition-transform duration-150 hover:scale-110 focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-brand-orange rounded transition-transform duration-150 hover:scale-105 focus-visible:ring-2 focus-visible:outline-none"
         >
           <Star
             size={26}

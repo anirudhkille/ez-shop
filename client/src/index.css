@@ -183,14 +183,6 @@
   }
 }
 
-@utility text-gradient-orange {
-  color: hsl(var(--foreground));
-}
-
-@utility bg-gradient-hero {
-  background: hsl(var(--background));
-}
-
 @utility card-hover {
   @apply transition-colors duration-200 ease-out;
 
@@ -304,7 +296,7 @@
 @keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
   }
 
   to {

@@ -1,4 +1,4 @@
-export const RETURN_STATUSES = [
+const RETURN_STATUSES = [
   "requested",
   "approved",
   "rejected",
@@ -31,7 +31,7 @@ export const RETURN_REASONS = [
 
 export type TReturnReason = (typeof RETURN_REASONS)[number];
 
-export type TReturnRefundProvider = "stripe" | "manual";
+type TReturnRefundProvider = "stripe" | "manual";
 
 export type TReturnRefundMethod =
   "card" | "cash" | "bank_transfer" | "upi" | "store_credit" | "manual";
@@ -132,7 +132,7 @@ export type TReturnOrderSummary = {
 
 export type TReturnOrderRef = string | TReturnOrderSummary;
 
-export type TReturnRefundSummary = {
+type TReturnRefundSummary = {
   provider: TReturnRefundProvider;
   method: TReturnRefundMethod;
   amount: number;
@@ -189,7 +189,7 @@ export type TReturnListParams = {
 };
 
 /** A line on the order detail response, narrowed to what the return UI needs. */
-export type TReturnableOrderProduct = {
+type TReturnableOrderProduct = {
   _id?: string;
   name: string;
   image?: string;

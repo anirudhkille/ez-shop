@@ -1,4 +1,4 @@
-import { Sparkles, TriangleAlert } from "lucide-react";
+import { MessageCircle, TriangleAlert } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
 
@@ -55,7 +55,7 @@ export function AssistantMessage({
         {message.error ? (
           <TriangleAlert size={14} aria-hidden="true" />
         ) : (
-          <Sparkles size={14} aria-hidden="true" />
+          <MessageCircle size={14} aria-hidden="true" />
         )}
       </div>
 
@@ -71,7 +71,7 @@ export function AssistantMessage({
           >
             {message.content}
           </div>
-        ) : message.error ? null : isPending ? (
+        ) : !message.error && isPending ? (
           <TypingIndicator />
         ) : null}
 

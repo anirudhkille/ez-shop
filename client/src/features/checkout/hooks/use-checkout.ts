@@ -15,7 +15,7 @@ import {
   DELIVERY_OPTIONS,
   type GuestDetails,
   isGuestAddressComplete,
-  isGuestContactComplete,
+  isGuestDetailsComplete,
   type PaymentMethod,
 } from "../types";
 import { useAddressSync, useCheckoutFields } from "./use-checkout-fields";
@@ -111,7 +111,7 @@ const canLeaveContactFor = (
   token: string | null | undefined,
   addressId: string,
   guest: GuestDetails
-) => (token ? Boolean(addressId) : isGuestContactComplete(guest));
+) => (token ? Boolean(addressId) : isGuestDetailsComplete(guest));
 
 const canLeaveDeliveryFor = (
   token: string | null | undefined,
@@ -164,7 +164,7 @@ const advanceContact = (
     return;
   }
 
-  if (!isGuestContactComplete(guest)) {
+  if (!isGuestDetailsComplete(guest)) {
     setShowGuestErrors(true);
     return;
   }

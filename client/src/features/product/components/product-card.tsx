@@ -16,9 +16,8 @@ import { tagColors } from "../lib/constants";
 
 type ProductCardProps = {
   product: TProduct;
-  delay?: number;
   className?: string;
-}
+};
 
 function WishlistButton({
   liked,
@@ -150,7 +149,7 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
     >
       <div className="bg-brand-surface-raised relative aspect-square shrink-0 overflow-hidden p-6">
         <span
-          className={`font-body absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase ${tagColors[tag]}`}
+          className={`font-body border-brand-border absolute top-3 left-3 z-10 rounded-full border px-2.5 py-1 text-xs font-bold tracking-wider uppercase ${tagColors[tag]}`}
         >
           {tag}
         </span>
@@ -166,7 +165,7 @@ export function ProductCard({ product, className = "" }: ProductCardProps) {
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <span className="font-body text-muted-foreground text-[11px] tracking-widest uppercase">
+            <span className="font-body text-muted-foreground text-xs tracking-widest uppercase">
               {category?.name}
             </span>
             <h3 className="font-display text-foreground mt-0.5 text-lg leading-tight font-bold">

@@ -17,7 +17,7 @@ type ReviewSectionProps = {
   productId: string;
   rating: number;
   reviewsCount: number;
-}
+};
 
 export function ReviewSection({
   productId,
@@ -44,16 +44,18 @@ export function ReviewSection({
 
     if (!mine?.canReview) return <ReviewNotEligible />;
 
+    const existingReview = mine.review;
+
     return (
       <ReviewForm
-        key={mine.review?.id ?? "new"}
-        initialRating={mine.review?.rating ?? 0}
-        initialComment={mine.review?.comment ?? ""}
-        isExisting={!!mine.review}
+        key={existingReview?.id ?? "new"}
+        initialRating={existingReview?.rating ?? 0}
+        initialComment={existingReview?.comment ?? ""}
+        isExisting={!!existingReview}
         submitting={submit.isPending}
         onSubmit={(draft) => submit.mutate(draft)}
         onDelete={
-          mine.review ? () => remove.mutate(mine.review!.id) : undefined
+          existingReview ? () => remove.mutate(existingReview.id) : undefined
         }
       />
     );

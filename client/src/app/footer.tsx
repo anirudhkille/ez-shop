@@ -133,8 +133,8 @@ export function Footer() {
             </Link>
 
             <p className="font-body text-muted-foreground max-w-xs text-sm leading-relaxed">
-              Premium footwear & apparel. Engineered for performance, designed
-              for everyday life.
+              Footwear and apparel for the everyday. Considered essentials, made
+              to last.
             </p>
 
             <div className="mt-5 flex gap-3 sm:mt-6">

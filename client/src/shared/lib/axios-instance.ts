@@ -15,7 +15,7 @@ export type AuthBridge = {
   setToken: (token: string) => void;
   /** Clears the session when a refresh fails. */
   clearSession: () => void;
-}
+};
 
 let auth: AuthBridge | null = null;
 
@@ -27,12 +27,12 @@ type RefreshEnvelope = {
   success: boolean;
   message: string;
   data?: { token: string };
-}
+};
 
 type FailedRequest = {
   resolve: (token: string) => void;
   reject: (error: AxiosError) => void;
-}
+};
 
 export const axiosInstance: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL as string,
@@ -123,7 +123,6 @@ axiosInstance.interceptors.response.use(
               auth?.clearSession();
               failedQueue.forEach((prom) => prom.reject(err));
               failedQueue = [];
-              return Promise.reject(err);
             })
             .finally(() => {
               isRefreshing = false;

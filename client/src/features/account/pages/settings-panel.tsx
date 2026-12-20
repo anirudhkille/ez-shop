@@ -104,7 +104,7 @@ export default function SettingsPanel() {
   const { data: profile } = useProfile();
   const { data: addressResponse } = useAddresses();
 
-  const addresses = (addressResponse?.data ?? []) as TAddress[];
+  const addresses: TAddress[] = addressResponse?.data ?? [];
 
   const handleLogout = () => {
     logout();

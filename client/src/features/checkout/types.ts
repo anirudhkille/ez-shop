@@ -9,14 +9,14 @@ export type CheckoutStep = 1 | 2 | 3;
 
 export type PaymentMethod = "card" | "cod";
 
-export type DeliveryOption = {
+type DeliveryOption = {
   id: TDeliveryMethod;
   title: string;
   description: string;
   price: number;
 };
 
-export type PaymentOption = {
+type PaymentOption = {
   id: PaymentMethod;
   title: string;
   description: string;
@@ -105,11 +105,11 @@ export const EMPTY_GUEST_DETAILS: GuestDetails = {
   country: "India",
 };
 
-/** Every guest field marked required in the form, for step gating. */
-export const isGuestContactComplete = (guest: GuestDetails): boolean =>
+/** All required guest fields, for step gating. */
+export const isGuestDetailsComplete = (guest: GuestDetails): boolean =>
   isGuestContactValid(guest) && isGuestAddressValid(guest);
 
-/** Address fields needed before the order can be placed. */
+/** Address fields needed before continuing to payment. */
 export const isGuestAddressComplete = (guest: GuestDetails): boolean =>
   isGuestAddressValid(guest);
 

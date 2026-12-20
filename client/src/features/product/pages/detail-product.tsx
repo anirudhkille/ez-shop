@@ -158,9 +158,7 @@ export default function ProductDetail() {
   const { mutate: toggleWishlist } = useToggleWishlist();
   const { mutate: addToCart } = useAddToCart();
 
-  const selection = useProductSelection(
-    product ?? ({ variants: [] } as unknown as TProduct)
-  );
+  const selection = useProductSelection(product);
 
   const liked = likedFor(wishlist?.products, id);
 

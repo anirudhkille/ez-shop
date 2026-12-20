@@ -18,7 +18,9 @@ export const usePlaceGuestCODOrder = () => {
     mutationFn: (payload: TGuestOrderPayload) => placeGuestCODOrder(payload),
     onSuccess: (data) => {
       clearCart();
-      window.location.href = data.data.redirectUrl;
+      if (data.data.redirectUrl) {
+        window.location.href = data.data.redirectUrl;
+      }
     },
     onError: (error) => {
       toast.error(

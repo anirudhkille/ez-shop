@@ -11,7 +11,7 @@ const sortMap: Record<string, string> = {
 export const buildFacetParams = (
   filters: FilterState
 ): Record<string, string> => {
-  if (!filters.categories?.length) return {};
+  if (!filters.categories.length) return {};
 
   return { category: filters.categories.join(",") };
 };
@@ -23,7 +23,7 @@ export const buildFilterParams = (
 ): Record<string, string | number> => {
   const params: Record<string, string | number> = {};
 
-  if (filters.categories?.length) {
+  if (filters.categories.length) {
     params.category = filters.categories.join(",");
   }
 
@@ -31,11 +31,11 @@ export const buildFilterParams = (
     params.price = `${filters.priceRange[0]}-${filters.priceRange[1]}`;
   }
 
-  if (filters.sizes?.length) {
+  if (filters.sizes.length) {
     params.size = filters.sizes.join(",");
   }
 
-  if (filters.colors?.length) {
+  if (filters.colors.length) {
     params.color = filters.colors.join(",");
   }
 

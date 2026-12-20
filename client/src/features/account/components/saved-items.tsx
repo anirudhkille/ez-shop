@@ -7,14 +7,14 @@ import { Heart } from "lucide-react";
 import type { TProduct } from "@/features/product";
 import { formatPrice } from "@/shared/lib/format-price";
 
-export type SavedItemsProps = {
+type SavedItemsProps = {
   products?: TProduct[];
   isLoading?: boolean;
   /** 0 shows every item. */
   limit?: number;
   /** Called with the product id; the parent owns the wishlist mutation. */
   onRemove?: (productId: string) => void;
-}
+};
 
 export const SavedItems: FC<SavedItemsProps> = ({
   products = [],
@@ -63,7 +63,7 @@ export const SavedItems: FC<SavedItemsProps> = ({
 
   return (
     <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-      {items.map((p: TProduct) => (
+      {items.map((p) => (
         <div
           key={p._id}
           className="group bg-card border-brand-border hover:border-brand-orange/40 relative overflow-hidden rounded-2xl border transition-[border-color,transform] duration-200 hover:-translate-y-1"

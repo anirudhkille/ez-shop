@@ -5,7 +5,7 @@ import type {
 } from "../types";
 
 /** V1 advertised return window, inclusive, measured from delivery. */
-export const RETURN_WINDOW_DAYS = 30;
+const RETURN_WINDOW_DAYS = 30;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,7 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Mirrors the server: `deliveredAt` wins, and legacy delivered orders without
  * it fall back to `updatedAt`.
  */
-export const getReturnDeliveryDate = (
+const getReturnDeliveryDate = (
   order: Pick<TReturnableOrder, "deliveredAt" | "orderStatus" | "updatedAt">
 ): string | null => {
   if (order.deliveredAt) return order.deliveredAt;
@@ -41,7 +41,7 @@ export const isReturnEligible = (
 const productFor = (line: TReturnableOrderLine) =>
   typeof line.product === "string" ? null : line.product;
 
-/** Builds one return row per order line that still has returnable quantity. */
+/** Builds one return row per order line, including its remaining returnable quantity. */
 export const buildReturnableLines = (
   order: TReturnableOrder,
   returnedByLine: Record<string, number> = {}
@@ -69,12 +69,12 @@ export const buildReturnableLines = (
     ];
   });
 
-export type TReturnSelection = {
+type TReturnSelection = {
   orderLineId: string;
   quantity: number;
 };
 
-export type TRefundEstimate = {
+type TRefundEstimate = {
   lines: Record<string, number>;
   total: number;
 };

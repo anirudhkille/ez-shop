@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import type { TReviewDraft } from "../types";
 import { StarInput } from "./star-input";
 
 type ReviewFormProps = {
@@ -7,9 +8,9 @@ type ReviewFormProps = {
   initialComment: string;
   isExisting: boolean;
   submitting: boolean;
-  onSubmit: (draft: { rating: number; comment?: string }) => void;
+  onSubmit: (draft: TReviewDraft) => void;
   onDelete?: () => void;
-}
+};
 
 export function ReviewForm({
   initialRating,

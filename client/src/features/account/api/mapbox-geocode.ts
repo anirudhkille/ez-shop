@@ -1,7 +1,7 @@
 import type { TApiResponse } from "@/shared/lib/api-response";
 import { axiosInstance } from "@/shared/lib/axios-instance";
 
-const MIN_QUERY_LENGTH = 3;
+export const MIN_QUERY_LENGTH = 3;
 const REQUEST_TIMEOUT_MS = 10_000;
 
 export type TMapboxSuggestion = {

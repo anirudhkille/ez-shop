@@ -11,6 +11,7 @@ import {
   getReviews,
   submitReview,
 } from "../api/review";
+import type { TReviewDraft } from "../types";
 
 export const useReviews = (productId: string) =>
   useQuery({
@@ -38,7 +39,7 @@ const useInvalidateReviews = (productId: string) => {
   return () => {
     queryClient.invalidateQueries({ queryKey: ["reviews", productId] });
     queryClient.invalidateQueries({ queryKey: ["my-review", productId] });
-    queryClient.invalidateQueries({ queryKey: ["product-detail", productId] });
+    queryClient.invalidateQueries({ queryKey: ["product", productId] });
   };
 };
 
@@ -47,11 +48,8 @@ export const useSubmitReview = (productId: string) => {
   const invalidate = useInvalidateReviews(productId);
 
   return useMutation({
-    mutationFn: (draft: { rating: number; comment?: string }) => {
-      if (!token) {
-        toast.error("Login to write a review");
-        throw new Error("Not authenticated");
-      }
+    mutationFn: (draft: TReviewDraft) => {
+      if (!token) throw new Error("Not authenticated");
 
       return submitReview(productId, draft);
     },

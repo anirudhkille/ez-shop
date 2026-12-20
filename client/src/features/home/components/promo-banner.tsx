@@ -9,40 +9,39 @@ export function PromoBanner() {
   return (
     <section className="px-5 py-6 sm:px-6 sm:py-8 lg:px-10">
       <Fade className="mx-auto max-w-350">
-        <div className="relative min-h-[340px] overflow-hidden rounded-3xl sm:min-h-[420px]">
-          <Image
-            src={promoBanner}
-            alt="New Collection Drop"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-
-          <div className="from-background/95 via-background/70 absolute inset-0 bg-linear-to-r to-transparent" />
-          <div className="bg-brand-orange/10 absolute inset-0" />
-
-          <div className="relative z-10 flex h-full min-h-[340px] flex-col justify-center p-6 sm:min-h-[420px] sm:p-8 md:p-16">
-            <div className="max-w-xl">
-              <span className="font-body text-brand-orange bg-brand-orange/10 border-brand-orange/30 mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold tracking-widest uppercase sm:mb-4">
-                Limited Edition Drop
+        <div className="bg-background border-brand-border grid overflow-hidden rounded-3xl border md:grid-cols-2">
+          <div className="flex flex-col justify-center p-6 sm:p-8 md:p-16">
+            <div>
+              <span className="border-brand-border text-muted-foreground font-body mb-3 inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold tracking-widest uppercase sm:mb-4">
+                New Season
               </span>
 
               <h2 className="font-display text-foreground mb-3 text-4xl leading-[0.9] font-black uppercase sm:mb-4 sm:text-5xl md:text-7xl">
-                THE APEX
+                THE NEW
                 <br />
-                <span className="text-gradient-orange">COLLECTION</span>
+                ESSENTIALS
               </h2>
 
               <p className="font-body text-muted-foreground mb-6 max-w-sm text-sm leading-relaxed sm:mb-8 sm:text-base md:text-lg">
-                Exclusive colorways. Performance-engineered. Only 500 pairs
-                available worldwide.
+                A focused edit of everyday footwear and apparel. Considered
+                materials, neutral tones, and fits made to last.
               </p>
 
               <Link
                 to="/products"
                 className="bg-brand-orange text-primary-foreground font-body hover:bg-brand-orange-glow inline-flex items-center justify-center rounded-full px-6 py-3 text-xs font-semibold tracking-wider uppercase transition-[transform,background-color] duration-150 ease-out active:scale-[0.98] sm:px-8 sm:py-3.5 sm:text-sm"
               >
-                Shop the Drop
+                Shop New Arrivals
               </Link>
             </div>
+          </div>
+
+          <div className="border-brand-border relative min-h-[260px] border-t md:min-h-[420px] md:border-t-0 md:border-l">
+            <Image
+              src={promoBanner}
+              alt="EZ Shop new season collection"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
           </div>
         </div>
       </Fade>

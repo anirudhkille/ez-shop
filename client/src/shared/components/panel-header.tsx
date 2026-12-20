@@ -1,6 +1,5 @@
 import type { FC, ReactNode } from "react";
 
-/** Matches the `.panel-head` block from the ez-shop-profile.html reference. */
 export const PanelHeader: FC<{
   title: string;
   subtitle?: string;

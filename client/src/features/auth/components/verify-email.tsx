@@ -2,19 +2,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { useLocation } from "react-router";
 
-import { useForm } from "react-hook-form";
-
-import { z } from "zod";
-
-import { zodResolver } from "@hookform/resolvers/zod";
-
 import { Button } from "@/shared/components/ui/button";
 
 import { useVerifySignupOTP } from "../hooks/use-user";
-
-const formSchema = z.object({
-  otp: z.string().length(6, "OTP must be 6 digits"),
-});
 
 export function VerifyEmailForm() {
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
@@ -25,26 +15,16 @@ export function VerifyEmailForm() {
 
   const { mutate, isPending } = useVerifySignupOTP();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      otp: "",
-    },
-  });
-
-  const onSubmit = (data: z.infer<typeof formSchema>) => {
+  const submitOtp = (otp: string) => {
     if (!email) return;
 
-    mutate({
-      email,
-      otp: data.otp,
-    });
+    mutate({ email, otp });
   };
 
   const autoVerify = (otp: string) => {
-    if (isPending || !email) return;
+    if (isPending) return;
 
-    onSubmit({ otp });
+    submitOtp(otp);
   };
 
   const handleChange = (idx: number, val: string) => {
@@ -103,7 +83,7 @@ export function VerifyEmailForm() {
         const fullOtp = code.join("");
 
         if (fullOtp.length === 6) {
-          onSubmit({ otp: fullOtp });
+          submitOtp(fullOtp);
         }
       }}
       className="mt-10 space-y-6"
@@ -120,10 +100,6 @@ export function VerifyEmailForm() {
             autoComplete={i === 0 ? "one-time-code" : "off"}
             spellCheck={false}
             aria-label={`Digit ${i + 1} of 6`}
-            aria-invalid={Boolean(form.formState.errors.otp)}
-            aria-describedby={
-              form.formState.errors.otp ? "otp-error" : undefined
-            }
             maxLength={1}
             value={digit}
             onChange={(e) => handleChange(i, e.target.value)}
@@ -137,21 +113,7 @@ export function VerifyEmailForm() {
         ))}
       </div>
 
-      {form.formState.errors.otp && (
-        <p
-          id="otp-error"
-          role="alert"
-          className="text-destructive text-center text-sm"
-        >
-          {form.formState.errors.otp.message}
-        </p>
-      )}
-
-      <Button
-        className="w-full rounded-md hover:scale-100"
-        type="submit"
-        disabled={isPending}
-      >
+      <Button className="w-full rounded-md" type="submit" disabled={isPending}>
         {isPending ? "Verifying..." : "Verify OTP"}
       </Button>
     </form>
