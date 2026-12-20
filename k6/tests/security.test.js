@@ -122,8 +122,6 @@ export default function (data) {
   }
 }
 
-// --- Boundaries -------------------------------------------------------------
-
 /** Every protected route must refuse an anonymous caller. */
 function unauthenticated() {
   const probes = [
@@ -268,8 +266,6 @@ function roleEscalation(data) {
     "customer cannot delete an order",
   );
 }
-
-// --- Cross-customer isolation ------------------------------------------------
 
 /**
  * Each token must resolve to exactly its own account. If /user/profile ever
@@ -433,8 +429,6 @@ function orderIsolation(data) {
   );
 }
 
-// --- Auth limiter -----------------------------------------------------------
-
 /**
  * Deliberately burns the auth-limiter budget to prove the limiter is wired to
  * the login route. This locks the runner's IP out of auth for 15 minutes, so it
@@ -466,8 +460,6 @@ function authLockout() {
     !locked,
   );
 }
-
-// --- Cleanup ----------------------------------------------------------------
 
 function cleanup(data, state) {
   if (!state.addressId || !data.userToken) return;

@@ -52,7 +52,8 @@ test('admin can create a product and see it in the product list', async ({
       image: 'https://ezshop-cdn.anirudhkille.com/e2e/category-placeholder.jpg',
     });
     expect(createdCategory.ok(), `POST /api/category failed: ${await createdCategory.text()}`).toBeTruthy();
-    categoryId = (await ApiClient.json(createdCategory))?.data?._id ?? (await ApiClient.json(createdCategory))?._id;
+    const createdCategoryBody = await ApiClient.json(createdCategory);
+    categoryId = createdCategoryBody?.data?._id ?? createdCategoryBody?._id;
     test.skip(!categoryId, 'Could not create a category for product tests');
   }
 

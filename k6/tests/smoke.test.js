@@ -42,7 +42,6 @@ export function setup() {
 }
 
 export default function (data) {
-  // --- Public ---------------------------------------------------------------
   const health = expectOk(get("/health", { name: "GET /health" }), "health");
   assert("health reports status ok", health && health.data.status === "ok");
 
@@ -121,7 +120,6 @@ export default function (data) {
     );
   }
 
-  // --- Customer -------------------------------------------------------------
   if (data.userToken) {
     const token = data.userToken;
 
@@ -147,7 +145,6 @@ export default function (data) {
     );
   }
 
-  // --- Admin ----------------------------------------------------------------
   if (data.adminToken) {
     const token = data.adminToken;
 

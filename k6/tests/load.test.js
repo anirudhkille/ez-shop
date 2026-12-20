@@ -24,7 +24,7 @@
 // server that would just answer 429. Raise the limiter first, or point BASE_URL
 // at a staging host. See README.md.
 
-import { FLAGS } from "../lib/config.js";
+import { FLAGS, hasAdminAuth, hasUserAuth } from "../lib/config.js";
 import { authenticate } from "../lib/auth.js";
 import { prepareCatalog, removeSeed } from "../lib/catalog.js";
 import { assertRateLimitAllowsLoad } from "../lib/preflight.js";
@@ -76,15 +76,6 @@ function stages(name) {
   return parseStages(raw && String(raw) !== "" ? raw : DEFAULTS[name]);
 }
 
-function hasCreds(role) {
-  if (__ENV[`${role}_TOKEN`]) return true;
-
-  const email = __ENV[`${role}_EMAIL`];
-  const password = __ENV[`${role}_PASSWORD`];
-
-  return Boolean(email && password);
-}
-
 function ramping(exec, stageKey, journey) {
   return {
     executor: "ramping-vus",
@@ -109,7 +100,7 @@ function ramping(exec, stageKey, journey) {
 function buildScenarios() {
   const built = { browse: ramping("browse", "BROWSE_STAGES", "browse") };
 
-  if (hasCreds("USER")) {
+  if (hasUserAuth()) {
     built.shopper = ramping("shopper", "SHOPPER_STAGES", "shopper");
   } else {
     console.warn(
@@ -117,7 +108,7 @@ function buildScenarios() {
     );
   }
 
-  if (hasCreds("ADMIN")) {
+  if (hasAdminAuth()) {
     built.admin = ramping("admin", "ADMIN_STAGES", "admin");
   } else {
     console.warn(
