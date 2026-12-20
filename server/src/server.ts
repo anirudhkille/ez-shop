@@ -1,4 +1,3 @@
-import type { Server } from "node:http";
 import mongoose from "mongoose";
 
 import { flushSentry } from "./config/sentry";
@@ -16,12 +15,9 @@ import {
   createGracefulShutdown,
   resolveHttpTimeouts,
 } from "./utils/lifecycle";
-import { isAppReady, setAppReady } from "./utils/readiness";
+import { setAppReady } from "./utils/readiness";
 
 import app from "./app";
-
-export { isAppReady, setAppReady };
-export const isReady = isAppReady;
 
 const backfillProductNameLower = async () => {
   const result = await Product.updateMany(
@@ -68,7 +64,6 @@ const closeRedisConnection = async () => {
   }
 };
 
-let httpServer: Server | null = null;
 let activeShutdown:
   ((reason: string, exitCode?: number) => Promise<void>) | null = null;
 let processHandlersRegistered = false;
@@ -134,7 +129,6 @@ export const startServer = async () => {
     });
 
     applyHttpTimeouts(server, resolveHttpTimeouts());
-    httpServer = server;
     activeShutdown = createGracefulShutdown({
       server,
       closeDatabase: closeDatabaseConnection,
@@ -153,8 +147,6 @@ export const startServer = async () => {
     process.exit(1);
   }
 };
-
-export const getHttpServer = (): Server | null => httpServer;
 
 // Start unconditionally: under `tsx watch` the entrypoint detection can fail
 // because the loader owns process.argv[1], which left dev/e2e servers with no

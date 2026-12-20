@@ -1,5 +1,4 @@
 import type { Server } from "node:http";
-import { resolve } from "node:path";
 
 export interface HttpTimeoutConfig {
   headersTimeout: number;
@@ -297,20 +296,4 @@ export const createGracefulShutdown = (options: GracefulShutdownOptions) => {
 
     return inFlight;
   };
-};
-
-export const isMainModule = (): boolean => {
-  if (
-    typeof require !== "undefined" &&
-    typeof module !== "undefined" &&
-    require.main === module
-  ) {
-    return true;
-  }
-
-  if (typeof __filename !== "undefined" && process.argv[1]) {
-    return resolve(process.argv[1]) === resolve(__filename);
-  }
-
-  return false;
 };

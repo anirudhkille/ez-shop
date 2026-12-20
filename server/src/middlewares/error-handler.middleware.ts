@@ -33,7 +33,7 @@ export const errorHandler = (
     });
   }
 
-  logger.error(err.message);
+  logger.error(err, "Unhandled request error");
 
   return sendResponse(res, 500, "Internal Server Error", {
     code: "INTERNAL_SERVER_ERROR",

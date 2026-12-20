@@ -67,10 +67,3 @@ export const listActiveRefreshSessions = async (limit = 50) => {
     .limit(limit)
     .lean();
 };
-
-export const countActiveRefreshSessions = async () => {
-  return await Session.countDocuments({
-    key: { $regex: /^refresh:/ },
-    expiresAt: { $gt: new Date() },
-  });
-};
