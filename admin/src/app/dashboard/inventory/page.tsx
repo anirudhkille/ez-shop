@@ -1,5 +1,4 @@
-import React from "react";
-
+import { MAX_PAGE_SIZE } from "@/lib/pagination";
 import { serverFetch } from "@/lib/server-api";
 
 import { Separator } from "@/components/ui/separator";
@@ -20,7 +19,6 @@ export const metadata = {
 };
 
 const VALID_STATUSES = new Set(["out", "low", "overstock", "healthy"]);
-const MAX_LIMIT = 100;
 const DEFAULT_LIMIT = 20;
 
 type PageProps = {
@@ -75,7 +73,10 @@ function positiveInteger(value: string | undefined, fallback: number) {
 export default async function InventoryPage({ searchParams }: PageProps) {
   const sp = await searchParams;
   const page = positiveInteger(sp.page, 1);
-  const limit = Math.min(positiveInteger(sp.limit, DEFAULT_LIMIT), MAX_LIMIT);
+  const limit = Math.min(
+    positiveInteger(sp.limit, DEFAULT_LIMIT),
+    MAX_PAGE_SIZE
+  );
   const status =
     sp.status && VALID_STATUSES.has(sp.status) ? sp.status : undefined;
   const search = sp.search?.trim();

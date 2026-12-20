@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -234,9 +234,12 @@ export default function OrderDetail({ order }: OrderDetailProps) {
       const response = await clientFetch(`/api/order/${order._id}`, {
         method: "DELETE",
       });
+      const result = await response.json().catch(() => null);
       if (response.ok) {
-        toast.success("Order deleted");
+        toast.success(result?.message || "Order deleted");
         router.push("/dashboard/orders");
+      } else {
+        toast.error(result?.message || "Failed to delete order");
       }
     } catch {
       toast.error("Failed to delete order");

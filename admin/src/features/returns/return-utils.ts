@@ -206,6 +206,15 @@ export function getItemCount(item: IReturnListItem) {
   return item.items.reduce((total, line) => total + line.quantity, 0);
 }
 
+export function getReturnItemName(item: IReturnItem) {
+  if (item.productName) return item.productName;
+  if (item.product && typeof item.product === "object") {
+    return item.product.name || "Product";
+  }
+
+  return "Product";
+}
+
 export function shippingReimbursementEligible(items: IReturnItem[]) {
   return items.some(
     (item) => item.reason === "defective" || item.reason === "wrong_item"

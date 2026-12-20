@@ -1,7 +1,5 @@
 "use client";
 
-import React from "react";
-
 import { usePathname } from "next/navigation";
 
 import { Slash } from "lucide-react";
@@ -32,12 +30,10 @@ export default function BreadCrumbs() {
   return (
     <Breadcrumb>
       <BreadcrumbList>
-        {/* Mobile View */}
         <BreadcrumbPage className="capitalize md:hidden">
           {decodeURIComponent(segments[segments.length - 1])}
         </BreadcrumbPage>
 
-        {/* Desktop View */}
         <BreadcrumbItem className="hidden md:block">
           <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
         </BreadcrumbItem>

@@ -1,5 +1,3 @@
-import React from "react";
-
 import { serverFetch } from "@/lib/server-api";
 
 import { Separator } from "@/components/ui/separator";
@@ -44,6 +42,9 @@ export default async function Page({ searchParams }: PageProps) {
     }),
     serverFetch("/api/category?page=1&limit=100", { cache: "no-store" }),
   ]);
+  if (!data.ok || !categoriesResponse.ok) {
+    return <div>Could not load products</div>;
+  }
   const posts: IPaginatedResponse<IProduct> = await data.json();
   const categories: IPaginatedResponse<ICategory> =
     await categoriesResponse.json();

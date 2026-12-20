@@ -25,8 +25,14 @@ export default async function ProfilePage() {
         phone: data.user.phone || "",
       };
     }
-  } catch {
-    // silent
+  } catch (error) {
+    if (
+      (error as { digest?: unknown } | null)?.digest ===
+      "DYNAMIC_SERVER_USAGE"
+    ) {
+      throw error;
+    }
+    console.error("Admin profile failed to load", error);
   }
 
   return (

@@ -1,5 +1,3 @@
-import React from "react";
-
 import { serverFetch } from "@/lib/server-api";
 
 import { Separator } from "@/components/ui/separator";
@@ -26,6 +24,9 @@ export default async function Page({ searchParams }: PageProps) {
   const data = await serverFetch(`/api/coupon?page=${page}&limit=${limit}`, {
     cache: "no-store",
   });
+  if (!data.ok) {
+    return <div>Could not load coupons</div>;
+  }
   const coupons: IPaginatedResponse<ICoupon> = await data.json();
 
   return (

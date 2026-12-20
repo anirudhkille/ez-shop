@@ -1,5 +1,3 @@
-import * as React from "react";
-
 import type { RowData } from "@tanstack/react-table";
 
 import { Checkbox } from "@/components/ui/checkbox";

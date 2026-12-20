@@ -2,18 +2,12 @@
 
 import { Checkbox } from "@/components/ui/checkbox";
 
-import { RETURN_CONDITION_LABELS } from "@/features/returns/return-utils";
+import {
+  getReturnItemName,
+  RETURN_CONDITION_LABELS,
+} from "@/features/returns/return-utils";
 
 import type { IReturnItem } from "@/types";
-
-function itemName(item: IReturnItem) {
-  if (item.productName) return item.productName;
-  if (item.product && typeof item.product === "object") {
-    return item.product.name || "Product";
-  }
-
-  return "Product";
-}
 
 type RestockItemPickerProps = {
   items: IReturnItem[];
@@ -53,7 +47,7 @@ export function RestockItemPicker({
                   htmlFor={checkboxId}
                   className="flex-1 cursor-pointer text-sm"
                 >
-                  <span className="font-medium">{itemName(item)}</span>
+                  <span className="font-medium">{getReturnItemName(item)}</span>
                   <span className="ml-2 text-muted-foreground">
                     × {item.quantity}
                   </span>
