@@ -10,7 +10,7 @@ import {
   type AssistantProductDoc,
   type AssistantProductRepository,
   type AssistantSearchHit,
-} from "./shopping-assistant.service.js";
+} from "./services/shopping-assistant.service.js";
 
 const config = {
   apiKey: "test-key",

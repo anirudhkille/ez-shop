@@ -2,15 +2,15 @@ export {
   extractShoppingIntent,
   getLatestUserMessage,
   parseShoppingIntent,
-} from "./shopping-assistant.intent";
+} from "../shopping-assistant.intent";
 export {
   mapAssistantProducts,
   retrieveAssistantProducts,
   type AssistantProductDoc,
   type AssistantProductRepository,
   type AssistantSearchHit,
-} from "./shopping-assistant.retrieval";
+} from "../shopping-assistant.retrieval";
 export {
   createProviderStreamParser,
   streamAssistantReply,
-} from "./shopping-assistant.stream";
+} from "../shopping-assistant.stream";

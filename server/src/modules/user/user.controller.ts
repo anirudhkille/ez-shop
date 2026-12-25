@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { asyncHandler } from "@/utils/async-handler";
 import { param } from "@/utils/params";
 import { env } from "@/config/env.config";
-import * as userService from "@/modules/user/user.service";
+import * as userService from "@/modules/user/services/user.service";
 import {
   getGoogleTokens,
   getGoogleUser,
@@ -15,7 +15,7 @@ import {
   refreshCookieOptions,
 } from "@/utils/cookies";
 import { AppError } from "@/utils/app-error";
-import { requestSecurityContext } from "@/modules/security/security.service";
+import { requestSecurityContext } from "@/modules/security/services/security.service";
 import { safeEqualStrings } from "@/utils/timing-safe";
 import crypto from "crypto";
 

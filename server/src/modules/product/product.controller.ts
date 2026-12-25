@@ -2,7 +2,7 @@ import { asyncHandler } from "@/utils/async-handler";
 import { param } from "@/utils/params";
 import { sendResponse } from "@/utils/response";
 import type { Request, Response } from "express";
-import * as productService from "@/modules/product/product.service";
+import * as productService from "@/modules/product/services/product.service";
 
 type ProductListQuery = {
   publish?: string;

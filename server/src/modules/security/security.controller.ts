@@ -3,8 +3,8 @@ import type { Request, Response } from "express";
 import { param } from "@/utils/params";
 import { asyncHandler } from "@/utils/async-handler";
 import { sendResponse } from "@/utils/response";
-import * as securityAdminService from "@/modules/security/security.admin.service";
-import { requestSecurityContext } from "@/modules/security/security.service";
+import * as securityAdminService from "@/modules/security/services/security.admin.service";
+import { requestSecurityContext } from "@/modules/security/services/security.service";
 
 export const getSecurityEvents = asyncHandler(
   async (req: Request, res: Response) => {

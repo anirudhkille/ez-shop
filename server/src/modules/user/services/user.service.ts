@@ -21,10 +21,10 @@ import { AppError } from "@/utils/app-error";
 import * as userRepository from "@/modules/user/user.repository";
 import type { IUser } from "@/modules/user/user.model";
 import { hashToken } from "@/utils/token-hash";
-import { getGoogleAuthURL } from "./user.google";
+import { getGoogleAuthURL } from "../user.google";
 import { verifyDummyPassword } from "@/utils/dummy-password";
 import { safeEqualStrings } from "@/utils/timing-safe";
-import * as securityService from "@/modules/security/security.service";
+import * as securityService from "@/modules/security/services/security.service";
 import { isAccountActive } from "@/modules/security/security.policy";
 
 export {

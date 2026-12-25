@@ -6,7 +6,7 @@ import {
   adminRefreshCookieOptions,
   clearAdminRefreshCookieOptions,
 } from "@/utils/cookies";
-import { requestSecurityContext } from "@/modules/security/security.service";
+import { requestSecurityContext } from "@/modules/security/services/security.service";
 
 const setRefreshCookie = (res: Response, token?: string) => {
   if (token) {

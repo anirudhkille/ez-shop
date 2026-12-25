@@ -3,11 +3,11 @@ import type { QueryFilter } from "mongoose";
 
 import type { IProduct } from "@/modules/product/product.model";
 import * as productRepository from "@/modules/product/product.repository";
-import { resolveSort } from "@/modules/product/product-facets.service";
+import { resolveSort } from "@/modules/product/services/product-facets.service";
 import {
   buildFilteredQuery,
   type FilteredProductsQuery,
-} from "@/modules/product/product-filter.service";
+} from "@/modules/product/services/product-filter.service";
 
 interface ProductQuery {
   publish?: string;

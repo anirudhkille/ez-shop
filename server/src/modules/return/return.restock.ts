@@ -2,7 +2,7 @@ import { logger } from "@/config/logger";
 import type { ReturnRestockStatus } from "@/modules/return/return.model";
 import type { ReturnRecord } from "@/modules/return/return.repository";
 import * as returnRepository from "@/modules/return/return.repository";
-import { incrementStock } from "@/modules/product/product.service";
+import { incrementStock } from "@/modules/product/services/product.service";
 
 export interface RestockChoice {
   orderLineId: string;

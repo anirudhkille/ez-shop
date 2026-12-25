@@ -4,7 +4,10 @@ import * as cartRepository from "@/modules/cart/cart.repository";
 import * as couponService from "@/modules/coupon/coupon.service";
 import * as orderRepository from "@/modules/order/order.repository";
 import * as productRepository from "@/modules/product/product.repository";
-import { decrementStock, verifyStock } from "@/modules/product/product.service";
+import {
+  decrementStock,
+  verifyStock,
+} from "@/modules/product/services/product.service";
 import type {
   DeliveryMethod,
   IOrder,
