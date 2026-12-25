@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
 import type { QueryFilter } from "mongoose";
 
+import { env } from "@/config/env.config";
+import { redisCacheStore } from "@/config/redis";
+import { createSharedCache } from "@/utils/shared-cache";
 import type { IProduct } from "@/modules/product/product.model";
 import * as productRepository from "@/modules/product/product.repository";
 import { resolveSort } from "@/modules/product/services/product-facets.service";
@@ -56,7 +59,7 @@ const buildProductFilter = (query: ProductQuery, isAdmin: boolean) => {
   return filter;
 };
 
-export const getProducts = async (query: ProductQuery, user?: Express.User) => {
+const fetchProducts = async (query: ProductQuery, user?: Express.User) => {
   const filter = buildProductFilter(query, user?.role === "Admin");
 
   const page = Number(query.page) || 1;
@@ -78,6 +81,40 @@ export const getProducts = async (query: ProductQuery, user?: Express.User) => {
       totalPages: Math.ceil(total / limit),
     },
   };
+};
+
+const PRODUCT_LIST_CACHE_TTL_SECONDS = 60;
+const PRODUCT_LIST_CACHE_KEY = `ez-shop:${env.NODE_ENV}:v1:cache:products:default-list`;
+
+const productListCache = createSharedCache<
+  Awaited<ReturnType<typeof fetchProducts>>
+>(PRODUCT_LIST_CACHE_KEY, PRODUCT_LIST_CACHE_TTL_SECONDS, redisCacheStore);
+
+export const getProducts = async (query: ProductQuery, user?: Express.User) => {
+  const page = Number(query.page) || 1;
+  const limit = Number(query.limit) || 10;
+  const isAdmin = user?.role === "Admin";
+
+  const cacheEligible =
+    !isAdmin &&
+    page === 1 &&
+    limit === 10 &&
+    !query.publish &&
+    !query.isFeatured &&
+    !query.isNewArrival &&
+    !query.search &&
+    !query.gender &&
+    !query.category;
+
+  if (cacheEligible) {
+    return await productListCache.load(() => fetchProducts(query, user));
+  }
+
+  return fetchProducts(query, user);
+};
+
+export const clearProductListCache = async () => {
+  await productListCache.clear();
 };
 
 export const getFilteredProducts = async (query: FilteredProductsQuery) => {

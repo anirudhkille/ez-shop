@@ -244,5 +244,25 @@ productSchema.index(
   { name: "product_newest" },
 );
 
+// Common combined storefront filters. These complement the single-dimension
+// indexes above so gender + category + price/rating/sort queries can use one
+// compound index instead of scanning or in-memory sorting.
+productSchema.index(
+  { publish: 1, gender: 1, category: 1, createdAt: -1, _id: 1 },
+  { name: "product_gender_category_newest" },
+);
+productSchema.index(
+  { publish: 1, gender: 1, category: 1, price: 1, discountPrice: 1, _id: 1 },
+  { name: "product_gender_category_price" },
+);
+productSchema.index(
+  { publish: 1, gender: 1, category: 1, price: -1, discountPrice: -1, _id: 1 },
+  { name: "product_gender_category_price_desc" },
+);
+productSchema.index(
+  { publish: 1, gender: 1, category: 1, rating: -1, _id: 1 },
+  { name: "product_gender_category_rating" },
+);
+
 const Product = mongoose.model("Product", productSchema);
 export default Product;
