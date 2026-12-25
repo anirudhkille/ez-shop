@@ -2,3 +2,5 @@ dist/
 
 # Dependencies
 node_modules/
+# Generated OpenAPI document
+src/docs/swagger-document.ts

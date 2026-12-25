@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { resolveSort } from "./product.service.js";
+import { resolveSort } from "./services/product.service.js";
 
 const SORTS = ["featured", "rating", "newest", "price-low", "price-high"];
 const ALL = [...SORTS, undefined, "nonsense"];

@@ -5,7 +5,7 @@ import {
   buildProductStudioMessages,
   generateProductStudio,
   parseProductStudioResult,
-} from "./product-studio.service.js";
+} from "./services/product-studio.service.js";
 
 const validResult = {
   name: "Trail Runner",

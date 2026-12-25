@@ -49,6 +49,8 @@ download, plus role-gated store management for staff.
   returns 503 until `AI_API_KEY` is set
 - Zod request validation, rate limiting, Helmet, CORS allow-list, compression
   and structured logging
+- Interactive OpenAPI reference at `/api/docs` (raw spec at `/api/docs/json`),
+  generated from the route files by `bun run docs`
 
 ## Tech stack
 
@@ -234,6 +236,7 @@ deliberately treated as different failures.
 | Workspace | Command | Does |
 | --- | --- | --- |
 | `server` | `bun run dev` | Watch mode via `tsx` |
+| | `bun run docs` | Regenerate the OpenAPI document from the route files |
 | | `bun run build` | Compile with `tsc` + rewrite path aliases |
 | | `bun start` | Run the compiled build |
 | | `bun run test` | Unit tests (`node:test`, no DB required) |

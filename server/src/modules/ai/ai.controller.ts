@@ -2,13 +2,13 @@ import type { Request, Response } from "express";
 
 import { env } from "@/config/env.config";
 import type { ShoppingAssistantInput } from "@/modules/ai/ai.schema";
-import { generateProductStudio } from "@/modules/ai/product-studio.service";
+import { generateProductStudio } from "@/modules/ai/services/product-studio.service";
 import {
   extractShoppingIntent,
   getLatestUserMessage,
   retrieveAssistantProducts,
   streamAssistantReply,
-} from "@/modules/ai/shopping-assistant.service";
+} from "@/modules/ai/services/shopping-assistant.service";
 import { AppError } from "@/utils/app-error";
 import { asyncHandler } from "@/utils/async-handler";
 import { sendResponse } from "@/utils/response";

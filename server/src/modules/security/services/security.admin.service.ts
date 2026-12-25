@@ -7,7 +7,7 @@ import {
   isKnownSecurityEventName,
   logSecurityEvent,
   type SecurityContext,
-} from "@/modules/security/security.service";
+} from "@/modules/security/services/security.service";
 
 export interface PaginationQuery {
   page: number;

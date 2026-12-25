@@ -11,7 +11,7 @@ import { hashToken } from "@/utils/token-hash";
 import { verifyDummyPassword } from "@/utils/dummy-password";
 import * as adminRepository from "@/modules/admin/admin.repository";
 import type { IAdmin } from "@/modules/admin/admin.model";
-import * as securityService from "@/modules/security/security.service";
+import * as securityService from "@/modules/security/services/security.service";
 import { isAccountActive } from "@/modules/security/security.policy";
 
 type SecurityContext = securityService.SecurityContext;

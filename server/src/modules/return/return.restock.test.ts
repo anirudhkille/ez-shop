@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { resolveStockTarget } from "@/modules/product/product.service.js";
+import { resolveStockTarget } from "@/modules/product/services/product.service.js";
 import { itemsToRestock, summarizeRestockStatus } from "./return.restock.js";
 
 const product = {

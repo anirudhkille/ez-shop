@@ -13,6 +13,7 @@ import {
   requestLogger,
 } from "./middlewares/request-logger";
 import { createRequestTimeout } from "./middlewares/request-timeout";
+import { docsRouter } from "./docs/swagger";
 import { sendResponse } from "./utils/response";
 import { getRedisHealth } from "./utils/redis-health";
 import { resolveTrustProxy } from "./utils/lifecycle";
@@ -55,6 +56,11 @@ app.set("etag", "weak");
 app.use(requestIdMiddleware);
 app.use(requestLogger);
 app.use(createRequestTimeout());
+
+// API reference. Mounted before Helmet so Swagger UI's inline bootstrap script
+// is not blocked by the default CSP, and before the rate limiter because it
+// serves static docs rather than API traffic.
+app.use("/api/docs", docsRouter);
 
 app.use(helmet());
 app.use(cors(corsOptions));
