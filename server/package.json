@@ -11,8 +11,8 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1189.0",
-    "@sentry/node": "^11.26.0",
+    "@aws-sdk/client-s3": "^3.1193.0",
+    "@sentry/node": "^11.28.0",
     "@types/bcrypt": "^6.0.0",
     "@types/compression": "^1.8.1",
     "@types/cookie-parser": "^1.4.10",
@@ -31,20 +31,20 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
-    "google-auth-library": "^11.4.0",
+    "google-auth-library": "^11.4.1",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.4",
+    "mongoose": "^9.13.6",
     "multer": "^2.1.1",
     "pdfkit": "^0.21.0",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
-    "resend": "^6.43.2",
+    "resend": "^6.48.0",
     "slugify": "^1.6.9",
-    "stripe": "^23.3.0",
     "swagger-ui-express": "^5.0.1",
+    "stripe": "^23.4.0",
     "tsc-alias": "^1.9.11",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "zod": "^4.6.7"
   },
   "scripts": {
@@ -59,9 +59,9 @@
   },
   "devDependencies": {
     "@types/swagger-ui-express": "^4.1.8",
-    "oxlint": "^1.97.0",
-    "prettier": "^3.10.2",
-    "tsx": "^4.23.15"
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16"
   },
   "overrides": {
     "minimatch": "^11.0.5"
