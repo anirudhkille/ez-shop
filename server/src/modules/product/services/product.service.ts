@@ -1,15 +1,39 @@
 import { deleteFromR2, uploadToR2 } from "@/utils/upload-to-r2";
 import { AppError } from "@/utils/app-error";
 import { logger } from "@/config/logger";
+import { env } from "@/config/env.config";
+import { redisCacheStore } from "@/config/redis";
+import { createSharedCache } from "@/utils/shared-cache";
 import slugify from "slugify";
 import { Types } from "mongoose";
 import type { IProduct, IVariant } from "@/modules/product/product.model";
 import * as productRepository from "@/modules/product/product.repository";
 import * as orderRepository from "@/modules/order/order.repository";
+import { clearProductListCache } from "@/modules/product/services/product-query.service";
 import type { TransactionSession } from "@/utils/transaction";
 
 export { getProductFacets, resolveSort } from "./product-facets.service";
 export { getFilteredProducts, getProducts } from "./product-query.service";
+
+const PRODUCT_CACHE_TTL_SECONDS = 60;
+const FEATURED_PRODUCTS_CACHE_KEY = `ez-shop:${env.NODE_ENV}:v1:cache:products:featured`;
+const BEST_SELLERS_CACHE_KEY = `ez-shop:${env.NODE_ENV}:v1:cache:products:best-sellers`;
+
+const featuredProductsCache = createSharedCache<
+  Awaited<ReturnType<typeof productRepository.findFeatured>>
+>(FEATURED_PRODUCTS_CACHE_KEY, PRODUCT_CACHE_TTL_SECONDS, redisCacheStore);
+
+const bestSellersCache = createSharedCache<
+  Awaited<ReturnType<typeof productRepository.findBestSellers>>
+>(BEST_SELLERS_CACHE_KEY, PRODUCT_CACHE_TTL_SECONDS, redisCacheStore);
+
+const clearProductCaches = async () => {
+  await Promise.all([
+    featuredProductsCache.clear(),
+    bestSellersCache.clear(),
+    clearProductListCache(),
+  ]);
+};
 
 interface VariantImageMap {
   variantIndex: number;
@@ -535,12 +559,16 @@ export const postProduct = async (body: ProductBody, files?: UploadedFiles) => {
 
     body.slug = slugify(body.name, { lower: true, strict: true });
 
-    return await productRepository.create({
+    const product = await productRepository.create({
       ...body,
       nameLower: body.name.toLowerCase(),
       variants,
       variantImageMap,
     });
+
+    await clearProductCaches();
+
+    return product;
   } catch (error) {
     await cleanupUploads(uploaded, "product create");
     throw error;
@@ -605,6 +633,8 @@ export const updateProduct = async (
     const replaced = imagesReplacedBy(existing, product);
     await cleanupUploads(replaced, "product image replacement");
 
+    await clearProductCaches();
+
     return product;
   } catch (error) {
     await cleanupUploads(uploaded, "product update");
@@ -655,6 +685,8 @@ export const deleteProduct = async (id: string) => {
 
   await cleanupUploads(images, "product delete");
 
+  await clearProductCaches();
+
   return product;
 };
 
@@ -665,15 +697,13 @@ export const getSearchProduct = async (keyword: string, limit: number) => {
 };
 
 export const getFeaturedProducts = async () => {
-  const products = await productRepository.findFeatured();
-
-  return products;
+  return await featuredProductsCache.load(() =>
+    productRepository.findFeatured(),
+  );
 };
 
 export const getBestSellers = async () => {
-  const products = await productRepository.findBestSellers();
-
-  return products;
+  return await bestSellersCache.load(() => productRepository.findBestSellers());
 };
 
 export const getSimilarProducts = async (id: string) => {

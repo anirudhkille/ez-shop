@@ -46,6 +46,7 @@ export const toggleProduct = async (userId: string, productId: string) => {
     Wishlist.findOneAndUpdate({ user: userId }, pipeline, {
       upsert: true,
       new: true,
+      updatePipeline: true,
     });
 
   try {

@@ -202,7 +202,10 @@ const addLine = async ({
 
 export const addToCart = async (userId: string, body: AddToCartBody) => {
   const { productId, variantId, size } = body;
-  const product = await productRepository.findById(productId);
+  const [product, cart] = await Promise.all([
+    productRepository.findById(productId),
+    getOrCreateCart(userId),
+  ]);
 
   if (!product) {
     throw new AppError("Product not found", 404);
@@ -217,8 +220,6 @@ export const addToCart = async (userId: string, body: AddToCartBody) => {
   if (sizeStock <= 0) {
     throw new AppError("Out of stock", 400);
   }
-
-  const cart = await getOrCreateCart(userId);
 
   await addLine({ userId, cart, product, body, sizeStock });
 
@@ -267,31 +268,25 @@ export const updateQuantity = async (
     throw new AppError("Item not found", 404);
   }
 
-  const updated = await cartRepository.findOneWithProductPopulated({
-    user: userId,
-  });
+  item.quantity = quantity;
 
-  if (!updated) {
-    throw new AppError("Cart not found", 404);
-  }
-
-  return updated;
+  return cart;
 };
 
 export const removeFromCart = async (userId: string, cartItemId: string) => {
-  const cart = await cartRepository.findOne({ user: userId });
-
-  if (!cart) {
-    throw new AppError("Cart not found", 404);
-  }
-
   const result = await cartRepository.pullItem(userId, cartItemId);
 
   if (result.modifiedCount === 0) {
     throw new AppError("Item not found", 404);
   }
 
-  return (await cartRepository.findOne({ user: userId })) ?? cart;
+  const updated = await cartRepository.findOne({ user: userId });
+
+  if (!updated) {
+    throw new AppError("Cart not found", 404);
+  }
+
+  return updated;
 };
 
 export const clearCart = async (userId: string) => {
