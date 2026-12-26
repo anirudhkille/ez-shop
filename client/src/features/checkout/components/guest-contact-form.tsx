@@ -6,7 +6,10 @@ import {
   AddressAutocompleteCombobox,
   type TResolvedAddressFields,
 } from "@/features/account";
-import { sanitizePhoneInput } from "@/shared/lib/validation-patterns";
+import {
+  sanitizePhoneInput,
+  sanitizeZipInput,
+} from "@/shared/lib/validation-patterns";
 
 import { guestErrors } from "../lib/guest-validation";
 import type { GuestDetails } from "../types";
@@ -184,8 +187,13 @@ function GuestAddressFields({
             <input
               id="guest-zip"
               value={guest.zipCode}
-              onChange={(e) => onChange("zipCode", e.target.value)}
+              onChange={(e) =>
+                onChange("zipCode", sanitizeZipInput(e.target.value))
+              }
               placeholder="400001"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={12}
               aria-invalid={Boolean(errors.zipCode)}
               aria-describedby={errors.zipCode ? "guest-zip-error" : undefined}
               className={`${inputClass} px-4`}
@@ -223,7 +231,8 @@ export function GuestContactForm({ guest, onChange, showErrors }: Props) {
     onChange("addressLine1", resolved.addressLine1);
     if (resolved.city) onChange("city", resolved.city);
     if (resolved.state) onChange("state", resolved.state);
-    if (resolved.zipCode) onChange("zipCode", resolved.zipCode);
+    if (resolved.zipCode)
+      onChange("zipCode", sanitizeZipInput(resolved.zipCode));
     if (resolved.country) onChange("country", resolved.country);
   };
 
