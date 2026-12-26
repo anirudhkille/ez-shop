@@ -13,5 +13,9 @@ export const PHONE_PATTERN = /^\+?[\d\s\-().]+$/;
 export const sanitizePhoneInput = (value: string): string =>
   value.replace(/[^\d+\-() ]/g, "");
 
-/** Digits with optional space/hyphen grouping, e.g. 400001 or 1234-567. */
-export const ZIP_PATTERN = /^[\d\s-]+$/;
+/** Digits only, e.g. 400001. */
+export const ZIP_PATTERN = /^\d+$/;
+
+/** Strip characters that cannot appear in a ZIP code. */
+export const sanitizeZipInput = (value: string): string =>
+  value.replace(/\D/g, "");

@@ -145,7 +145,12 @@ export function OrderMetaTiles({ order }: { order: TOrderDetailData }) {
       <MetaTile
         icon={CreditCard}
         label="Payment status"
-        value={order.paymentStatus ?? "—"}
+        value={
+          order.paymentStatus
+            ? order.paymentStatus.charAt(0).toUpperCase() +
+              order.paymentStatus.slice(1)
+            : "—"
+        }
       />
     </div>
   );

@@ -79,9 +79,9 @@ describe("common schemas", () => {
     assert.equal(optionalPhoneSchema.safeParse("98765abc").success, false);
   });
 
-  it("rejects letters in zip codes but allows grouping", () => {
+  it("rejects non-digit characters in zip codes", () => {
     assert.equal(zipSchema.safeParse("400001").success, true);
-    assert.equal(zipSchema.safeParse("1234-567").success, true);
+    assert.equal(zipSchema.safeParse("1234-567").success, false);
     assert.equal(zipSchema.safeParse("abcde").success, false);
     assert.equal(zipSchema.safeParse("12").success, false);
     assert.equal(zipSchema.safeParse("").success, false);

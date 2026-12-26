@@ -61,7 +61,7 @@ const drawParties = (
   const details = [
     `Invoice no: ${invoice.invoiceNumber}`,
     `Issued: ${formatDate(invoice.issuedAt)}`,
-    `Payment: ${invoice.paymentType ?? "-"} (${invoice.paymentStatus ?? "-"})`,
+    `Payment: ${invoice.paymentType ?? "-"} (${invoice.paymentStatus ? invoice.paymentStatus.charAt(0).toUpperCase() + invoice.paymentStatus.slice(1) : "-"})`,
   ];
 
   doc.text(billed.join("\n") || "Guest customer", PAGE_MARGIN, y, {

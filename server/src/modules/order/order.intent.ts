@@ -115,23 +115,40 @@ export const priceCart = async (userId: string): Promise<PricedLine[]> => {
     throw new AppError("Cart is empty", 400);
   }
 
-  return cart.products.map((item) => {
+  const pricedLines = cart.products.flatMap((item) => {
     const product = item.product as unknown as {
       _id: mongoose.Types.ObjectId;
       name: string;
       image: string;
-    };
+      publish?: boolean;
+    } | null;
 
-    return {
-      product: product._id.toString(),
-      variantId: item.variantId ? String(item.variantId) : undefined,
-      size: item.size,
-      quantity: item.quantity,
-      price: item.discountPriceAtPurchase || item.priceAtPurchase,
-      name: product.name,
-      image: product.image,
-    };
+    if (!product) return [];
+
+    if (product.publish === false) return [];
+
+    return [
+      {
+        product: product._id.toString(),
+        variantId: item.variantId ? String(item.variantId) : undefined,
+        size: item.size,
+        quantity: item.quantity,
+        price: item.discountPriceAtPurchase || item.priceAtPurchase,
+        name: product.name,
+        image: product.image,
+      },
+    ];
   });
+
+  if (pricedLines.length === 0) {
+    throw new AppError("Cart is empty", 400);
+  }
+
+  if (pricedLines.length !== cart.products.length) {
+    throw new AppError("One or more cart items are no longer available", 400);
+  }
+
+  return pricedLines;
 };
 
 /**

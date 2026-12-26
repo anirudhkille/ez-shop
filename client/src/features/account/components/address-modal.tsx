@@ -22,6 +22,7 @@ import {
   NAME_PATTERN,
   PHONE_PATTERN,
   sanitizePhoneInput,
+  sanitizeZipInput,
   ZIP_PATTERN,
 } from "@/shared/lib/validation-patterns";
 
@@ -135,6 +136,11 @@ function AddressFormFields({
         <FormInput
           name="zipCode"
           label="Zip Code"
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={12}
+          sanitize={sanitizeZipInput}
           className="rounded-xl"
           control={control}
         />
@@ -234,7 +240,7 @@ export function AddressModal({ isOpen, onClose, address }: AddressModalProps) {
     apply("addressLine1", addressLine1);
     apply("city", city);
     apply("state", state);
-    apply("zipCode", zipCode);
+    apply("zipCode", sanitizeZipInput(zipCode));
     apply("country", country);
   };
 

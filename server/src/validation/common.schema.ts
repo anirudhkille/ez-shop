@@ -77,7 +77,7 @@ export const zipSchema = z
   .string()
   .trim()
   .min(1, "Zip code is required")
-  .regex(/^[\d\s-]+$/, "Zip code can only contain digits")
+  .regex(/^\d+$/, "Zip code can only contain digits")
   .min(4, "Zip code must be at least 4 characters")
   .max(12, "Zip code must be at most 12 characters");
 
