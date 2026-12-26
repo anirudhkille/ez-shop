@@ -227,6 +227,15 @@
   }
 }
 
+/* Hide scrollbars while keeping scroll functionality. */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
 /* Sonner injects unlayered CSS, so these overrides stay unlayered and outrank
  * its `[data-sonner-toast][data-styled="true"]` panel rules. */
 [data-sonner-toaster] {
