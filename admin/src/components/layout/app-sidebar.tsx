@@ -22,7 +22,7 @@ import {
   Warehouse,
 } from "lucide-react";
 
-import { removeAuthToken } from "@/lib/client-api";
+import { clientFetch, removeAuthToken } from "@/lib/client-api";
 
 import useAuthStore from "@/store/auth-store";
 
@@ -121,6 +121,53 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { isMobile } = useSidebar();
   const { name, email, logout } = useAuthStore();
   const [open, setOpen] = React.useState(false);
+  const [counts, setCounts] = React.useState({ returns: 0, inventory: 0 });
+
+  React.useEffect(() => {
+    let cancelled = false;
+
+    async function loadCounts() {
+      try {
+        const [returnsRes, inventoryRes] = await Promise.all([
+          clientFetch("/api/returns?status=requested&limit=1"),
+          clientFetch("/api/admin/inventory/overview"),
+        ]);
+
+        if (cancelled) return;
+
+        let returnsCount = 0;
+        if (returnsRes.ok) {
+          const body = (await returnsRes.json()) as {
+            pagination?: { total?: number };
+            total?: number;
+          };
+          returnsCount = body.pagination?.total ?? body.total ?? 0;
+        }
+
+        let inventoryCount = 0;
+        if (inventoryRes.ok) {
+          const body = (await inventoryRes.json()) as {
+            data?: { lowStockCount?: number; outOfStockCount?: number };
+            lowStockCount?: number;
+            outOfStockCount?: number;
+          };
+          const data = body.data ?? body;
+          inventoryCount =
+            (data.lowStockCount ?? 0) + (data.outOfStockCount ?? 0);
+        }
+
+        setCounts({ returns: returnsCount, inventory: inventoryCount });
+      } catch {
+        // Sidebar badges are best-effort; ignore fetch failures.
+      }
+    }
+
+    void loadCounts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   const handleLogout = () => {
     setOpen(false);
@@ -157,9 +204,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   isActive={isNavActive(pathname, item.url)}
                   tooltip={item.title}
                 >
-                  <Link href={item.url}>
+                  <Link href={item.url} className="flex w-full items-center gap-2">
                     {item.icon && <item.icon />}
                     <span>{item.title}</span>
+                    {item.title === "Returns" && counts.returns > 0 ? (
+                      <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-semibold text-destructive-foreground">
+                        {counts.returns > 99 ? "99+" : counts.returns}
+                      </span>
+                    ) : null}
+                    {item.title === "Inventory" && counts.inventory > 0 ? (
+                      <span className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-warning px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        {counts.inventory > 99 ? "99+" : counts.inventory}
+                      </span>
+                    ) : null}
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
