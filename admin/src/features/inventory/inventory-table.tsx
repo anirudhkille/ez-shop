@@ -102,7 +102,8 @@ export function InventoryTable({
       />
 
       <div className="overflow-hidden rounded-none border border-border">
-        <Table>
+        <div className="overflow-x-auto scrollbar-hide">
+          <Table>
           <TableHeader>
             <TableRow>
               <TableHead className="px-3">Product</TableHead>
@@ -127,6 +128,7 @@ export function InventoryTable({
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {pagination ? (
