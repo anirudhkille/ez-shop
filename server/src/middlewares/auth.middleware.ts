@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { Types } from "mongoose";
 import * as userRepository from "@/modules/user/user.repository";
 import * as adminRepository from "@/modules/admin/admin.repository";
+import { recordAudit } from "@/modules/audit/audit.service";
 import { asyncHandler } from "../utils/async-handler";
 import { sendResponse } from "@/utils/response";
 import {
@@ -103,6 +104,38 @@ export const protect = asyncHandler(
     }
 
     req.user = result.account as unknown as Express.User;
+
+    const account = result.account as AuthAccount;
+    const mutatingMethods = new Set(["POST", "PATCH", "PUT", "DELETE"]);
+    if (
+      account.role === "Admin" &&
+      mutatingMethods.has(req.method.toUpperCase())
+    ) {
+      const auditUser = req.user as {
+        _id?: unknown;
+        email?: string;
+        name?: string;
+      };
+      const entityType =
+        req.baseUrl.replace(/^\/api\//, "").split("/")[0] || "admin";
+      res.on("finish", () => {
+        if (res.statusCode >= 200 && res.statusCode < 400) {
+          void recordAudit({
+            actor: {
+              id: auditUser._id,
+              email: auditUser.email,
+              name: auditUser.name,
+            },
+            action: `${req.method.toUpperCase()} ${req.baseUrl}${req.path}`,
+            entityType,
+            summary: `Admin ${req.method.toUpperCase()} ${req.originalUrl}`,
+            ip: req.ip,
+            userAgent: req.get("user-agent"),
+          }).catch(() => undefined);
+        }
+      });
+    }
+
     next();
   },
 );
