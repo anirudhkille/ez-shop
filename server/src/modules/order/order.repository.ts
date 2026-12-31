@@ -155,6 +155,7 @@ export const find = async (
 ) => {
   const orders = await Order.find(filter)
     .populate("user", BUYER_FIELDS)
+    .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limit)
     .lean();
